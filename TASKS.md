@@ -33,14 +33,14 @@
 | 任务 | 状态 | 备注 |
 |---|---|---|
 | 建共享记忆和任务板 | 完成 | `MEMORY.md`、`TASKS.md` |
-| 学习用户的公众号排版模板，整理成规范 | 完成 | 4 篇参考文章 → 4 套主题，`templates/wechat/README.md`；等用户选默认主题 |
+| 学习用户的公众号排版模板，整理成规范 | 完成 | 4 篇参考文章 → 4 套主题（侘寂配色，文末允安引导），`templates/wechat/README.md`；默认主题等用户定 |
 | 写排版渲染器：`Article` → 公众号 HTML | 完成 | `src/domain/wechat/`，带测试；skill 在 `.claude/skills/wechat-layout/` |
-| 改进润色（用户改派） | 进行中 | polish v6 + deepseek-reasoner；日常样本相似度 0.74（认可版 1.00）。等用户再给认可样本继续调 |
+| 改进润色（用户改派） | 等用户 | polish v6 + `POLISH_MODEL=deepseek-reasoner`；未见过的日常样本相似度 0.74、篇幅 85%（认可版 75%）。等用户再给认可样本继续调 |
 | 接手文字线和发布流程（用户确认，原 C） | 完成 | 范围见 MEMORY.md 分工表 |
 | 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 待办 | 从 A 转来；用 xiuxing、richang 两个样本 |
 | 发布执行器 + 发布中心页面（第二阶段） | 完成 | `src/server/publish/runner.ts`（approved → queued → uploading → published / failed，抢占防重发，失败提示手动发）、`src/instrumentation.ts` 每分钟扫一次（`PUBLISH_LOOP=off` 关闭）、`/publish` 页：立即发布、重试、我已手动发布 |
 | 各平台连接器 | 由 A 做 | A 写 `src/server/publish/<平台>.ts` 并在 `registry.ts` 加一行；接口见 `src/server/publish/types.ts` |
-| 公众号草稿箱 | 待办 | 先请用户在公众号后台截图「接口权限」；接口要固定 IP，只能在用户本机跑 |
+| 公众号草稿箱 | 等用户 | 连接器归 A；B 等用户的「接口权限」截图后配合（执行器已就绪）。接口要固定 IP，只能在用户本机跑；没有权限就继续用「复制富文本」 |
 
 ## 跨会话请求
 
