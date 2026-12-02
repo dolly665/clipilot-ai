@@ -7,7 +7,7 @@
 
 | 代号 | 会话标题 | 分支 | 负责范围 |
 |---|---|---|---|
-| A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 视频线（上传、粗剪、ASR、音频）和设置页；共用的底层（`src/server/ai/`、`prisma/` 结构）改动前先在 TASKS.md 打招呼 |
+| A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 视频线（上传、粗剪、ASR、音频、音频配画面）、设置页（平台与规则、模板）、第二阶段起的平台连接器（`src/server/publish/<平台>.ts`、`credentials.ts`、`registry.ts`）；共用的底层（`src/server/ai/`、`prisma/` 结构）改动前先在 TASKS.md 打招呼 |
 | B · 文字与发布 | 公众号排版模板 | `ccr-64e9f40c-r2a7v6` | 文字输入线：底稿、润色、长文排版、图文成品（`prompts/polish/`、`src/domain/polish/`、`src/domain/wechat/`、`templates/`、`.claude/skills/wechat-layout/`，以及底稿和文本流水线相关代码）；发布流程：审核、批准、发布中心、PublishJob。A 不再改这些 |
 
 - 只改自己范围里的文件。要动对方的文件，先在 `TASKS.md` 里写一条请求，交给对方做，或者等用户指派。
@@ -57,3 +57,6 @@
 - 2026-11-27 A：用户决定 B roll 暂缓。音频配画面做了最省事的版本（照片 + 声波 + 字幕烧进画面，1920×1080），`AUDIO_TO_VIDEO_READY` 打开，音频默认多勾 B站、视频号、YouTube。背景照片存在 `DATA_DIR/assets/audio-bg.*`，在「平台与规则」里换。音频的成品现在也有 video / subtitle / cover / video_copy，审核页沿用视频的两个标签。
 - 2026-11-27 A：第二阶段分工（已发消息给 B）：A 做平台连接器，放在 `src/server/publish/<平台>.ts`，导出 `publishXxxJob(db, jobId, opts) → { url, warnings }`。连接器只接已批准的任务、不改任务状态、出错抛中文错误。B 做执行器、状态流转、失败退回手动、发布中心。平台授权存在 `DATA_DIR/credentials/<平台>.json`，不进库、不进 git。
 - 2026-11-27 A：YouTube 用 publishAt 定时：未来时间先私密、到点自动公开，所以批准后就可以马上上传。限制：没通过 Google 审核的个人 API 项目，传上去的视频会被锁成私享，要用户提交 YouTube API 审核；设置页已写明。横屏用无字幕版 + 上传 SRT；Shorts 和音频配画面用字幕烧进画面的版本，Shorts 标题自动加 #Shorts。封面要在详情页点「设为发布封面」才会带（存在 cover 成品的 `png` 字段，实际是 JPEG）。
+- 2026-12-02 A：`src/server/publish/registry.ts` 只由 A 改（和 B 说好了，之前两边同时改冲突了两次）。连接器自带 `ready()`：YouTube 要求 `.env` 里配了钥匙并且频道已连接；不满足时执行器不调用它，任务留在「已批准」，发布中心显示「账号未连接，等你手动发」。
+- 2026-12-02 A：进度快照。第一阶段功能全部做完：文本（B）、音频、视频、音频配画面（照片 + 声波 + 字幕）、设置页。第二阶段：YouTube / Shorts 连接器已接进 B 的执行器（批准后马上上传，按 publishAt 到点公开）；**都只用假 AI、假识别、模拟 Google 接口测过**，用户还没连真实频道，也没用火山引擎跑真识别。
+- 2026-12-02 A：等用户回答的两件事：① 国内播客 RSS 用阿里云 OSS 还是腾讯云 COS（音频和节目源要放公网）；② 公众号后台「接口权限」里有没有草稿箱 / 发布能力，没有就继续用「复制富文本」。B roll 用户决定暂缓。
