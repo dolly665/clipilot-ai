@@ -116,4 +116,4 @@ export const WECHAT_THEMES: Record<WechatThemeId, WechatTheme> = { brief, interv
 export const DEFAULT_WECHAT_THEME: WechatThemeId = "brief";
 
 /** 国内账号统一叫「允安」；文末默认引导关注。传 footer: "" 可以去掉 */
-export const DEFAULT_WECHAT_FOOTER = `我是${accountName("cn")}<br>愿你被温柔以待，也能自在生长<br>喜欢的话，点个「在看」，我们下次见`;
+export const DEFAULT_WECHAT_FOOTER = `我是${accountName("cn")}顺缘的逆修觉者<br>喜欢的话，点个「在看」，我们下次见`;

@@ -35,7 +35,7 @@ describe("renderWechatHtml", () => {
 
   it("默认文末是允安的引导，footer 传空字符串就不要", () => {
     const html = renderWechatHtml(article, { theme: "chat" });
-    expect(html).toContain("我是允安<br>");
+    expect(html).toContain("我是允安顺缘的逆修觉者<br>");
     expect(renderWechatHtml(article, { footer: "" })).not.toContain("允安");
   });
 
