@@ -127,14 +127,40 @@ export async function polishText(text: string, opts: Opts = {}): Promise<PolishR
 export async function essayText(text: string, opts: Opts = {}): Promise<PolishResult> {
   const provider = opts.provider ?? polishProvider();
   const cleaned = cleanTranscriptExport(text);
-  const r = await runTextTask("essay", { text: cleaned.text, glossary: loadGlossary() }, { provider, maxTokens: 32000 });
+  // 长稿一次写完会越写越松（实测 1.5 万字只删到 67%、段落上千字），所以按示例的篇幅分块写
+  const chunks = splitForPolish(cleaned.text, essayChunkChars());
+  const out: string[] = [];
   const warnings: string[] = [];
   if (cleaned.removed.length) warnings.push(`去掉了转写工具加的 ${cleaned.removed.length} 行（AI 摘要、说话人、时间），不是你说的话`);
+  let prompt = { name: "essay", version: 0 };
+  for (let i = 0; i < chunks.length; i++) {
+    const n = chunks.length;
+    const prev = out.at(-1);
+    const context =
+      n === 1
+        ? "这是完整的一篇口述。"
+        : [
+            `这是一篇长口述的第 ${i + 1} / ${n} 部分，各部分写好后会直接拼成一篇文章。`,
+            i === 0 ? "第一行写全文的标题。" : "不要写标题，接着上一部分往下写，不要重复上一部分讲过的意思。",
+            i === n - 1 ? "这是最后一部分，结尾照例子单独写一句收尾。" : "这不是最后一部分，不要写收尾语、不要总结。",
+            prev ? `上一部分（已写好）结尾是：「${[...prev].slice(-150).join("")}」` : "",
+          ].join("\n");
+    const r = await runTextTask("essay", { text: chunks[i]!, context, glossary: loadGlossary() }, { provider, maxTokens: 32000 });
+    prompt = r.prompt;
+    out.push(r.data);
+  }
+  const result = out.join("\n\n");
   const before = charCount(cleaned.text);
-  const after = charCount(r.data);
+  const after = charCount(result);
   if (after < before * 0.25) warnings.push(`成文只有原文的 ${Math.round((after / before) * 100)}%（${before} 字 → ${after} 字），请检查有没有漏掉观点`);
-  if (after > before * 0.7) warnings.push(`成文有原文的 ${Math.round((after / before) * 100)}%，口语可能没删干净`);
-  return { text: r.data, warnings, prompt: r.prompt };
+  if (after > before * 0.6) warnings.push(`成文有原文的 ${Math.round((after / before) * 100)}%，口语可能没删干净`);
+  return { text: result, warnings, prompt };
+}
+
+/** 成文分块大小（字），默认 4500，和示例的篇幅相当；可用 ESSAY_CHUNK_CHARS 调 */
+export function essayChunkChars(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.ESSAY_CHUNK_CHARS);
+  return Number.isFinite(n) && n >= 1000 ? Math.floor(n) : 4500;
 }
 
 /** 润色分块大小（字）：块小理得更细，默认 800，可用 POLISH_CHUNK_CHARS 调 */
