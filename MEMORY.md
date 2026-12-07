@@ -67,3 +67,4 @@
 - 2026-12-02 B：用户的公众号叫「**允安顺缘**」，是个人订阅号，AppID 用户已经给了（不写进 git：在用户本机 `.env` 里填，比如 `WECHAT_APP_ID`）。AppSecret 只能填在本机 `.env`，不要在对话里发。接口权限截图还没给，草稿箱能不能用仍待确认。文末引导仍用「我是允安」（`accountName("cn")`）。
 - 2026-12-04 B：公众号默认文末改为「我是允安顺缘的逆修觉者 / 喜欢的话，点个「在看」，我们下次见」（用户定，`DEFAULT_WECHAT_FOOTER`）。
 - 2026-12-04 B：用户选**豆包/火山方舟**做 AI 配图和视频。方舟密钥存在云环境的网络密钥里（ark.cn-beijing.volces.com，代理注入，代码里用占位 `proxy-injected`）。账号目前只开通了 `doubao-seedream-5-0-flash-260915`（出图可用，用 `response_format: b64_json`，因为结果 URL 的 TOS 下载域名没放行）；Seedance 视频模型都还没开通，等用户在方舟控制台开通。藤蔓那篇做了两种风格样片：A 水墨侘寂、B 电影暗调。
+- 2026-12-07 B：用户给了第三组样本「规则藤蔓」（`templates/voice/samples/tengman.raw.txt` → `tengman.essay.txt`），改法和 xiuxing/richang 不同：不是逐句润色，而是**成文**——篇幅约四成、全书面语、每段 100～250 字、加标题、合并重复、俗比方概括掉，专有概念一个不换。做成新任务 `essay`（`prompts/essay/v1.md`，`essayText`，`scripts/essay-run.ts`），润色 `polish` 不动。用它改了一篇 1.5 万字的直播转写稿给用户看。

@@ -120,6 +120,23 @@ export async function polishText(text: string, opts: Opts = {}): Promise<PolishR
   return { text: out.join("\n\n"), warnings, prompt };
 }
 
+/**
+ * 成文：把口述写成可以直接发表的感悟短文（比润色改得多，篇幅约四到五成）。
+ * 提示词里的示例是作者认可的「规则藤蔓」那篇。整篇一次写完，保证文气连贯；用润色的模型。
+ */
+export async function essayText(text: string, opts: Opts = {}): Promise<PolishResult> {
+  const provider = opts.provider ?? polishProvider();
+  const cleaned = cleanTranscriptExport(text);
+  const r = await runTextTask("essay", { text: cleaned.text, glossary: loadGlossary() }, { provider, maxTokens: 32000 });
+  const warnings: string[] = [];
+  if (cleaned.removed.length) warnings.push(`去掉了转写工具加的 ${cleaned.removed.length} 行（AI 摘要、说话人、时间），不是你说的话`);
+  const before = charCount(cleaned.text);
+  const after = charCount(r.data);
+  if (after < before * 0.25) warnings.push(`成文只有原文的 ${Math.round((after / before) * 100)}%（${before} 字 → ${after} 字），请检查有没有漏掉观点`);
+  if (after > before * 0.7) warnings.push(`成文有原文的 ${Math.round((after / before) * 100)}%，口语可能没删干净`);
+  return { text: r.data, warnings, prompt: r.prompt };
+}
+
 /** 润色分块大小（字）：块小理得更细，默认 800，可用 POLISH_CHUNK_CHARS 调 */
 export function polishChunkChars(env: Record<string, string | undefined> = process.env): number {
   const n = Number(env.POLISH_CHUNK_CHARS);

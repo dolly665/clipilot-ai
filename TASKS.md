@@ -40,6 +40,7 @@
 | 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 待办 | 从 A 转来；用 xiuxing、richang 两个样本 |
 | 发布执行器 + 发布中心页面（第二阶段） | 完成 | `src/server/publish/runner.ts`（approved → queued → uploading → published / failed，抢占防重发，失败提示手动发）、`src/instrumentation.ts` 每分钟扫一次（`PUBLISH_LOOP=off` 关闭）、`/publish` 页：立即发布、重试、我已手动发布 |
 | 各平台连接器 | 由 A 做 | A 写 `src/server/publish/<平台>.ts` 并在 `registry.ts` 加一行；接口见 `src/server/publish/types.ts` |
+| 成文（口述 → 感悟短文，用户 12-07 给的「规则藤蔓」样本） | 第一版 | `prompts/essay/v1.md` + `essayText`（tasks.ts）+ `scripts/essay-run.ts`；比润色改得多，篇幅约四到五成。还没接进界面，等用户认可效果再定入口（可能替代 spoken-article，需和 A 商量） |
 | 公众号草稿箱 | 等用户 | 连接器归 A；B 等用户的「接口权限」截图后配合（执行器已就绪）。接口要固定 IP，只能在用户本机跑；没有权限就继续用「复制富文本」 |
 
 ## 跨会话请求

@@ -14,3 +14,4 @@
 | `longform` | 长文排版：只给出小标题插在哪里、哪些原句做金句，原文一个字不改 |
 | `zhihu` | 知乎问题式标题 + 一条想法 |
 | `short-posts` | 公众号贴图、小红书图文、微博、YouTube 社区帖 |
+| `essay` | 成文：口述写成可以直接发表的感悟短文（比 `polish` 改得多，篇幅约四到五成），示例是用户认可的 `templates/voice/samples/tengman.*` |
