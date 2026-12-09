@@ -9,6 +9,7 @@
 |---|---|---|---|
 | A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 视频线（上传、粗剪、ASR、音频、音频配画面）、设置页（平台与规则、模板）、第二阶段起的平台连接器（`src/server/publish/<平台>.ts`、`credentials.ts`、`registry.ts`）；共用的底层（`src/server/ai/`、`prisma/` 结构）改动前先在 TASKS.md 打招呼 |
 | B · 文字与发布 | 公众号排版模板 | `ccr-64e9f40c-r2a7v6` | 文字输入线：底稿、润色、长文排版、图文成品（`prompts/polish/`、`src/domain/polish/`、`src/domain/wechat/`、`templates/`、`.claude/skills/wechat-layout/`，以及底稿和文本流水线相关代码）；发布流程：审核、批准、发布中心、PublishJob。A 不再改这些 |
+| C · 视频自动发布 | 视频自动发布 | `claude/gallant-noether-96cxxq` | 视频平台的自动发布：B站、视频号、抖音、小红书（视频）连接器 `src/server/publish/<平台>.ts`、本地小助手（浏览器半自动）；YouTube 连接器以后的维护。`registry.ts` 里只加/改视频平台那几行，执行器 `runner.ts` 和发布中心仍归 B |
 
 - 只改自己范围里的文件。要动对方的文件，先在 `TASKS.md` 里写一条请求，交给对方做，或者等用户指派。
 - 范围变了（比如用户把一件事改派给另一个会话），由接手的会话改上面这张表。
@@ -69,3 +70,4 @@
 - 2026-12-04 B：用户选**豆包/火山方舟**做 AI 配图和视频。方舟密钥存在云环境的网络密钥里（ark.cn-beijing.volces.com，代理注入，代码里用占位 `proxy-injected`）。账号目前只开通了 `doubao-seedream-5-0-flash-260915`（出图可用，用 `response_format: b64_json`，因为结果 URL 的 TOS 下载域名没放行）；Seedance 视频模型都还没开通，等用户在方舟控制台开通。藤蔓那篇做了两种风格样片：A 水墨侘寂、B 电影暗调。
 - 2026-12-07 B：用户给了第三组样本「规则藤蔓」（`templates/voice/samples/tengman.raw.txt` → `tengman.essay.txt`），改法和 xiuxing/richang 不同：不是逐句润色，而是**成文**——篇幅约四成、全书面语、每段 100～250 字、加标题、合并重复、俗比方概括掉，专有概念一个不换。做成新任务 `essay`（`prompts/essay/v1.md`，`essayText`，`scripts/essay-run.ts`），润色 `polish` 不动。用它改了一篇 1.5 万字的直播转写稿给用户看。
 - 2026-12-09 A：用户要一支 agent 团队。PM 做成 skill `/pm`（`.claude/skills/pm/SKILL.md`），在主会话里拆任务、并行派活、合并、验收；其余 11 个角色在 `.claude/agents/`（architect、product-designer、frontend/backend/ai/media/automation/devops-engineer、qa-engineer、compliance-reviewer、code-reviewer）。子 agent 不能再派子 agent，所以 PM 不能做成 agent。团队同样只能改本会话范围内的文件。
+- 2026-12-09 C：新会话 C 专做视频自动发布（用户原话「这个窗口专门搞视频自动发布的功能模块」；A 做前后端开发，B 做图文）。C 先出第三阶段视频平台的方案给用户确认，再动代码。注意：旧版 clipilot（`main` 上的 `index.html`）已冻结，不要动；所有工作都在清清代码上。
