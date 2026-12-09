@@ -71,3 +71,4 @@
 - 2026-12-07 B：用户给了第三组样本「规则藤蔓」（`templates/voice/samples/tengman.raw.txt` → `tengman.essay.txt`），改法和 xiuxing/richang 不同：不是逐句润色，而是**成文**——篇幅约四成、全书面语、每段 100～250 字、加标题、合并重复、俗比方概括掉，专有概念一个不换。做成新任务 `essay`（`prompts/essay/v1.md`，`essayText`，`scripts/essay-run.ts`），润色 `polish` 不动。用它改了一篇 1.5 万字的直播转写稿给用户看。
 - 2026-12-09 A：用户要一支 agent 团队。PM 做成 skill `/pm`（`.claude/skills/pm/SKILL.md`），在主会话里拆任务、并行派活、合并、验收；其余 11 个角色在 `.claude/agents/`（architect、product-designer、frontend/backend/ai/media/automation/devops-engineer、qa-engineer、compliance-reviewer、code-reviewer）。子 agent 不能再派子 agent，所以 PM 不能做成 agent。团队同样只能改本会话范围内的文件。
 - 2026-12-09 C：新会话 C 专做视频自动发布（用户原话「这个窗口专门搞视频自动发布的功能模块」；A 做前后端开发，B 做图文）。C 先出第三阶段视频平台的方案给用户确认，再动代码。注意：旧版 clipilot（`main` 上的 `index.html`）已冻结，不要动；所有工作都在清清代码上。
+- 2026-12-09 C：用户定视频平台**先做抖音**。方案：用户电脑上的「清清小助手」用用户自己已登录的浏览器打开抖音创作者中心，填好视频、描述、话题、封面、谁可以看、定时、合集，停在发布按钮前由用户点；清清在用户抖音主页找到作品后才记「已发布」。电脑不在线就退回手动发。原型 `design/douyin-publish-mockup.html`，等用户确认。

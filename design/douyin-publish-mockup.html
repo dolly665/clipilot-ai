@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清清 · 抖音自动发布（原型）</title>
+<style>
+/* 和 design/qingqing-mockup.html 同一套变量。国内 amber，海外 indigo，jade = 操作。 */
+:root{
+  --bg:#F3F6F5; --surface:#FFFFFF; --surface-2:#EAF0EE; --fg:#16201D; --muted:#5A6964; --line:#D6DFDB;
+  --accent:#1D6B60; --accent-fg:#FFFFFF; --accent-soft:#D8ECE7;
+  --cn:#A85A0C; --cn-soft:#FAEBD7;
+  --ok:#2D7A47; --ok-soft:#DDF0E3; --warn:#A86C12; --warn-soft:#FBF0D9; --bad:#B42318; --bad-soft:#FBE3E0;
+  --shadow:0 1px 2px rgba(20,40,35,.06),0 4px 16px rgba(20,40,35,.06);
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0E1412; --surface:#151D1A; --surface-2:#1C2622; --fg:#E3ECE8; --muted:#92A39D; --line:#293531;
+  --accent:#5BC1AE; --accent-fg:#0B1714; --accent-soft:#17332D;
+  --cn:#EFA650; --cn-soft:#382813;
+  --ok:#62C98C; --ok-soft:#163222; --warn:#E5B45C; --warn-soft:#352914; --bad:#F2796C; --bad-soft:#3A1915;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25); color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.6}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{margin:0;text-wrap:balance}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.top b{font-family:var(--f-display);font-size:20px;letter-spacing:.04em}
+.top .note{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 100%;order:3}
+.tabs button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;white-space:nowrap;min-height:36px}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
+.sim{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.sim select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:4px 8px;min-height:32px}
+
+main{max-width:1080px;margin:0 auto;padding:22px 16px 80px}
+.view{display:none}.view.on{display:block}
+.head{margin-bottom:18px}
+.head h1{font-family:var(--f-display);font-size:24px}
+.head p{margin:4px 0 0;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.panel h2{font-size:15px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.panel h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.g2{grid-template-columns:1fr}}
+
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:40px;text-decoration:none;color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:500}
+.btn.sm{min-height:34px;padding:5px 11px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid var(--line);color:var(--muted);white-space:nowrap;line-height:1.7}
+.chip.cn{background:var(--cn-soft);color:var(--cn);border-color:transparent}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip.ai::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.callout{border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.callout.warn{background:var(--warn-soft);color:var(--warn)}
+.callout.ok{background:var(--ok-soft);color:var(--ok)}
+.callout.bad{background:var(--bad-soft);color:var(--bad)}
+.callout.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* 状态行 */
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+
+/* 步骤条 */
+.steps{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:7px 0;position:relative;font-size:13px}
+.steps li::before{content:"";position:absolute;left:10px;top:24px;bottom:-8px;width:2px;background:var(--line)}
+.steps li:last-child::before{display:none}
+.steps .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--surface-2);color:var(--muted);position:relative;z-index:1;font-weight:700}
+.steps li.done .ic{background:var(--ok);color:#fff}
+.steps li.now .ic{background:var(--warn);color:#fff}
+.steps li.fail .ic{background:var(--bad);color:#fff}
+.steps li.now b{color:var(--warn)}
+.steps .t{font-size:12px;color:var(--muted)}
+
+/* 任务卡 */
+.job{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px}
+.job:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.cover{width:96px;aspect-ratio:3/4;border-radius:8px;background:linear-gradient(160deg,#c9b79c,#6f7d73 60%,#2c3a35);display:flex;align-items:flex-end;padding:6px;color:#fff;font-size:11px;font-weight:700;line-height:1.3;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.job h3{font-size:15px}
+.fallback{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.fallback summary{cursor:pointer;font-weight:600;font-size:13px;min-height:28px}
+@media(max-width:520px){.job{grid-template-columns:64px minmax(0,1fr)}.cover{width:64px;font-size:9px}}
+
+/* 抖音字段 */
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field>label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.field input,.field textarea,.field select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-height:40px;width:100%}
+.field textarea{min-height:92px;resize:vertical}
+.why{font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;min-height:38px}
+.seg button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.covers{display:flex;gap:8px}
+.covers .cover{width:72px;cursor:pointer;border:2px solid transparent}
+.covers .cover.on{border-color:var(--accent)}
+
+/* 电脑上看到的样子（示意） */
+.desk{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.desk-bar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.desk-bar i{width:10px;height:10px;border-radius:50%;background:var(--line);display:inline-block}
+.desk-bar .url{flex:1;background:var(--surface);border-radius:6px;padding:2px 10px;margin-left:8px;font-family:var(--f-mono);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.desk-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;min-height:420px}
+@media(max-width:760px){.desk-body{grid-template-columns:1fr}}
+.page{padding:18px;position:relative}
+.page .ph{background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:13px;position:relative}
+.page .ph small{display:block;color:var(--muted);font-size:11px}
+.page .ph.filled{outline:2px solid var(--ok);outline-offset:1px}
+.page .ph.missed{outline:2px dashed var(--bad);outline-offset:1px}
+.page .ph .tag{position:absolute;right:6px;top:6px;font-size:10px}
+.page .pub{display:inline-flex;padding:9px 28px;border-radius:8px;background:#FE2C55;color:#fff;font-weight:700;position:relative}
+.pulse{position:absolute;inset:-6px;border-radius:12px;border:3px solid var(--warn);animation:p 1.4s ease-out infinite}
+@keyframes p{from{opacity:1;transform:scale(.96)}to{opacity:0;transform:scale(1.08)}}
+.helper{border-left:1px solid var(--line);padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:10px;font-size:13px}
+.helper h3{font-size:14px;display:flex;gap:6px;align-items:center}
+.helper ul{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.helper li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.helper li.x::before{content:"✗ ";color:var(--bad)}
+
+/* 手机 */
+.phone{width:300px;max-width:100%;margin:0 auto;border:10px solid #1b1f1e;border-radius:34px;background:var(--bg);overflow:hidden;box-shadow:var(--shadow)}
+.phone .ntf{margin:14px 10px;background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:13px}
+.phone .ntf b{display:block}
+.phone .scr{padding:10px 12px 18px;display:flex;flex-direction:column;gap:10px}
+
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+code{font-family:var(--f-mono);font-size:12px;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <b>清清</b><span class="note">抖音自动发布 · 可点击原型 · 示例数据</span>
+  <div class="sim" aria-label="模拟状态">
+    <label for="simHelper">小助手</label>
+    <select id="simHelper"><option value="online">电脑在线</option><option value="offline">电脑没开</option></select>
+    <label for="simStep">进度</label>
+    <select id="simStep">
+      <option value="0">已批准，排队</option>
+      <option value="2">正在上传视频</option>
+      <option value="4" selected>已填好，等你点发布</option>
+      <option value="5">已发布</option>
+      <option value="fail">出错了</option>
+    </select>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="on" data-v="publish">① 发布中心</button>
+    <button data-v="review">② 审核页 · 抖音这一栏</button>
+    <button data-v="desk">③ 你电脑上看到的</button>
+    <button data-v="phone">④ 手机上</button>
+    <button data-v="setup">⑤ 平台与规则 · 连接</button>
+  </nav>
+</div>
+
+<main>
+
+<!-- ① 发布中心 -->
+<section class="view on" id="v-publish">
+  <div class="head"><h1>发布中心</h1><p>抖音由你电脑上的「清清小助手」打开你自己的浏览器、填好一切，最后的「发布」由你点。</p></div>
+  <div class="panel">
+    <h2>需要你处理 <small id="jobGroupNote"></small></h2>
+    <div class="job">
+      <div class="cover">为什么越努力越焦虑</div>
+      <div>
+        <div class="chips"><span class="chip cn">抖音</span><span class="chip" id="jobChip"></span><span class="chip">竖屏 · 2:48</span></div>
+        <h3 style="margin-top:6px">为什么越努力，越焦虑？</h3>
+        <div class="small muted">排期：今天 20:00 · 账号 允安顺缘</div>
+        <div id="jobCallout" style="margin-top:8px"></div>
+        <ol class="steps" id="steps"></ol>
+        <div class="btns" id="jobBtns" style="margin-top:10px"></div>
+        <details class="fallback">
+          <summary>不用小助手，自己发</summary>
+          <p class="small muted" style="margin:6px 0">文案和文件都已备好。手机或电脑上打开抖音发完后，回来点「我已手动发布」。</p>
+          <div class="btns">
+            <button class="btn sm">⬇ 下载成片（字幕已烧进画面）</button>
+            <button class="btn sm">⬇ 下载封面</button>
+            <button class="btn sm" data-copy>📋 复制作品描述 + 话题</button>
+            <button class="btn sm" data-manual>我已手动发布</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+  <p class="legend">说明：执行器只领「已批准」的任务；小助手填好后状态变成 <code>awaiting_click</code>（等你点发布）。清清看到作品出现在你的抖音主页后才记成「已发布」，不会因为你点了某个按钮就直接算发了。</p>
+</section>
+
+<!-- ② 审核页 -->
+<section class="view" id="v-review">
+  <div class="head"><h1>审核 · 抖音</h1><p>和其他平台一样：AI 先全部预填，你只改不对的。批准后才会交给小助手。</p></div>
+  <div class="grid g2">
+    <div class="panel">
+      <h2>作品描述 <span class="chip acc ai">AI 预填</span></h2>
+      <div class="field">
+        <label for="dyText"><span>标题 + 正文 + 话题</span><span class="mono" id="dyCount"></span></label>
+        <textarea id="dyText">为什么越努力，越焦虑？
+焦虑不是因为不够努力，而是把「结果」当成了唯一的反馈。试试把注意力放回每天能做完的一件小事上。
+#心理学 #焦虑 #自我成长 #认知</textarea>
+        <span class="why">理由：前 2 行要在信息流里就能看懂；话题取自内容主题，选了抖音上常用的 4 个。</span>
+      </div>
+      <div class="field">
+        <label><span>封面</span><span class="why">理由：第 12 秒表情最清楚，已叠标题</span></label>
+        <div class="covers">
+          <div class="cover on">为什么越努力越焦虑</div>
+          <div class="cover" style="background:linear-gradient(160deg,#9fb5ae,#3c4c47)">第 48 秒</div>
+          <div class="cover" style="background:linear-gradient(160deg,#d6c4a8,#7a6a58)">第 1:52</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>发布设置 <span class="chip acc ai">AI 预填</span></h2>
+      <div class="field"><label>谁可以看</label>
+        <div class="seg" data-seg><button class="on">公开</button><button>好友可见</button><button>仅自己可见</button></div></div>
+      <div class="field"><label>发布时间</label>
+        <div class="seg" data-seg><button>点完立即发</button><button class="on">定时 今天 20:00</button></div>
+        <span class="why">定时在抖音页面里设好；你可以提前点「发布」，抖音到点再公开。</span></div>
+      <div class="field"><label>合集</label>
+        <select><option>心理学小课（AI 预填：主题匹配）</option><option>不加入合集</option></select></div>
+      <div class="field"><label>声明</label>
+        <div class="seg" data-seg><button class="on">不声明</button><button>内容由 AI 生成</button></div>
+        <span class="why">口播是你本人拍的，AI 只做了文案，所以默认不声明。</span></div>
+      <div class="callout ok">国内合规检查通过：主题「心理学」，转写稿和文案里没有命中敏感词。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 电脑上 -->
+<section class="view" id="v-desk">
+  <div class="head"><h1>你电脑上看到的</h1><p>小助手打开的是<b>你平时用的、已经登录抖音的浏览器</b>，不是新开的陌生浏览器。下图只是示意。</p></div>
+  <div class="desk">
+    <div class="desk-bar"><i></i><i></i><i></i><span class="url">creator.douyin.com · 发布视频（示意）</span></div>
+    <div class="desk-body">
+      <div class="page" id="deskPage"></div>
+      <aside class="helper" id="deskHelper"></aside>
+    </div>
+  </div>
+  <p class="legend">绿框 = 小助手已填好；红虚线 = 没填上（页面改版或网络问题），需要你自己补一下。小助手<b>永远不会替你点「发布」</b>。</p>
+</section>
+
+<!-- ④ 手机上 -->
+<section class="view" id="v-phone">
+  <div class="head"><h1>手机上</h1><p>你在外面时：电脑开着就收到「去电脑点发布」；电脑没开，就在手机上自己发。</p></div>
+  <div class="phone"><div id="phoneBody"></div></div>
+</section>
+
+<!-- ⑤ 连接 -->
+<section class="view" id="v-setup">
+  <div class="head"><h1>平台与规则 · 抖音</h1><p>只要做一次：在你常用的电脑上装小助手、配对，然后在那台电脑的浏览器里登录抖音。</p></div>
+  <div class="grid g2">
+    <div class="panel">
+      <h2>清清小助手 <span id="setupChip"></span></h2>
+      <dl class="kv" id="setupKv"></dl>
+      <div class="btns" style="margin-top:12px"><button class="btn sm">测试一下（打开抖音上传页，不发布）</button><button class="btn sm ghost">解除配对</button></div>
+    </div>
+    <div class="panel">
+      <h2>第一次设置 <small>约 5 分钟</small></h2>
+      <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">
+        <li>在电脑上下载并打开<b>清清小助手</b>（Windows / Mac）。</li>
+        <li>小助手里输入配对码 <span class="mono" style="font-size:16px;font-weight:700;letter-spacing:.1em">KQ7-24M</span>（10 分钟内有效）。</li>
+        <li>选你平时用的浏览器（Chrome / Edge）。小助手会用这个浏览器，保留你的登录。</li>
+        <li>在这个浏览器里登录抖音创作者中心，登录一次即可。</li>
+      </ol>
+      <div class="callout acc" style="margin-top:12px">为什么不在服务器上直接发：服务器在新加坡机房，IP 和你平时登录的不一样，抖音容易判成异常登录。放在你自己电脑上，和你平时手动发没有区别。</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$$('.tabs button').forEach(b=>b.onclick=()=>{
+  $$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
+  window.scrollTo({top:0});
+});
+$$('[data-seg]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));
+const dyText=$('#dyText');
+const count=()=>{$('#dyCount').textContent=dyText.value.length+' / 1000';};
+dyText.oninput=count;count();
+
+const STEPS=[
+  ['已批准，排队','今天 19:40 小助手领到任务'],
+  ['打开你的浏览器 · 抖音上传页','已登录：允安顺缘'],
+  ['上传视频','23.4 MB'],
+  ['填描述、话题、封面、谁可以看、定时、合集',''],
+  ['等你点「发布」','在电脑上检查一眼，点抖音页面上的「发布」'],
+  ['已发布','清清在你的抖音主页找到了这条作品，链接已存'],
+];
+
+function render(){
+  const online=$('#simHelper').value==='online';
+  const sv=$('#simStep').value, fail=sv==='fail', step=fail?3:Number(sv);
+  const offline=!online&&step<5;
+
+  // 任务状态
+  const chip=$('#jobChip');
+  const set=(cls,txt)=>{chip.className='chip '+cls;chip.textContent=txt;};
+  if(offline) set('warn','电脑没开 · 等你手动发');
+  else if(fail) set('bad','没填完');
+  else if(step===5) set('ok','已发布');
+  else if(step===4) set('warn','等你点发布');
+  else if(step===0) set('','已批准');
+  else set('acc','小助手在填');
+
+  const c=$('#jobCallout');
+  c.innerHTML= offline ? `<div class="callout warn">你的电脑现在不在线，小助手没法帮你填。可以开电脑等它自动继续，或者用下面「自己发」。到 20:00 还没发，清清会提醒你。</div>`
+    : fail ? `<div class="callout bad">封面没设上：抖音上传页的封面按钮找不到了（可能页面改版）。视频、描述、话题都已填好，<b>请在电脑上手动选一下封面再点发布</b>。</div>`
+    : step===4 ? `<div class="callout warn">都填好了，去电脑上看一眼，点抖音页面上的「发布」。点完不用回来，清清会自己确认。</div>`
+    : step===5 ? `<div class="callout ok">已发布 · <a href="#" style="color:inherit">douyin.com/video/74…（示例）</a></div>` : '';
+
+  $('#steps').innerHTML=STEPS.map((s,i)=>{
+    let cls='', ic=i+1;
+    if(offline){ cls=i===0?'done':''; if(i===0) ic='✓'; }
+    else if(fail&&i===3){cls='fail';ic='!';}
+    else if(i<step||step===5){cls='done';ic='✓';}
+    else if(i===step){cls=step===4?'now':'now';}
+    const t=(i===2&&step===2&&!offline)?'上传中 64%':(offline&&i===0)?'今天 18:02 批准，等电脑上线':s[1];
+    return `<li class="${cls}"><span class="ic">${ic}</span><div><b>${s[0]}</b><div class="t">${(cls||i===0)?t:''}</div></div></li>`;
+  }).join('');
+
+  const btns=$('#jobBtns');
+  btns.innerHTML = offline ? `<button class="btn sm primary" onclick="document.querySelector('.fallback').open=true">自己发</button>`
+    : step===4||fail ? `<button class="btn sm" data-goto="desk">看看电脑上填了什么</button><button class="btn sm ghost">取消，改成自己发</button>`
+    : step===5 ? `<a class="btn sm" href="#">打开作品</a>` : `<button class="btn sm ghost">取消，改成自己发</button>`;
+  btns.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>$(`.tabs [data-v="${b.dataset.goto}"]`).click());
+  $('#jobGroupNote').textContent=offline?'电脑没开':'';
+
+  // 电脑上
+  const filled=k=>(fail&&k==='cover')?'missed':(step>=4||fail)?'filled':(step>=3&&k!=='cover'?'filled':'');
+  const tag=k=>{const f=filled(k);return f==='filled'?'<span class="chip ok tag">已填</span>':f==='missed'?'<span class="chip bad tag">没填上</span>':'';};
+  $('#deskPage').innerHTML = offline ? `<div class="callout warn">电脑没开时，这里什么都不会发生。</div>` : `
+    <div class="ph ${step>=2?'filled':''}">${tag('video')||(step===2?'<span class="chip acc tag">上传中 64%</span>':'')}<small>视频</small>为什么越努力越焦虑_竖屏_字幕.mp4</div>
+    <div class="ph ${filled('text')}">${tag('text')}<small>作品描述</small>为什么越努力，越焦虑？焦虑不是因为不够努力…… #心理学 #焦虑 #自我成长 #认知</div>
+    <div class="ph ${filled('cover')}">${tag('cover')}<small>封面</small>第 12 秒 · 已叠标题</div>
+    <div class="ph ${filled('vis')}">${tag('vis')}<small>谁可以看 · 发布时间 · 合集</small>公开 · 定时 今天 20:00 · 心理学小课</div>
+    <div style="margin-top:16px"><span class="pub">${step===4||fail?'<span class="pulse"></span>':''}发布</span></div>`;
+  $('#deskHelper').innerHTML = offline ? '' : `
+    <h3><span class="dot ${fail?'bad':'ok'}"></span>清清小助手</h3>
+    ${step<4&&!fail?'<div class="muted">正在填……请先别动这个标签页。</div>':''}
+    ${step>=4||fail?`<div>${fail?'有 1 项没填上，请手动补：':'都填好了，检查一眼后点<b>「发布」</b>。'}</div>
+    <ul><li>视频</li><li>作品描述和话题</li><li class="${fail?'x':''}">封面</li><li>公开 · 定时 20:00</li><li>合集</li></ul>`:''}
+    ${step===5?'<div class="callout ok">已发布，链接已回传清清。可以关掉这个标签页。</div>':''}
+    <div class="small muted">小助手不会替你点「发布」。</div>`;
+
+  // 手机
+  $('#phoneBody').innerHTML = offline ? `
+    <div class="ntf"><b>清清 · 抖音还没发</b>电脑不在线。20:00 的「为什么越努力，越焦虑？」可以在手机上自己发。</div>
+    <div class="scr"><div class="callout warn">在手机上发：下载成片 → 打开抖音发布 → 粘贴描述 → 选封面。</div>
+    <button class="btn primary">⬇ 下载成片到相册</button><button class="btn">📋 复制描述 + 话题</button><button class="btn">⬇ 封面存到相册</button><button class="btn ghost">我已手动发布</button></div>`
+    : step===5 ? `<div class="ntf"><b>清清 · 抖音已发布</b>「为什么越努力，越焦虑？」已发布，链接已存。</div>`
+    : `<div class="ntf"><b>清清 · ${fail?'抖音有 1 项要你补':'抖音已填好'}</b>${fail?'封面没设上，回到电脑手动选一下再点发布。':'回到电脑上点「发布」就行。'}</div>
+    <div class="scr"><div class="small muted">不在电脑旁？也可以改成在手机上发：</div><button class="btn">改成在手机上发</button></div>`;
+
+  // 连接
+  $('#setupChip').innerHTML = online?'<span class="chip ok">在线</span>':'<span class="chip warn">不在线</span>';
+  $('#setupKv').innerHTML = `
+    <dt>电脑</dt><dd><span class="dot ${online?'ok':'warn'}"></span>家里的笔记本 · Windows ${online?'':'· 最后在线 昨天 23:12'}</dd>
+    <dt>浏览器</dt><dd>Chrome（你平时用的）</dd>
+    <dt>抖音登录</dt><dd>${online?'<span class="dot ok"></span>已登录：允安顺缘':'<span class="muted">电脑在线时才能检查</span>'}</dd>
+    <dt>小助手版本</dt><dd class="mono">0.1.0</dd>
+    <dt>已能自动填</dt><dd><span class="chip cn">抖音</span><span class="chip">B站、视频号、小红书 以后接</span></dd>`;
+}
+$('#simHelper').onchange=render;$('#simStep').onchange=render;
+document.addEventListener('click',e=>{
+  if(e.target.matches('[data-copy]')){e.target.textContent='✓ 已复制';}
+  if(e.target.matches('[data-manual]')){e.target.textContent='✓ 已记成手动发布';}
+});
+render();
+</script>
+</body>
+</html>
