@@ -26,14 +26,18 @@ describe("longform", () => {
       title: "t",
       lead: "",
       headings: [{ before: 99, text: "越界" }],
-      quotes: ["原文里没有这句", "第三段", "第三段"],
+      quotes: ["原文里没有这句", "边界感不是冷漠", "边界感不是冷漠"],
     });
     expect(a.blocks.filter((b) => b.type === "heading")).toHaveLength(0);
-    expect(a.blocks.filter((b) => b.type === "quote").map((b) => b.text)).toEqual(["第三段"]);
+    expect(a.blocks.filter((b) => b.type === "quote").map((b) => b.text)).toEqual(["边界感不是冷漠"]);
   });
 
   it("Markdown 输出", () => {
     const a = assembleArticle(["一段"], { title: "T", lead: "L", headings: [{ before: 0, text: "H" }], quotes: [] });
     expect(articleToMarkdown(a)).toBe("# T\n\n> L\n\n## H\n\n一段\n");
+  });
+  it("整段就是金句时不再重复放金句", () => {
+    const a = assembleArticle(["第一段。", "修行最开始，一定是从觉察开始的。", "第三段。"], { title: "T", lead: "", headings: [], quotes: ["修行最开始，一定是从觉察开始的"] });
+    expect(a.blocks.map((b) => b.type)).toEqual(["paragraph", "paragraph", "paragraph"]);
   });
 });

@@ -44,7 +44,7 @@
 | 写排版渲染器：`Article` → 公众号 HTML | 完成 | `src/domain/wechat/`，带测试；skill 在 `.claude/skills/wechat-layout/` |
 | 改进润色（用户改派） | 等用户 | polish v6 + `POLISH_MODEL=deepseek-reasoner`；未见过的日常样本相似度 0.74、篇幅 85%（认可版 75%）。等用户再给认可样本继续调 |
 | 接手文字线和发布流程（用户确认，原 C） | 完成 | 范围见 MEMORY.md 分工表 |
-| 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 待办 | 从 A 转来；用 xiuxing、richang 两个样本 |
+| 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 完成（12-09） | `scripts/ai-smoke.ts` + richang 底稿：预填正确判为「修行·只发海外」；长文、知乎、公众号贴图、小红书、微博、YouTube 社区帖都出得来、口吻对。修了一处：整段就是金句时不再重复放金句（`assembleArticle`） |
 | 发布执行器 + 发布中心页面（第二阶段） | 完成 | `src/server/publish/runner.ts`（approved → queued → uploading → published / failed，抢占防重发，失败提示手动发）、`src/instrumentation.ts` 每分钟扫一次（`PUBLISH_LOOP=off` 关闭）、`/publish` 页：立即发布、重试、我已手动发布 |
 | 各平台连接器 | 由 A 做 | A 写 `src/server/publish/<平台>.ts` 并在 `registry.ts` 加一行；接口见 `src/server/publish/types.ts` |
 | 成文（口述 → 感悟短文，用户 12-07 给的「规则藤蔓」样本） | 第一版 | `prompts/essay/v1.md` + `essayText`（tasks.ts）+ `scripts/essay-run.ts`；比润色改得多，篇幅约四到五成。还没接进界面，等用户认可效果再定入口（可能替代 spoken-article，需和 A 商量） |
