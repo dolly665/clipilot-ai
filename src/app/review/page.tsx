@@ -128,7 +128,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                 {d.regions.map((r) => <RegionMark key={r} region={r} />)}
                 <span className="chip">{CONTENT_TYPES[d.type]}</span>
                 <span className="chip">{d.topic}</span>
-                <span className="mono xs muted">源头 {s.id.slice(-6)}</span>
+                <span className="mono xs muted" title={s.id}>源头 {shortId(s.id)}</span>
                 <span className="spacer" />
                 <Link className={buttonClass("ghost", "sm")} href={`/library/${s.id}`}>
                   在详情页打开
@@ -209,4 +209,9 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       </div>
     </>
   );
+}
+
+/** 源头 ID 太长时留开头和结尾，完整 ID 放在悬停提示里 */
+function shortId(id: string): string {
+  return id.length <= 20 ? id : `${id.slice(0, 10)}…${id.slice(-6)}`;
 }
