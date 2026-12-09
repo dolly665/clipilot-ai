@@ -4,7 +4,7 @@
 
 - 开始任何工作前先读 `HANDOFF.md`（需求、规则、平台、技术方案、分阶段）。
 - 开工前先读 `MEMORY.md`（会话分工、同步规则、决定记录）和 `TASKS.md`（任务板），只改自己范围里的文件。
-- UI 以 `design/qingqing-mockup.html` 为准（可点击原型，示例数据）。
+- UI 以 `design/styles/qingqing-d.html`（D · KrewOS 风格，用户 2026-12-09 选定）为准；`design/qingqing-mockup.html` 是旧原型，只作功能参考。
 - 旧版 `index.html` / `SKILL_CODE.md` 只作参考，可复用其中的提示词结构和抽帧、封面逻辑。
 
 ## 不变的规则
