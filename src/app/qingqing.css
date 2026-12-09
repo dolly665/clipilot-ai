@@ -427,6 +427,7 @@ tbody tr:hover td{background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .cover .cap{font-size:var(--fs-small);color:var(--muted);padding:6px 6px 2px;display:block}
 /* 旧名 .approvebar = D 的 .actionbar：浮在底部的毛玻璃操作栏 */
 .approvebar,.actionbar{position:sticky;bottom:calc(20px + var(--tabbar-h));z-index:15;margin-top:24px;display:flex;justify-content:space-between;align-items:center;gap:12px 16px;flex-wrap:wrap;padding:12px 12px 12px 22px;border-radius:var(--r-lg);background:var(--glass-2);border:1px solid var(--line);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 1px 0 var(--rim),var(--shadow-3)}
+html:has(.approvebar,.actionbar){scroll-padding-bottom:calc(var(--tabbar-h) + 96px)}
 
 /* =========================================================
    12. 发布中心
