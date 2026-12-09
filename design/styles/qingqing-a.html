@@ -40,7 +40,7 @@
     --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
     --shadow-paper: 0 1px 0 rgba(47,43,39,.04), 0 8px 24px -12px rgba(47,43,39,.18);
     --ease-soft: cubic-bezier(.2,.7,.2,1);
-    --animate-blur-fade: blur-fade .25s var(--ease-soft) both;
+    --animate-blur-fade: blur-fade .25s var(--ease-soft) backwards;
   }
   /* 夜墨（深色）：在 globals.css 里用 [data-theme="dark"] 和 prefers-color-scheme 覆盖同名变量，见下方 :root 块 */
   ────────────────────────────────────────────────────────────────────────────
@@ -513,11 +513,11 @@ details.sum>summary{display:none}
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.9}
 .shimmer::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 @media (prefers-reduced-motion:no-preference){
-  .bf{animation:blur-fade .25s var(--ease-soft) both;animation-delay:calc(var(--i,0) * 40ms)}
+  .bf{animation:blur-fade .25s var(--ease-soft) backwards;animation-delay:calc(var(--i,0) * 40ms)}
   .beam::after{animation:beam-spin 6s linear infinite}
   .shimmer::before{animation:shimmer 4.8s var(--ease-soft) infinite 1.2s}
-  .modal{animation:blur-fade .2s var(--ease-soft) both}
-  .toast{animation:blur-fade .2s var(--ease-soft) both}
+  .modal{animation:blur-fade .2s var(--ease-soft) backwards}
+  .toast{animation:blur-fade .2s var(--ease-soft) backwards}
   .btn,.opt,.plat,.nav a,.seg button,.rcard,.alt,.tpl-list button,.cover,.ev{transition:background-color .2s var(--ease-soft),border-color .2s var(--ease-soft),color .2s var(--ease-soft)}
   .flash{animation:flash 1.6s var(--ease-soft) both}
 }
