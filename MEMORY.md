@@ -68,3 +68,4 @@
 - 2026-12-04 B：公众号默认文末改为「我是允安顺缘的逆修觉者 / 喜欢的话，点个「在看」，我们下次见」（用户定，`DEFAULT_WECHAT_FOOTER`）。
 - 2026-12-04 B：用户选**豆包/火山方舟**做 AI 配图和视频。方舟密钥存在云环境的网络密钥里（ark.cn-beijing.volces.com，代理注入，代码里用占位 `proxy-injected`）。账号目前只开通了 `doubao-seedream-5-0-flash-260915`（出图可用，用 `response_format: b64_json`，因为结果 URL 的 TOS 下载域名没放行）；Seedance 视频模型都还没开通，等用户在方舟控制台开通。藤蔓那篇做了两种风格样片：A 水墨侘寂、B 电影暗调。
 - 2026-12-07 B：用户给了第三组样本「规则藤蔓」（`templates/voice/samples/tengman.raw.txt` → `tengman.essay.txt`），改法和 xiuxing/richang 不同：不是逐句润色，而是**成文**——篇幅约四成、全书面语、每段 100～250 字、加标题、合并重复、俗比方概括掉，专有概念一个不换。做成新任务 `essay`（`prompts/essay/v1.md`，`essayText`，`scripts/essay-run.ts`），润色 `polish` 不动。用它改了一篇 1.5 万字的直播转写稿给用户看。
+- 2026-12-09 A：用户要一支 agent 团队。PM 做成 skill `/pm`（`.claude/skills/pm/SKILL.md`），在主会话里拆任务、并行派活、合并、验收；其余 11 个角色在 `.claude/agents/`（architect、product-designer、frontend/backend/ai/media/automation/devops-engineer、qa-engineer、compliance-reviewer、code-reviewer）。子 agent 不能再派子 agent，所以 PM 不能做成 agent。团队同样只能改本会话范围内的文件。
