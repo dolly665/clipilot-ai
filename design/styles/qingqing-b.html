@@ -145,8 +145,8 @@ kbd{font-family:var(--font-mono);font-size:var(--text-xs);border:1px solid var(-
 .nav a.on::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--color-accent)}
 .nav a .lbl{flex:1}
 .count{font-family:var(--font-mono);font-size:var(--text-xs);min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:inline-grid;place-items:center;font-weight:600;line-height:1}
-.count.warn{background:var(--color-warn-soft);color:var(--color-warn);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-warn) 45%,transparent)}
-.count.bad{background:var(--color-bad-soft);color:var(--color-bad);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-bad) 45%,transparent)}
+.count.warn{background:var(--color-warn-soft);color:var(--color-warn);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-warn) 85%,transparent)}
+.count.bad{background:var(--color-bad-soft);color:var(--color-bad);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-bad) 85%,transparent)}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:0 4px}
 .side-foot p{font-size:var(--text-xs);color:var(--color-subtle);line-height:1.5;padding:0 4px}
 .theme-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border-radius:var(--radius-md);color:var(--color-muted);width:100%}
@@ -203,7 +203,7 @@ main{min-width:0;padding:32px 40px 120px;max-width:1240px;width:100%}
 /* ---------- chips / status ---------- */
 .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;font-size:var(--text-xs);font-weight:500;border:1px solid var(--color-line);color:var(--color-muted);background:var(--color-surface);white-space:nowrap;line-height:1}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.st{--c:var(--color-muted);--s:var(--color-surface-2);color:var(--c);background:var(--s);border-color:color-mix(in oklab,var(--c) 55%,transparent)}
+.st{--c:var(--color-muted);--s:var(--color-surface-2);color:var(--c);background:var(--s);border-color:color-mix(in oklab,var(--c) 85%,transparent)}
 .st.ok{--c:var(--color-ok);--s:var(--color-ok-soft)}
 .st.warn{--c:var(--color-warn);--s:var(--color-warn-soft)}
 .st.bad{--c:var(--color-bad);--s:var(--color-bad-soft)}
@@ -211,17 +211,17 @@ main{min-width:0;padding:32px 40px 120px;max-width:1240px;width:100%}
 .st.neu{--c:var(--color-muted);--s:var(--color-surface-2)}
 .rg{border-color:transparent;font-weight:600}
 .rg::before{content:"";width:6px;height:6px;border-radius:2px;background:currentColor}
-.rg.cn{color:var(--color-cn);background:var(--color-cn-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-cn) 40%,transparent)}
-.rg.os{color:var(--color-os);background:var(--color-os-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-os) 40%,transparent)}
+.rg.cn{color:var(--color-cn);background:var(--color-cn-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-cn) 85%,transparent)}
+.rg.os{color:var(--color-os);background:var(--color-os-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-os) 85%,transparent)}
 .pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 6px;border-radius:var(--radius-sm);border:1px solid var(--color-line);background:var(--color-surface-2);font-size:var(--text-xs);white-space:nowrap;color:var(--color-fg)}
 .pill .rgd{width:6px;height:6px;border-radius:2px;flex:none}
 .pill .rgd.cn{background:var(--color-cn)}.pill .rgd.os{background:var(--color-os)}
 .pill .sti{display:inline-flex;align-items:center;gap:2px}
-.pill.blocked{border-style:dashed;border-color:color-mix(in oklab,var(--color-bad) 55%,transparent);color:var(--color-bad);background:var(--color-bad-soft)}
+.pill.blocked{border-style:dashed;border-color:color-mix(in oklab,var(--color-bad) 85%,transparent);color:var(--color-bad);background:var(--color-bad-soft)}
 .pill .stok{color:var(--color-ok)}.pill .stwarn{color:var(--color-warn)}.pill .stbad{color:var(--color-bad)}.pill .stacc{color:var(--color-accent)}.pill .stneu{color:var(--color-muted)}
 /* source tags: AI 预填 / 你改过 */
 .src{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:4px;font-size:var(--text-xs);font-weight:500;white-space:nowrap;line-height:1}
-.src.ai{color:var(--color-accent);background:var(--color-accent-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-accent) 35%,transparent)}
+.src.ai{color:var(--color-accent);background:var(--color-accent-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--color-accent) 80%,transparent)}
 .src.me{color:var(--color-fg);background:transparent;box-shadow:inset 0 0 0 1px var(--color-line-strong)}
 .src.me::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--color-warn)}
 .restore{font-size:var(--text-xs);color:var(--color-accent);text-decoration:underline;text-underline-offset:2px;min-height:24px;padding:0 4px;border-radius:4px}
@@ -283,7 +283,7 @@ mark{background:var(--color-bad-soft);color:var(--color-bad);border-radius:3px;p
 .flowstep b{display:block;font-weight:600;margin-top:2px}
 .flowstep span.d{display:block;font-size:var(--text-xs);color:var(--color-muted);line-height:1.5}
 .flowstep .n{font-family:var(--font-mono);font-size:var(--text-lg);font-weight:600;display:block;margin-top:4px}
-.flowstep.later{border-style:dashed;opacity:.75}
+.flowstep.later{border-style:dashed;background:transparent}
 details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:36px;color:var(--color-muted);font-size:var(--text-sm);font-weight:500;border-radius:6px}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary .chev{transition:transform var(--dur) var(--ease-out)}
@@ -305,6 +305,7 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .input:focus,.textarea:focus{outline:2px solid var(--color-accent);outline-offset:0;border-color:transparent}
 .textarea{resize:vertical;line-height:1.7;min-height:72px;white-space:pre-wrap}
 .seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-surface-2);max-width:100%;flex-wrap:wrap}
+.field>.seg{align-self:flex-start}
 .seg button{height:30px;padding:0 12px;border-radius:6px;color:var(--color-muted);font-weight:500;font-size:var(--text-sm);white-space:nowrap}
 .seg button:hover{color:var(--color-fg)}
 .seg button[aria-checked="true"],.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--color-surface);color:var(--color-fg);box-shadow:0 0 0 1px var(--color-line-strong),var(--shadow-sm)}
@@ -362,7 +363,7 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .timeline{position:relative;height:28px;border-radius:6px;background:var(--color-surface-2);border:1px solid var(--color-line);overflow:hidden}
 .timeline i{position:absolute;top:0;bottom:0;background:var(--color-bad);opacity:.7}
 .timeline i.r{background:var(--color-ok);opacity:.6}
-.timeline .axis{position:absolute;left:8px;right:8px;bottom:2px;display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--color-muted);pointer-events:none}
+.tl-axis{display:flex;justify-content:space-between;margin-top:4px;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--color-muted)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--text-xs);color:var(--color-muted);margin-top:6px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .timebig{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
@@ -472,7 +473,7 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .job .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:400px}
 .job.uploading{background:linear-gradient(90deg,var(--color-accent-soft),transparent 60%)}
 .reason{font-size:var(--text-xs);color:var(--color-bad);display:flex;gap:4px;align-items:center;margin-top:2px}
-.pending-box{border:1.5px dashed var(--color-line-strong);border-radius:var(--radius-lg);padding:12px;display:flex;flex-direction:column;gap:8px;background:transparent}
+.pending-box{display:flex;flex-direction:column;gap:8px}
 .pend{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:var(--radius-md);border:1px dashed var(--color-line-strong);text-align:left;width:100%;min-height:44px;background:var(--color-surface)}
 .pend:hover{border-color:var(--color-warn)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
@@ -518,7 +519,7 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .rulebox{display:flex;gap:12px;padding:16px;border-radius:var(--radius-lg);border:1px solid color-mix(in oklab,var(--color-accent) 45%,transparent);background:var(--color-accent-soft)}
 .rulebox .lock{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--color-surface);border:1px solid var(--color-line);color:var(--color-accent);flex:none}
 .wordchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.wchip{display:inline-flex;align-items:center;height:32px;border-radius:999px;border:1px solid color-mix(in oklab,var(--color-bad) 45%,transparent);background:var(--color-bad-soft);color:var(--color-bad);padding-left:12px;font-weight:500;font-size:var(--text-sm)}
+.wchip{display:inline-flex;align-items:center;height:32px;border-radius:999px;border:1px solid color-mix(in oklab,var(--color-bad) 80%,transparent);background:var(--color-bad-soft);color:var(--color-bad);padding-left:12px;font-weight:500;font-size:var(--text-sm)}
 .wchip button{width:32px;height:30px;border-radius:999px;display:grid;place-items:center;color:inherit}
 .wchip button:hover{background:color-mix(in oklab,var(--color-bad) 18%,transparent)}
 .url{display:flex;gap:8px;align-items:center}
@@ -562,6 +563,7 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
 .palette li[aria-selected="true"]{background:var(--color-surface-3);color:var(--color-fg)}
 .palette .pf{display:flex;gap:16px;padding:8px 16px;border-top:1px solid var(--color-line);font-size:var(--text-xs);color:var(--color-subtle)}
 .toasts{position:fixed;left:50%;bottom:calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+:root:has(#layer .scrim) .toasts{bottom:auto;top:calc(16px + env(safe-area-inset-top,0px))}
 .toast{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:var(--radius-lg);background:var(--color-fg);color:var(--color-bg);font-size:var(--text-sm);box-shadow:var(--shadow-lg);pointer-events:auto;min-height:44px}
 .toast button{height:32px;padding:0 10px;border-radius:6px;color:var(--color-bg);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .toast:not(:has(button)){padding-right:16px}
@@ -583,11 +585,11 @@ details.fold[open]>summary .chev{transform:rotate(90deg)}
   .topbar{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:30;height:56px;padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));border-bottom:1px solid var(--color-line);background:color-mix(in oklab,var(--color-bg) 85%,transparent);backdrop-filter:blur(12px)}
   .topbar .brand{padding:0}
   .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;height:var(--tabbar-h);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--color-line);background:color-mix(in oklab,var(--color-surface) 92%,transparent);backdrop-filter:blur(14px)}
-  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--text-xs);color:var(--color-muted);text-decoration:none;position:relative;min-height:56px;font-weight:500}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;gap:4px;font-size:var(--text-xs);color:var(--color-muted);text-decoration:none;position:relative;min-height:56px;font-weight:500}
   .tabbar .on{color:var(--color-fg)}
   .tabbar .on .ic{color:var(--color-accent)}
-  .tabbar .count{position:absolute;top:4px;left:calc(50% + 6px);height:18px;min-width:18px;font-size:11px;padding:0 4px}
-  .tabbar .up .bub{width:44px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--color-accent-solid);color:#fff;box-shadow:0 4px 12px -2px color-mix(in oklab,var(--color-accent-solid) 70%,transparent)}
+  .tabbar .count{position:absolute;top:4px;left:calc(50% + 6px);height:18px;min-width:18px;font-size:var(--text-xs);padding:0 4px}
+  .tabbar .up .bub{width:44px;height:30px;margin-bottom:-2px;border-radius:10px;display:grid;place-items:center;background:var(--color-accent-solid);color:#fff;box-shadow:0 4px 12px -2px color-mix(in oklab,var(--color-accent-solid) 70%,transparent)}
   .tabbar .up .ic{color:#fff!important}
   main{padding:20px max(16px,env(safe-area-inset-right)) calc(var(--tabbar-h) + 48px) max(16px,env(safe-area-inset-left))}
   .ph{margin-bottom:16px}
@@ -937,6 +939,7 @@ const CUTS=[
 const CUT={};
 const cutState=k=>(CUT[k]=CUT[k]||{level:'std',restored:new Set(),show:false,hl:-1});
 function cutFinal(k,raw,fin){const s=cutState(k);let t=fin*LEVELS[s.level].f;s.restored.forEach(i=>t+=CUTS[i][3]);return Math.min(t,raw)}
+function cutCount(k){const s=cutState(k);return Object.values(LEVELS[s.level].c).reduce((a,b)=>a+b,0)-s.restored.size}
 function cutPanel(k,info){
   const s=cutState(k),L=LEVELS[s.level],isA=info.kind==='audio';
   const total=Object.values(L.c).reduce((a,b)=>a+b,0)-s.restored.size, fin=cutFinal(k,info.raw,info.fin);
@@ -951,7 +954,7 @@ function cutPanel(k,info){
       <button class="btn sm" data-toast="播放处理前的${isA?'音频':'原片'}（示例）">${I('play','sm')}听处理前</button>
       <button class="btn sm" data-toast="播放处理后的${isA?'音频':'成片'}（示例）">${I('play','sm')}听处理后</button>
     </div>
-    <div class="timeline" aria-hidden="true">${segs}<div class="axis"><span>0:00</span><span>${fmt(info.raw/2)}</span><span>${fmt(info.raw)}</span></div></div>
+    <div class="timeline" aria-hidden="true">${segs}</div><div class="tl-axis" aria-hidden="true"><span>0:00</span><span>${fmt(info.raw/2)}</span><span>${fmt(info.raw)}</span></div>
     <div class="legend" aria-hidden="true"><span><i style="background:var(--color-bad)"></i>删掉的地方（示例只画 8 处）</span><span><i style="background:var(--color-ok)"></i>你恢复的</span></div>
     <div class="field" style="margin:16px 0 12px"><span class="flabel" id="lv-${k}">剪的力度</span>
       <div class="seg" role="radiogroup" aria-labelledby="lv-${k}">${Object.entries(LEVELS).map(([key,x])=>`<button role="radio" aria-checked="${s.level===key}" data-level="${k}|${key}">${x.n}${key==='std'?'（默认）':''}</button>`).join('')}</div>
@@ -1167,10 +1170,11 @@ function defaultPlats(){
 }
 function draftPlats(){if(!draft.plats)draft.plats=defaultPlats();return draft.plats}
 function platWhy(){
-  if(draft.kind==='text') return '长文本 → 整篇发公众号、知乎；再拆成短帖发公众号贴图、小红书图文、微博、YouTube 社区帖';
-  if(draft.kind==='audio') return '音频 → 原音频发播客平台；配好画面的横屏视频发 B站、视频号、YouTube；再整理一篇公众号长文';
-  if(draft.orient==='v') return '竖屏 → 默认抖音、小红书、视频号、YouTube Shorts；竖屏短视频不出长文和播客';
-  return `横屏${draft.type==='screen'?'录屏教学':draft.type==='vlog'?' Vlog':'口播'} → 默认 B站、视频号、YouTube${draft.type==='vlog'?'（Vlog 只发视频）':draft.type==='screen'?' + 公众号（录屏教学默认不发播客）':' + 公众号、小宇宙、喜马拉雅'}`;
+  const lk=draftFlag()?'。国内的已被合规锁定，只发海外':'';
+  if(draft.kind==='text') return '长文本 → 整篇发公众号、知乎；再拆成短帖发公众号贴图、小红书图文、微博、YouTube 社区帖'+lk;
+  if(draft.kind==='audio') return '音频 → 原音频发播客平台；配好画面的横屏视频发 B站、视频号、YouTube；再整理一篇公众号长文'+lk;
+  if(draft.orient==='v') return '竖屏 → 默认抖音、小红书、视频号、YouTube Shorts；竖屏短视频不出长文和播客'+lk;
+  return `横屏${draft.type==='screen'?'录屏教学':draft.type==='vlog'?' Vlog':draft.type==='show'?'节目（口播 + B roll）':'口播'} → 默认 B站、视频号、YouTube${draft.type==='vlog'?'（Vlog 只发视频）':draft.type==='screen'?' + 公众号（录屏教学默认不发播客）':' + 公众号、小宇宙、喜马拉雅'}${lk}`;
 }
 const dTag=(f)=>srcTag(draft.edited.has(f),`data-drestore="${f}"`);
 function draftSummary(){
@@ -1536,7 +1540,7 @@ function vDetail(){
       <section class="card card-b">
         <div class="poster ${i.orient==='v'?'v':''}" style="background:${coverOf(i)}"><span class="ttl">${esc(i.title)}</span><span class="tc">${i.dur}</span></div>
         <dl class="kv" style="margin-top:16px"><dt>源头 ID</dt><dd class="num xs">${i.src}</dd><dt>源文件</dt><dd class="xs">${esc(i.file)}<br><span class="muted">原始素材未改动</span></dd>
-          ${kindOf(i)==='text'?'<dt>排版</dt><dd>原文不改</dd>':`<dt>${kindOf(i)==='audio'?'去口误':'粗剪'}</dt><dd>清清自动 · 删 142 处</dd><dt>字幕</dt><dd>${TRANSCRIPT[i.id]?'312 句':'—'}</dd>`}
+          ${kindOf(i)==='text'?'<dt>排版</dt><dd>原文不改</dd>':`<dt>${kindOf(i)==='audio'?'去口误':'粗剪'}</dt><dd>清清自动 · 删 ${cutCount(`i${i.id}`)} 处</dd><dt>字幕</dt><dd>${TRANSCRIPT[i.id]?'312 句':'—'}</dd>`}
           <dt>处理</dt><dd>${i.status==='gen'?'<span class="chip st acc">生成中…</span>':'全部完成'}</dd></dl>
       </section>
       <section class="card hide-m"><div class="card-h"><h2>发布去向</h2><span class="meta">${n} 个平台</span></div>${destList(i)}</section>
@@ -1609,14 +1613,14 @@ function jobActs(j){
       if(x.filled) return `<button class="btn sm" data-posted="${key}" style="border-color:var(--color-warn)">${I('check','sm')}我已点发布</button>${manual}`;
       return `<button class="btn sm" data-fill="${key}" style="border-color:var(--color-warn)">${P[p].method==='draft'?'去手机上发布':'打开并填好'}</button>${manual}${posted}`;
     case 'uploading': return `<span class="meter" style="width:96px;flex:none" role="progressbar" aria-valuenow="${x.pct||62}" aria-valuemin="0" aria-valuemax="100" aria-label="上传进度"><i style="width:${x.pct||62}%"></i></span><span class="num xs">${x.pct||62}%</span>${manual}`;
-    case 'queued': case 'approved': return `<button class="btn sm" data-retime="${key}">${I('clock','sm')}改时间</button><button class="btn sm" data-retract="${id}">${I('undo','sm')}撤回批准</button>${manual}`;
+    case 'queued': case 'approved': return `<button class="btn sm" data-retime="${key}">${I('clock','sm')}改时间</button><button class="btn sm" data-retract="${id}" title="整条内容的所有平台一起回到待审">${I('undo','sm')}撤回整条批准</button>${manual}`;
     case 'done': return `<a class="btn sm" href="${linkOf(id,p)}" target="_blank" rel="noopener">查看${I('ext','sm')}<span class="sr">（在新窗口打开）</span></a>`;
   }
   return '';
 }
 function jobSub(j){
   const x=jx(j.item.id,j.p);
-  const when={approved:`已批准 · ${x.when||'今晚 20:00'} 发`,queued:`排队中 · ${x.when||'今晚 20:00'}`,uploading:'正在上传',confirm:x.filled?'浏览器里已填好，等你点发布':(P[j.p].method==='draft'?'草稿已进草稿箱，等你在手机上点发布':'还没打开'),done:x.manual?'你手动发的':'已发出',fail:'没发出去'}[j.s]||'';
+  const when={approved:`已批准 · ${x.when||'今晚 20:00'} 发`,queued:`排队中 · ${x.when||'今晚 20:00'}`,uploading:'正在上传',confirm:x.filled?(P[j.p].method==='draft'?'等你在手机上发完，回来点「我已点发布」':'浏览器里已填好，等你点发布'):(P[j.p].method==='draft'?'草稿已就绪':'还没打开'),done:x.manual?'你手动发的':'已发出',fail:'没发出去'}[j.s]||'';
   return `${METHOD[P[j.p].method]} · ${when}`;
 }
 function jobRow(j){
@@ -1669,6 +1673,7 @@ const TPLDEF=[
  ['bili','视频文案','B站',`标题（≤80 字）：【{{栏目}}】{{主标题}}｜{{副标题}}\n简介：{{两句话介绍}}\n\n{{章节时间轴}}\n\n标签（≤10 个）：{{标签}}\n分区：知识 / {{子分区}}`,4],
  ['sph','视频文案','视频号',`标题（≤30 字）：{{一句话钩子}}\n描述：{{一句话}} {{2 个话题标签}}`,1],
  ['dy','视频文案','抖音 / 小红书',`标题（≤30 字）：{{钩子式标题}}\n正文：{{一句话 + 2~3 个话题标签}}\n小红书额外：封面大字 {{≤10 字}}`,2],
+ ['yts','视频文案','YouTube Shorts',`标题（≤100 字，含 #Shorts）：{{钩子式标题}}\n描述：{{一句话}} {{2 个话题标签}}\n竖屏 9:16，字幕已烧进画面`,1],
  ['yt','视频文案','YouTube（华人）',`Title（≤100 字）：{{中文标题}}\nDescription：\n{{两三句简介}}\n\n章节\n{{时间轴}}\n\nTags：{{中文标签}}, 华人, 中文`,2],
  ['xhsn','短帖','小红书图文',`卡片 6 张，3:4\n封面大字：{{≤10 字}}\n正文（≤1000 字）：{{开头一句钩子}}\n{{三个要点，带编号}}\n话题：{{5 个}}`,2],
  ['wb','短帖','微博',`{{一段话，≤140 字为佳，最多 2000 字}}\n{{结尾：全文在公众号「时予清」}}`,1],
@@ -1751,7 +1756,7 @@ function vAccounts(){
       <section class="card"><div class="card-h"><h2>${I('wave','sm')}播客节目源</h2></div>
         <div class="card-b vstack">
           <div><div class="xs muted" style="margin-bottom:4px">国内（小宇宙、喜马拉雅订阅这个地址）</div><div class="url"><code>https://media.example.cn/podcast/shiyuqing-cn.xml</code><button class="btn sm" data-copytext="https://media.example.cn/podcast/shiyuqing-cn.xml">${I('copy','sm')}复制</button></div></div>
-          <div style="opacity:.75"><div class="xs muted" style="margin-bottom:4px">海外（以后开）</div><div class="url"><code>https://media.example.com/podcast/shiyuqing-global.xml</code><span class="chip">即将推出</span></div></div>
+          <div><div class="xs muted" style="margin-bottom:4px">海外（以后开）</div><div class="url"><code>https://media.example.com/podcast/shiyuqing-global.xml</code><span class="chip">即将推出</span></div></div>
         </div></section>
     </div>
   </div>`;
@@ -1814,7 +1819,7 @@ function doApprove(id){
 function retract(id,silent){
   const i=items.find(x=>x.id===id);let n=0;
   Object.keys(i.jobs).forEach(p=>{if(['approved','queued'].includes(i.jobs[p])){i.jobs[p]='review';n++}});
-  if(n)i.status='review';render();if(!silent||true)toast(n?`已撤回批准，${n} 个任务回到待审`:'没有可以撤回的任务');
+  if(n)i.status='review';render();toast(n?`已撤回批准，${n} 个任务回到待审`:'没有可以撤回的任务');
 }
 
 /* ---------- 发布：手动退路、改时间、确认 ---------- */

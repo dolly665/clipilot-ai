@@ -289,7 +289,7 @@ textarea.input{resize:vertical;min-height:72px}
 .pulse a.p-alert .v{color:var(--color-alert)} .pulse a.p-pending .v{color:var(--color-pending)}
 .flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin-top:16px}
 .step{padding:12px 12px 12px 0;border-top:2px solid var(--color-line);min-width:0}
-.step.you{border-top-color:var(--color-cn)} .step.auto{border-top-color:var(--color-moss)} .step.later{border-top-style:dashed;opacity:.75}
+.step.you{border-top-color:var(--color-cn)} .step.auto{border-top-color:var(--color-moss)} .step.later{border-top-style:dashed}
 .step .who{font-size:var(--text-xs);letter-spacing:.2em;color:var(--color-stone)}
 .step b{display:block;font-family:var(--font-serif);font-weight:600}
 .step span{display:block;font-size:var(--text-xs);color:var(--color-stone);line-height:1.6;margin-top:4px}
@@ -318,8 +318,10 @@ details.fold>summary small{font:400 var(--text-xs)/1.6 var(--font-sans);color:va
 .covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .cover{border-radius:var(--radius-sm);border:2px solid transparent;text-align:left;padding:0;position:relative;min-width:0}
 .cover[aria-checked="true"]{border-color:var(--color-moss)}
-.cover .img{aspect-ratio:16/9;border-radius:4px;display:flex;align-items:flex-end;padding:12px;color:#FAF7F0;font:600 var(--text-base)/1.4 var(--font-serif);text-shadow:0 1px 6px rgba(0,0,0,.5);max-width:100%}
+.cover .img{aspect-ratio:16/9;border-radius:4px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;overflow:hidden;padding:12px;color:#FAF7F0;font:600 var(--text-base)/1.4 var(--font-serif);text-shadow:0 1px 6px rgba(0,0,0,.5);max-width:100%}
 .cover .img.p{aspect-ratio:3/4}
+.cover .ct{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cover .img small{font:500 var(--text-xs)/1.6 var(--font-sans);letter-spacing:.1em;opacity:.9}
 .cover .cap{display:block;font-size:var(--text-xs);color:var(--color-stone);padding:8px 4px}
 .cover .picked{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;background:var(--color-moss);color:var(--color-on-moss);font-size:var(--text-xs);padding:0 8px;border-radius:999px;line-height:22px}
 .wave{display:flex;align-items:center;gap:2px;height:56px;margin:12px 0}
@@ -448,7 +450,7 @@ details.sum>summary{display:none}
 .steps .now b{font-weight:600}
 .steps .st{margin-left:auto;font-size:var(--text-xs);color:var(--color-stone)}
 .steps .err .mk{background:var(--color-alert);border-color:var(--color-alert)}
-.soon{opacity:.7}
+.soon{border-style:dashed;background:transparent}
 .soon .tag{border-style:dashed}
 
 /* ---------- templates ---------- */
@@ -482,8 +484,9 @@ details.sum>summary{display:none}
 .word button{min-width:36px;min-height:36px;border-radius:999px;display:grid;place-items:center;color:inherit}
 .word button:hover{background:color-mix(in srgb,var(--color-alert) 15%,transparent)}
 .url{font:var(--text-xs)/1.6 var(--font-mono);background:var(--color-paper-sunk);border-radius:var(--radius-sm);padding:8px 12px;word-break:break-all;flex:1 1 200px;min-width:0}
-.acct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line)}
+.acct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 120px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line)}
 .acct-row:last-child{border-bottom:0}
+.acct-row>.tag{justify-self:end}
 
 /* ---------- modal / toast ---------- */
 .scrim{position:fixed;inset:0;background:var(--color-scrim);display:grid;place-items:center;padding:24px;z-index:50}
@@ -499,6 +502,8 @@ details.sum>summary{display:none}
 .sumrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-line)}
 .sumrow:last-child{border-bottom:0}
 .toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+body:has(.actionbar) .toasts{bottom:calc(112px + var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
+body:has(#layer .scrim) .toasts{top:24px;bottom:auto}
 .toast{pointer-events:auto;background:var(--color-ink);color:var(--color-paper);padding:8px 8px 8px 16px;border-radius:var(--radius-sm);font-size:var(--text-sm);box-shadow:var(--shadow-paper);display:flex;align-items:center;gap:12px;min-height:44px}
 .toast .btn{color:var(--color-paper);border-color:color-mix(in srgb,var(--color-paper) 50%,transparent)}
 .toast .btn:hover{background:color-mix(in srgb,var(--color-paper) 15%,transparent)}
@@ -525,7 +530,7 @@ details.sum>summary{display:none}
 @keyframes beam-spin{to{--beam:360deg}}
 @keyframes shimmer{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
 @keyframes flash{0%,60%{outline-color:var(--color-alert)}100%{outline-color:transparent}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam::after{background:none;border:1.5px solid var(--color-moss)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam::after{background:none;-webkit-mask:none;mask:none;padding:0;inset:0;border:1.5px solid var(--color-moss)}}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -564,7 +569,7 @@ details.sum>summary{display:none}
   .tabbar .ic{width:22px;height:22px}
   .tabbar [aria-current="page"]{color:var(--color-moss);font-weight:600}
   .tabbar .up .ring{width:44px;height:44px;border-radius:50%;background:var(--color-moss);color:var(--color-on-moss);display:grid;place-items:center;margin-top:-12px;box-shadow:var(--shadow-paper)}
-  .tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);font:600 11px/16px var(--font-mono);min-width:18px;padding:0 4px;border-radius:999px;border:1px solid currentColor}
+  .tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);font:600 var(--text-xs)/18px var(--font-mono);min-width:20px;padding:0 4px;border-radius:999px;border:1px solid currentColor}
   .tabbar .badge.pending{color:var(--color-pending);background:var(--color-pending-pale)}
   .tabbar .badge.alert{color:var(--color-alert);background:var(--color-alert-pale)}
   main{padding:24px 16px calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom,0px))}
@@ -784,7 +789,7 @@ function pgroups(i,filter=s=>s!=='off'){
   const out=[];['cn','os'].forEach(r=>{const ps=Object.keys(i.jobs).filter(p=>P[p].region===r&&filter(i.jobs[p]));if(ps.length)out.push(`<div class="pgroup"><span class="rl ${r}">${r==='cn'?'国内':'海外'}</span>${ps.map(p=>pb(i,p)).join('')}</div>`)});
   return `<div class="stack-s" style="gap:6px">${out.join('')||'<span class="hint">还没有平台任务</span>'}</div>`}
 function thumbBg(i){return COVERBG[(coverPick[i.id]??0)+(i.id%3)]||COVERBG[i.id%COVERBG.length]}
-function thumb(i,cls=''){return `<span class="thumb ${i.orient==='v'?'v':''} ${cls}" style="background:${thumbBg(i)}" aria-hidden="true">${esc(i.dur)}</span>`}
+function thumb(i,cls=''){return `<span class="thumb ${i.orient==='v'?'v':''} ${cls}" style="background:${thumbBg(i)}" aria-hidden="true">${esc(i.type==='text'?'长文':i.dur)}</span>`}
 function srcTag(changed,revertAct,revertArg,label='恢复这一项'){
   return changed?`<span class="src me">你改过</span><button class="btn text sm" type="button" data-act="${revertAct}" data-a="${esc(revertArg)}">${ic('undo')}${label}</button>`
   :`<span class="src ai">${ic('spark')}AI 预填</span>`}
@@ -893,7 +898,7 @@ function toast(msg,action,onAction){
   const t=document.createElement('div');t.className='toast';
   t.innerHTML=`<span>${esc(msg)}</span>${action?`<button class="btn sm" type="button">${ic('undo')}${esc(action)}</button>`:''}`;
   if(action) t.querySelector('button').onclick=()=>{onAction();t.remove()};
-  $('#toasts').appendChild(t); setTimeout(()=>t.remove(),action?6000:2800);
+  const box=$('#toasts'); while(box.children.length>=2) box.firstElementChild.remove(); box.appendChild(t); setTimeout(()=>t.remove(),action?6000:2800);
 }
 function copyText(s,label='已复制'){
   try{navigator.clipboard.writeText(s).then(()=>toast(label),()=>toast(label+'（示例）'))}catch(e){toast(label+'（示例）')}
@@ -907,7 +912,7 @@ function runTickers(){
     const f=v=>isT?fmt(v):String(Math.round(v));
     const from=lastTick[key]??(isT?to:0); lastTick[key]=to;
     if(from===to||!MOTION()){el.textContent=f(to);return}
-    const t0=performance.now(),D=isT?250:420;
+    const t0=performance.now(),D=250;
     const stepF=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(stepF)};
     el.textContent=f(from); requestAnimationFrame(stepF);
   });
@@ -998,7 +1003,7 @@ function prodSections(i){
       :`<div class="notice ${flag?'n-alert':'n-neutral'}">${ic(flag?'lock':'dots')}<div><b>${flag?'小宇宙、喜马拉雅属于国内平台，已跳过':'这条不生成播客'}</b><p>${flag?'海外播客（Apple Podcasts、Spotify，用单独的节目源）还没决定做不做，在「平台与规则」里可以打开。':'竖屏短视频和 Vlog 默认不出播客。'}</p></div></div>`});
     // 封面
     const pick=coverPick[i.id]??0;
-    sec.push({k:'cover',l:'封面',h:`<div class="covers" role="radiogroup" aria-label="选一张封面">${[0,1,2].map(n=>`<button class="cover" type="button" role="radio" aria-checked="${pick===n}" data-act="cover" data-a="${i.id}" data-b="${n}" ${edit?'':'disabled'}><div class="img" style="background:${COVERBG[n]}">${n===2?esc(i.title.slice(0,8))+'<br>完整版':esc(i.title.slice(0,10))}</div>${pick===n?`<span class="picked">${ic('check')}已选</span>`:''}<span class="cap">${COVERCAP[n]}</span></button>`).join('')}</div>
+    sec.push({k:'cover',l:'封面',h:`<div class="covers" role="radiogroup" aria-label="选一张封面">${[0,1,2].map(n=>`<button class="cover" type="button" role="radio" aria-checked="${pick===n}" data-act="cover" data-a="${i.id}" data-b="${n}" ${edit?'':'disabled'}><div class="img" style="background:${COVERBG[n]}"><span class="ct">${esc(i.title)}</span>${n===2?'<small>完整版</small>':''}</div>${pick===n?`<span class="picked">${ic('check')}已选</span>`:''}<span class="cap">${COVERCAP[n]}</span></button>`).join('')}</div>
       <p class="hint" style="margin-top:12px">横屏封面用于 B站、YouTube、视频号；竖屏版本会按同样的画面自动裁成 3:4 给小红书。</p>`});
     // 转录稿
     const tr=TRANSCRIPT[i.id];
@@ -1044,10 +1049,10 @@ function vDashboard(){
   <div class="head bf"><div><div class="eyebrow">11 月 26 日 · 周四</div><h1>早上好，时予清</h1><p>今天有 ${reviews.length} 条等你审核，${confirms.length} 个平台等你点发布${fails.length?`，${fails.length} 个出错`:''}。</p></div>
     <a class="btn primary lg" href="#new">${ic('plus')}上传新内容</a></div>
   <nav class="pulse bf" style="--i:1" aria-label="进度摘要">
-    <a href="#library" data-act="libstatus" data-a="gen" class="${gens.length?'beam':''}"><span class="v num" data-tick="${gens.length}" data-tick-key="d-gen">${gens.length}</span><span class="l">${ic('dots')}生成中</span></a>
+    <a href="#publish" class="${fails.length?'p-alert':''}"><span class="v num" data-tick="${fails.length}" data-tick-key="d-fail">${fails.length}</span><span class="l">${ic('alert')}出错</span></a>
     <a href="#review" class="p-pending"><span class="v num" data-tick="${reviews.length}" data-tick-key="d-rev">${reviews.length}</span><span class="l">${ic('eye')}待审核</span></a>
     <a href="#publish" class="p-pending"><span class="v num" data-tick="${confirms.length}" data-tick-key="d-cf">${confirms.length}</span><span class="l">${ic('hand')}待你点发布</span></a>
-    <a href="#publish" class="${fails.length?'p-alert':''}"><span class="v num" data-tick="${fails.length}" data-tick-key="d-fail">${fails.length}</span><span class="l">${ic('alert')}出错</span></a>
+    <a href="#library" data-act="libstatus" data-a="gen" class="${gens.length?'beam':''}"><span class="v num" data-tick="${gens.length}" data-tick-key="d-gen">${gens.length}</span><span class="l">${ic('dots')}生成中</span></a>
   </nav>
   <div class="grid g-side">
     <div class="stack">
@@ -1361,10 +1366,10 @@ function jobRow(j){
     if(P[p].method==='draft'){sub='已存进公众号草稿箱，去手机上看一眼再点发布';acts=`<button class="btn sm accent" type="button" data-act="clicked" data-a="${i.id}" data-b="${p}">${ic('check')}我已点发布</button>${manual}`}
     else if(filled.has(key)){sub='浏览器里已填好视频、标题、简介、封面，等你在浏览器里点发布';acts=`<button class="btn sm accent" type="button" data-act="clicked" data-a="${i.id}" data-b="${p}">${ic('check')}我已点发布</button><button class="btn sm" type="button" data-act="fill" data-a="${i.id}" data-b="${p}">再打开一次</button>${manual}`}
     else{sub='清清会在你电脑上打开已登录的浏览器，把东西都填好';acts=`<button class="btn sm accent" type="button" data-act="fill" data-a="${i.id}" data-b="${p}">${ic('ext')}打开并填好</button>${manual}`}
-    acts+=`<button class="btn sm text" type="button" data-act="withdraw" data-a="${i.id}">撤回批准</button>`;
+    acts+=`<button class="btn sm text" type="button" data-act="withdraw" data-a="${i.id}">${ic('undo')}撤回批准</button>`;
   }
   else if(s==='uploading'){sub=`<span class="row-wrap"><span class="prog" style="width:120px"><i style="width:62%"></i></span><span class="num">62%</span></span>`;acts=manual}
-  else if(s==='queued'||s==='approved'){sub=`${dayLabel(sc?.[0],sc?.[1]||'')} 发`;acts=`<button class="btn sm" type="button" data-act="resched" data-a="${i.id}" data-b="${p}">${ic('clock')}改时间</button><button class="btn sm" type="button" data-act="withdraw" data-a="${i.id}">${ic('undo')}撤回批准</button>${manual}`}
+  else if(s==='queued'||s==='approved'){sub=`${dayLabel(sc?.[0],sc?.[1]||'')} 发`;acts=`<button class="btn sm" type="button" data-act="resched" data-a="${i.id}" data-b="${p}">${ic('clock')}改时间</button>${manual}<button class="btn sm text" type="button" data-act="withdraw" data-a="${i.id}">${ic('undo')}撤回批准</button>`}
   else if(s==='done'){sub=sc&&sc[0]!=null?`${dayLabel(sc[0],sc[1])} 已发`:'上周已发';acts=`<a class="btn sm" href="${esc(links[key]||`https://example.com/${p}/${i.id}`)}" target="_blank" rel="noopener">${ic('ext')}看作品<span class="sr">（新窗口打开）</span></a>`}
   return `<div class="job ${s==='fail'?'is-fail':''}" role="listitem">
     <div><b>${P[p].name}</b> ${regionTag(P[p].region)}</div>
@@ -1554,7 +1559,7 @@ function vAccounts(){
       <p class="hint" style="margin-bottom:4px">国内（小宇宙、喜马拉雅订阅这个地址）</p>
       <div class="btns"><span class="url">https://media.example.cn/podcast/shiyuqing-cn.xml</span><button class="btn sm" type="button" data-act="copy" data-a="https://media.example.cn/podcast/shiyuqing-cn.xml">${ic('copy')}复制</button></div>
       <p class="hint" style="margin:12px 0 4px">海外 ${tag('以后开','neutral','clock')}</p>
-      <div class="url" style="opacity:.6">https://media.example.com/podcast/shiyuqing-global.xml</div></section>
+      <div class="url" style="border:1px dashed var(--color-line-strong);background:transparent;color:var(--color-stone)">https://media.example.com/podcast/shiyuqing-global.xml</div></section>
   </div>`;
 }
 
