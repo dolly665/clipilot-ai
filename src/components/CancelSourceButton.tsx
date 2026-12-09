@@ -8,7 +8,7 @@ export function CancelSourceButton({ id, label = "取消这条" }: { id: string;
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+    <div className="vstack end">
       <button
         type="button"
         className="btn sm"
@@ -24,7 +24,7 @@ export function CancelSourceButton({ id, label = "取消这条" }: { id: string;
       >
         {pending ? "取消中…" : label}
       </button>
-      {error && <span style={{ fontSize: 12, color: "var(--bad)" }}>{error}</span>}
+      {error && <span className="err" role="alert">{error}</span>}
     </div>
   );
 }

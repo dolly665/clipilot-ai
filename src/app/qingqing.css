@@ -710,6 +710,27 @@ td.c-act{text-align:right}
 .hl-editor .mirror em{font-style:normal;background:var(--accent-wash);border-radius:4px;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 25%,transparent)}
 .hl-editor textarea{position:relative;display:block;width:100%;min-height:380px;border:0;background:transparent;resize:vertical;outline:none;caret-color:var(--accent);color:var(--ink)}
 .mb-xs{margin-bottom:6px}
+/* 上传确认页（new/[id]）用到的小工具类 */
+.grid.start{align-content:start;align-items:start}
+.wfull{width:100%}
+.ftools.between{justify-content:space-between}
+.cutstats{display:flex;gap:24px;flex-wrap:wrap}
+.cutlist{max-height:360px;overflow-y:auto}
+.cutlist>.restored{opacity:.55}
+.cutlist .cut-t{width:48px;flex:none}
+.struck{text-decoration:line-through}
+.excerpt{font-size:var(--fs-ui);white-space:pre-wrap;max-height:160px;overflow:hidden;min-width:0}
+.excerpt.sm{max-height:140px}
+.grp-note{display:block;margin:-8px 0 18px}
+.vstack.end{align-items:flex-end;gap:4px}
+.frames{display:flex;gap:8px;flex-wrap:wrap}
+.frame{padding:0;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+.frame[aria-pressed="true"]{border-color:var(--accent)}
+.frame img{display:block;height:68px;border-radius:6px}
+.frame.v img{height:120px}
+.canvas-prev{max-width:520px}.canvas-prev.v{max-width:280px}
+.card-b>.kv:first-child{margin-top:0}
+select.input.sel-sm{width:auto;min-height:32px;padding:4px 30px 4px 10px;font-size:var(--fs-note)}
 .vers .row{padding:10px 22px}
 .runout{white-space:pre-wrap;font-size:var(--fs-ui);background:var(--glass-in);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 20px;line-height:1.7}
 

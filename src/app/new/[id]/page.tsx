@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { CancelSourceButton } from "@/components/CancelSourceButton";
 import { PageHead } from "@/components/PageHead";
-import { Notice } from "@/components/ui";
+import { Icon, ResultPill } from "@/components/ui/index";
 import { scanSensitive } from "@/domain/compliance";
 import { availablePlatforms } from "@/domain/defaults";
 import type { Orient, SourceKind } from "@/domain/types";
@@ -74,28 +74,47 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
       <>
         {head}
         <AutoRefresh active={!failed} />
-        <section className="panel" style={{ maxWidth: 560 }}>
-          <div className="row-list">
-            {steps.map(([label], k) => {
-              const state = k < current ? "done" : k === current ? (failed ? "fail" : "now") : "todo";
-              return (
-                <div key={label}>
-                  <span className={`dot ${state === "done" ? "ok" : state === "now" ? "acc" : state === "fail" ? "bad" : "idle"}`} />
-                  <div className="t"><b style={{ fontWeight: state === "now" ? 700 : 400 }}>{label}</b></div>
-                  <span style={{ fontSize: 12, color: "var(--muted)" }}>{state === "done" ? "完成" : state === "now" ? "进行中…" : state === "fail" ? "失败" : ""}</span>
-                </div>
-              );
-            })}
+        <section className={`card${failed ? "" : " beam"}`} aria-busy={!failed}>
+          <div className="card-h">
+            <h2>
+              <Icon name={failed ? "alert" : "spark"} />
+              {failed ? "处理没完成" : "正在处理"}
+            </h2>
+            {failed ? <ResultPill kind="person" /> : <span className="meta num">{Math.round((current / steps.length) * 100)}%</span>}
           </div>
-          {!failed && <p style={{ fontSize: 12, color: "var(--muted)", margin: "12px 0 0" }}>可以先去忙别的，好了这里会自动刷新。</p>}
-          {failed && (
-            <div style={{ marginTop: 14 }}>
-              <Notice tone="bad" icon="!" title="预填失败">{s.error}</Notice>
-              <form action={retryPrefill.bind(null, id)} style={{ marginTop: 12, textAlign: "right" }}>
-                <button className="btn primary">重试</button>
-              </form>
-            </div>
-          )}
+          <div className="card-b">
+            <ol className="steps" aria-live="polite">
+              {steps.map(([label], k) => {
+                const state = k < current ? "done" : k === current ? (failed ? "err" : "now") : "";
+                return (
+                  <li key={label} className={state}>
+                    <span className="sd">{state === "done" ? <Icon name="check" size="sm" /> : state === "now" ? <span className="spin" aria-hidden="true" /> : state === "err" ? <Icon name="x" size="sm" /> : null}</span>
+                    {label}
+                    <span className="s">{state === "done" ? "完成" : state === "now" ? "进行中" : state === "err" ? "失败" : ""}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {!failed && <p className="xs muted mt">可以先去忙别的，好了这里会自动刷新。原始文件不会被改动。</p>}
+            {failed && (
+              <div className="vstack mt">
+                <div className="callout bad" role="alert">
+                  <Icon name="alert" />
+                  <div>
+                    <b>预填失败</b>
+                    <p>{s.error}</p>
+                    <p className="xs muted">原始文件没有被改动。</p>
+                  </div>
+                </div>
+                <form action={retryPrefill.bind(null, id)} className="ftools">
+                  <button className="btn primary">
+                    <Icon name="undo" size="sm" />
+                    重试这一步
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
         </section>
       </>
     );

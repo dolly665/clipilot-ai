@@ -84,21 +84,21 @@ export function CoverMaker({ derivativeId, frames, title: initial, orient, name,
   };
 
   return (
-    <div className="grid" style={{ gap: 10 }}>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+    <div className="vstack">
+      <div className="frames">
         {Array.from({ length: frames }, (_, i) => (
-          <button key={i} type="button" onClick={() => { setPick(i); setSaved((x) => (x === "yes" ? "no" : x)); }} style={{ padding: 0, border: `2px solid ${pick === i ? "var(--accent)" : "transparent"}`, borderRadius: 8, background: "none", cursor: "pointer" }}>
+          <button key={i} type="button" className={`frame${orient === "v" ? " v" : ""}`} aria-pressed={pick === i} aria-label={`用第 ${i + 1} 帧`} onClick={() => { setPick(i); setSaved((x) => (x === "yes" ? "no" : x)); }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/api/derivatives/${derivativeId}/frame/${i}`} alt={`第 ${i + 1} 帧`} style={{ display: "block", height: orient === "v" ? 120 : 68, borderRadius: 6 }} />
+            <img src={`/api/derivatives/${derivativeId}/frame/${i}`} alt={`第 ${i + 1} 帧`} />
           </button>
         ))}
       </div>
-      <input className="textin" aria-label="封面标题" value={title} onChange={(e) => { setTitle(e.target.value); setSaved((x) => (x === "yes" ? "no" : x)); }} />
-      <canvas ref={canvas} style={{ width: "100%", maxWidth: orient === "v" ? 280 : 520, borderRadius: 8, border: "1px solid var(--line)" }} />
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+      <input className="input" aria-label="封面标题" value={title} onChange={(e) => { setTitle(e.target.value); setSaved((x) => (x === "yes" ? "no" : x)); }} />
+      <canvas ref={canvas} className={`canvas-prev${orient === "v" ? " v" : ""}`} />
+      <div className="hstack">
         <button type="button" className="btn sm" onClick={download}>下载封面</button>
         {editable && <button type="button" className="btn sm primary" disabled={saved === "saving"} onClick={save}>{saved === "saving" ? "保存中…" : "设为发布封面"}</button>}
-        <span style={{ fontSize: 12, color: saved === "yes" ? "var(--ok)" : saved === "no" || saved === "saving" ? "var(--muted)" : "var(--bad)" }}>
+        <span className={saved === "yes" ? "oktext" : saved === "no" || saved === "saving" ? "xs muted" : "err"} aria-live="polite">
           {saved === "yes" ? "已设为发布封面，改了标题或换了帧要再点一次" : saved === "no" ? "还没设：自动发布时不带封面，平台会自己挑一帧" : saved === "saving" ? "" : saved}
         </span>
       </div>

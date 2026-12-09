@@ -256,7 +256,6 @@ export default async function SourceDetailPage({ params, searchParams }: { param
             {destList}
           </section>
           <section className="card card-b hide-m">
-            <h2 className="h-sm">国内合规</h2>
             {compliance}
           </section>
         </aside>

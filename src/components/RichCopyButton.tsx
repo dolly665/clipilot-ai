@@ -8,7 +8,7 @@ export function RichCopyButton({ html, text, label = "复制富文本" }: { html
   return (
     <button
       type="button"
-      className="btn sm primary"
+      className="btn sm tint"
       onClick={async () => {
         try {
           await navigator.clipboard.write([

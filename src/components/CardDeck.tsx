@@ -121,7 +121,7 @@ export function CardDeck({ deck, platform, name, signature }: { deck: Deck; plat
     });
 
   return (
-    <div className="grid" style={{ gap: 10 }}>
+    <div className="vstack">
       <div className="card-deck">
         {pages.map((p, i) => (
           <button key={i} type="button" className="card-thumb" title="下载这张" onClick={() => download(i)}>
@@ -129,8 +129,8 @@ export function CardDeck({ deck, platform, name, signature }: { deck: Deck; plat
           </button>
         ))}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <span style={{ fontSize: 12, color: "var(--muted)" }}>{pages.length} 张 · 1080×1440 · 点单张下载</span>
+      <div className="hstack">
+        <span className="xs muted spacer">{pages.length} 张 · 1080×1440 · 点单张下载</span>
         <button type="button" className="btn sm" disabled={!ready} onClick={async () => { for (let i = 0; i < pages.length; i++) await download(i); }}>
           全部下载
         </button>

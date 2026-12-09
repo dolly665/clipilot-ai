@@ -56,7 +56,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div className="t">
             <b>{p.name}</b>
             <span>
-              {tbd ? "还没决定做不做" : `${METHOD_LABEL[p.method]} · ${NOW[k] ?? "现在清清备好文案和文件，你手动发；以后接浏览器半自动，最后的「发布」由你点"}`}
+              {tbd ? "还没决定做不做" : `${METHOD_LABEL[p.method]} · ${NOW[k] ?? "清清备好文案和文件"}`}
             </span>
           </div>
           {state(k)}

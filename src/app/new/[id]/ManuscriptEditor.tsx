@@ -2,7 +2,8 @@
 
 import { diffChars } from "diff";
 import { useMemo, useState, useTransition } from "react";
-import { Highlighted, Notice } from "@/components/ui";
+import { Highlighted } from "@/components/ui";
+import { Icon } from "@/components/ui/index";
 import { charCount } from "@/domain/chunk";
 import { scanSensitive } from "@/domain/compliance";
 import { confirmManuscript, redraft, restoreManuscript, saveManuscript, type ActionResult } from "../../actions";
@@ -35,6 +36,18 @@ function DiffView({ from, to }: { from: string; to: string }) {
   );
 }
 
+function Callout({ tone, title, children }: { tone: "ok" | "warn" | "bad"; title: string; children?: React.ReactNode }) {
+  return (
+    <div className={`callout ${tone}`} role={tone === "bad" ? "alert" : undefined}>
+      <Icon name={tone === "ok" ? "checkc" : "alert"} />
+      <div>
+        <b>{title}</b>
+        {children && <p>{children}</p>}
+      </div>
+    </div>
+  );
+}
+
 export function ManuscriptEditor(p: Props) {
   const [body, setBody] = useState(p.body);
   const [view, setView] = useState<"edit" | "diff">("edit");
@@ -47,14 +60,14 @@ export function ManuscriptEditor(p: Props) {
   const other = p.mode === "polish" ? "layout" : "polish";
 
   return (
-    <div className="grid" style={{ gap: 16 }}>
+    <div className="grid">
       <section className="panel">
         <h2>
           <span>
             处理方式：{p.mode === "polish" ? "录音转写，理顺润色" : "写好的文章，原样保留只排版"}{" "}
             <span className={`chip ${p.modeEdited ? "warn" : "acc"}`}>{p.modeEdited ? "你改过" : "AI 判断"}</span>
           </span>
-          <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <span className="hstack">
             {p.mode === "polish" && (
               <button type="button" className="btn sm" disabled={pending} onClick={() => confirm("重新润色会生成一个新版本（旧版本还在）。继续？") && run(() => redraft(p.id, "polish"))}>
                 重新润色
@@ -65,23 +78,23 @@ export function ManuscriptEditor(p: Props) {
             </button>
           </span>
         </h2>
-        {!p.modeEdited && p.reason && <span className="hint" style={{ fontSize: 12, color: "var(--muted)" }}>AI 判断：{p.reason}</span>}
+        {!p.modeEdited && p.reason && <span className="hint">AI 判断：{p.reason}</span>}
         {p.warnings.length > 0 && (
-          <div style={{ marginTop: 12 }}>
-            <Notice tone="warn" icon="!" title="润色提醒">{p.warnings.join("；")}</Notice>
+          <div className="mt">
+            <Callout tone="warn" title="润色提醒">{p.warnings.join("；")}</Callout>
           </div>
         )}
         {hitWords.length > 0 && (
-          <div style={{ marginTop: 12 }}>
-            <Notice tone="bad" icon="⛔" title="底稿里有国内敏感词">{hitWords.join("、")}。不改的话国内平台会被拦截，只发海外。</Notice>
+          <div className="mt">
+            <Callout tone="bad" title="底稿里有国内敏感词">{hitWords.join("、")}。不改的话国内平台会被拦截，只发海外。</Callout>
           </div>
         )}
       </section>
 
-      <div className="grid g2" style={{ alignItems: "start" }}>
+      <div className="grid g2 start">
         <section className="panel">
           <h2>原文 <small>{charCount(p.original)} 字 · 不会被改动</small></h2>
-          <div className="manuscript-text" style={{ color: "var(--muted)" }}>
+          <div className="manuscript-text muted">
             <Highlighted text={p.original} hits={scanSensitive(p.original, p.words)} />
           </div>
         </section>
@@ -104,17 +117,16 @@ export function ManuscriptEditor(p: Props) {
           ) : (
             <DiffView from={p.original} to={body} />
           )}
-          {view === "diff" && <span className="hint" style={{ fontSize: 12, color: "var(--muted)" }}>红色划线是删掉的，绿色是新加的。</span>}
+          {view === "diff" && <span className="hint">红色划线是删掉的，绿色是新加的。</span>}
         </section>
       </div>
 
       <section className="panel">
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-          <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
+        <div className="ftools between">
+          <label className="hstack xs">
             历史版本
             <select
-              className="textin"
-              style={{ width: "auto", fontSize: 13, padding: "5px 8px" }}
+              className="input sel-sm"
               value=""
               disabled={pending}
               onChange={(e) => {
@@ -130,15 +142,15 @@ export function ManuscriptEditor(p: Props) {
               ))}
             </select>
           </label>
-          <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {error && <span style={{ color: "var(--bad)", alignSelf: "center" }}>{error}</span>}
+          <span className="hstack">
+            {error && <span className="err" role="alert">{error}</span>}
             <button type="button" className="btn" disabled={pending || !dirty} onClick={() => run(() => saveManuscript(p.id, body))}>保存修改</button>
             <button type="button" className="btn primary" disabled={pending || !body.trim()} onClick={() => run(() => confirmManuscript(p.id, body))}>
               {pending ? "处理中…" : "确认底稿，下一步"}
             </button>
           </span>
         </div>
-        <p style={{ fontSize: 12, color: "var(--muted)", margin: "10px 0 0" }}>确认后清清用底稿判断主题、选平台，再生成各平台成品。底稿会存进底稿库。</p>
+        <p className="xs muted mt">确认后清清用底稿判断主题、选平台，再生成各平台成品。底稿会存进底稿库。</p>
       </section>
     </div>
   );

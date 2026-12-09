@@ -30,11 +30,10 @@ export function WechatCopy({ article }: { article: Article }) {
     } catch {}
   };
   return (
-    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+    <span className="hstack">
       <select
         aria-label="公众号排版主题"
-        className="textin"
-        style={{ width: "auto", fontSize: 13, padding: "4px 8px" }}
+        className="input sel-sm"
         value={theme}
         onChange={(e) => choose(e.target.value as WechatThemeId)}
       >

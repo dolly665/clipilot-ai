@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Highlighted, Notice } from "@/components/ui";
+import { Highlighted } from "@/components/ui";
+import { Icon } from "@/components/ui/index";
 import type { PlatformDecision, SensitiveHit } from "@/domain/compliance";
 import { METHOD_LABEL, PLATFORMS, type PlatformKey } from "@/domain/platforms";
 import { CONTENT_TYPES, TOPICS, type ContentType, type Region } from "@/domain/types";
@@ -30,6 +31,18 @@ type Props = {
 
 function Tag({ field, edited }: { field: DraftField; edited: string[] }) {
   return edited.includes(field) ? <span className="chip warn">你改过</span> : <span className="chip acc">AI 预填</span>;
+}
+
+function Callout({ tone, title, children }: { tone: "ok" | "warn" | "bad"; title: string; children?: React.ReactNode }) {
+  return (
+    <div className={`callout ${tone}`} role={tone === "bad" ? "alert" : undefined}>
+      <Icon name={tone === "ok" ? "checkc" : "alert"} />
+      <div>
+        <b>{title}</b>
+        {children && <p>{children}</p>}
+      </div>
+    </div>
+  );
 }
 
 export function DraftForm(p: Props) {
@@ -75,12 +88,12 @@ export function DraftForm(p: Props) {
 
   return (
     <div className="grid g-side">
-      <div className="grid" style={{ alignContent: "start" }}>
+      <div className="grid start">
         {p.mediaPanel}
         {p.kind !== "text" && (
           <section className="panel">
             <h2>识别出的文字 <small>前 400 字，完整稿在审核页</small></h2>
-            <div style={{ fontSize: 13, whiteSpace: "pre-wrap", maxHeight: 160, overflow: "hidden" }}>
+            <div className="excerpt">
               <Highlighted text={p.excerpt} hits={p.excerptHits} />…
             </div>
           </section>
@@ -89,7 +102,7 @@ export function DraftForm(p: Props) {
           <h2>底稿 <small>已确认，生成时只排版、加小标题和金句，不再改字</small></h2>
           <div className="drop">
             <div className="thumb">{(p.size / 1024).toFixed(1)} KB</div>
-            <div style={{ minWidth: 0, fontSize: 13, whiteSpace: "pre-wrap", maxHeight: 140, overflow: "hidden" }}>
+            <div className="excerpt sm">
               <Highlighted text={p.excerpt} hits={p.excerptHits} />…
             </div>
           </div>
@@ -97,7 +110,7 @@ export function DraftForm(p: Props) {
 
         <section className="panel">
           <h2>发布信息 <small>都已预填，不对就点着改</small></h2>
-          {p.failed && <div style={{ marginBottom: 14 }}><Notice tone="bad" icon="!" title="上次生成失败">{p.failed}</Notice></div>}
+          {p.failed && <div className="mb"><Callout tone="bad" title="上次生成失败">{p.failed}</Callout></div>}
 
           <div className="field">
             <span className="lbl">标题 <Tag field="title" edited={p.edited} /></span>
@@ -155,14 +168,14 @@ export function DraftForm(p: Props) {
             </div>
           </div>
 
-          <div style={{ marginBottom: 18 }}>
+          <div className="mb">
             {cnBlocked ? (
-              <Notice tone="bad" icon="⛔" title="国内平台已自动关闭">
+              <Callout tone="bad" title="国内平台已自动关闭">
                 {topicOsOnly && `主题「${p.draft.topic}」按你的规则只发海外。`}
                 {p.hitWords.length > 0 && `内容里查到：${p.hitWords.join("、")}，审核页会标出位置。`}
-              </Notice>
+              </Callout>
             ) : (
-              <Notice tone="ok" icon="✓" title="国内合规检查通过">内容里没有词库中的敏感词。生成后的文字还会再查一次。</Notice>
+              <Callout tone="ok" title="国内合规检查通过">内容里没有词库中的敏感词。生成后的文字还会再查一次。</Callout>
             )}
           </div>
 
@@ -177,7 +190,7 @@ export function DraftForm(p: Props) {
               {group(<>播客平台 <Tag field="platforms" edited={p.edited} /></>, p.available.filter((k) => PLATFORMS[k].format === "podcast"))}
               {group("整理成文章发到", p.available.filter((k) => PLATFORMS[k].format === "longform"))}
               {group("配画面做成横屏视频，发到", p.available.filter((k) => PLATFORMS[k].format === "video"))}
-              <span className="hint" style={{ display: "block", margin: "-8px 0 18px" }}>画面是一张照片 + 声波 + 大字幕，照片在「平台与规则」里换。</span>
+              <span className="hint grp-note">画面是一张照片 + 声波 + 大字幕，照片在「平台与规则」里换。</span>
             </>
           ) : (
             <>
@@ -186,8 +199,8 @@ export function DraftForm(p: Props) {
             </>
           )}
 
-          {error && <div style={{ marginBottom: 12 }}><Notice tone="bad" icon="!" title={error} /></div>}
-          <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", flexWrap: "wrap" }}>
+          {error && <div className="mb"><Callout tone="bad" title={error} /></div>}
+          <div className="ftools">
             <button type="button" className="btn" disabled={pending || p.edited.length === 0} onClick={() => { run(() => restorePrefill(p.id)); }}>
               恢复 AI 预填
             </button>
@@ -198,10 +211,10 @@ export function DraftForm(p: Props) {
         </section>
       </div>
 
-      <aside className="grid" style={{ alignContent: "start" }}>
+      <aside className="grid start">
         <section className="panel">
           <h2>点「确认」之后</h2>
-          <div className="row-list" style={{ fontSize: 13 }}>
+          <div className="row-list">
             {(p.kind === "video"
               ? [["粗剪成片", "按上面的粗剪剪画面和声音，响度统一"], ["字幕", "SRT 文件；竖屏和视频号另出一版字幕烧进画面"], ["封面", "从成片里挑 3 帧，叠上标题后下载"], ["各平台文案", "每个视频平台各自的标题、简介、标签"], ["横屏另出", "勾了播客、公众号、知乎的话，顺带出播客音频和长文"]]
               : p.kind === "audio"
@@ -211,7 +224,7 @@ export function DraftForm(p: Props) {
               <div key={a}><div className="t"><b>{a}</b><span>{b}</span></div></div>
             ))}
           </div>
-          <p style={{ fontSize: 12, color: "var(--muted)", margin: "10px 0 0" }}>全部好了会进「审核」。没有你批准，什么都不会发布。</p>
+          <p className="xs muted mt">全部好了会进「审核」。没有你批准，什么都不会发布。</p>
         </section>
       </aside>
     </div>

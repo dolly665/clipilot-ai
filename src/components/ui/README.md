@@ -27,6 +27,7 @@
 - `Button variant="primary|secondary|ghost|danger" size="sm|md" icon loading`：描边为主，**一屏只有一个 primary**（最该点的那个）。`loading` 会禁用、加 `aria-busy`、显示转圈，文字请换成「正在…」。站内跳转用 next/link：`<Link className={buttonClass("primary")} href=…>`。
 - `Icon name=`：内联细线图标（`icons.tsx`），默认对读屏隐藏，意思靠旁边的文字。
 - 深浅色、光晕：`theme.tsx`（`ThemeToggle`、`AuroraToggle`、`useTheme()`）。
+- 成品卡片（视频、字幕、封面、文案、长文、知乎、短帖）在 `src/components/derivatives/`，用法见那里的 `README.md`。内容库详情页和审核页共用。
 
 ## 旧类名
 
