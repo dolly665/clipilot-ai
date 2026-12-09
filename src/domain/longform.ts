@@ -54,10 +54,13 @@ export function assembleArticle(paragraphs: string[], plan: LayoutPlan): Article
   paragraphs.forEach((p, i) => {
     for (const h of headingsAt.get(i) ?? []) blocks.push({ type: "heading", text: h });
     blocks.push({ type: "paragraph", text: p });
-    for (const q of quotesAfter.get(i) ?? []) blocks.push({ type: "quote", text: q });
+    // 整段就是这句金句时不再重复放金句（原文段落要逐字保留，所以去掉的是金句）
+    for (const q of quotesAfter.get(i) ?? []) if (!sameText(q, p)) blocks.push({ type: "quote", text: q });
   });
   return { title: plan.title.trim(), lead: plan.lead.trim(), blocks };
 }
+
+const sameText = (a: string, b: string) => a.replace(/[\s。！？!?.…]+$/u, "").trim() === b.replace(/[\s。！？!?.…]+$/u, "").trim();
 
 /** 复制用的 Markdown（公众号编辑器、知乎都能粘贴） */
 export function articleToMarkdown(a: Article): string {

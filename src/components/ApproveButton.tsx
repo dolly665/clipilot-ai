@@ -28,14 +28,13 @@ export function ApproveButton({ id, title, platforms, defaultAt }: { id: string;
               {platforms.map((k) => (
                 <div key={k}>
                   <div className="t"><b>{PLATFORMS[k].name}</b><span>{METHOD_LABEL[PLATFORMS[k].method]}</span></div>
-                  <span className="chip warn">先复制 / 下载，手动发</span>
                 </div>
               ))}
             </div>
             <div className="field" style={{ margin: "14px 0 0" }}>
               <label htmlFor="when">发布时间</label>
               <input id="when" type="datetime-local" className="textin" style={{ fontSize: 14 }} value={when} onChange={(e) => setWhen(e.target.value)} />
-              <span className="hint">第一阶段还不会自动发布，这个时间记在发布任务上，提醒你什么时候发。</span>
+              <span className="hint">接好自动发布的平台到点自动发；其他平台会在发布中心提醒你手动发。</span>
             </div>
             {error && <p style={{ color: "var(--bad)" }}>{error}</p>}
             <div className="actions">

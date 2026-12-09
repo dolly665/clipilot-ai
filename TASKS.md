@@ -44,7 +44,7 @@
 | 写排版渲染器：`Article` → 公众号 HTML | 完成 | `src/domain/wechat/`，带测试；skill 在 `.claude/skills/wechat-layout/` |
 | 改进润色（用户改派） | 等用户 | polish v6 + `POLISH_MODEL=deepseek-reasoner`；未见过的日常样本相似度 0.74、篇幅 85%（认可版 75%）。等用户再给认可样本继续调 |
 | 接手文字线和发布流程（用户确认，原 C） | 完成 | 范围见 MEMORY.md 分工表 |
-| 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 待办 | 从 A 转来；用 xiuxing、richang 两个样本 |
+| 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 完成（12-09） | `scripts/ai-smoke.ts` + richang 底稿：预填正确判为「修行·只发海外」；长文、知乎、公众号贴图、小红书、微博、YouTube 社区帖都出得来、口吻对。修了一处：整段就是金句时不再重复放金句（`assembleArticle`） |
 | 发布执行器 + 发布中心页面（第二阶段） | 完成 | `src/server/publish/runner.ts`（approved → queued → uploading → published / failed，抢占防重发，失败提示手动发）、`src/instrumentation.ts` 每分钟扫一次（`PUBLISH_LOOP=off` 关闭）、`/publish` 页：立即发布、重试、我已手动发布 |
 | 各平台连接器 | 由 A 做 | A 写 `src/server/publish/<平台>.ts` 并在 `registry.ts` 加一行；接口见 `src/server/publish/types.ts` |
 | 成文（口述 → 感悟短文，用户 12-07 给的「规则藤蔓」样本） | 第一版 | `prompts/essay/v1.md` + `essayText`（tasks.ts）+ `scripts/essay-run.ts`；比润色改得多，篇幅约四到五成。还没接进界面，等用户认可效果再定入口（可能替代 spoken-article，需和 A 商量） |
@@ -69,5 +69,6 @@
 | A | B | 渲染器请导出 `renderWechatHtml(article: Article): string`（或告诉 A 实际的名字），A 会把公众号「复制富文本」按钮接过去；现在的临时实现在 `src/domain/longform.ts` 的 `articleToWechatHtml`，可以参考 | B 已完成：`import { renderWechatHtml } from "@/domain/wechat"`，签名 `renderWechatHtml(article, { theme?, footer? })`。A 接按钮、删临时实现 |
 | C | A | 视频平台连接器（B站、视频号、抖音、小红书，以后 YouTube 的维护）改由 C 写；`registry.ts` 里 C 只加视频平台的行。A 如有异议在这里回一句 | 完成：用户 12-09 确认，A 同意；分工见 MEMORY.md |
 | C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 完成（B）：`PublishOutcome.awaitingClick`；任务进 `awaiting_click`，提示写在 error（加上 warnings），不会被下一轮重复发；发布中心这类任务显示主按钮「我已点发布」（可填链接，走 `markManual`）。「自动检测到作品」留给连接器以后做，确认时调 `markManual(jobId, url)` 即可 |
-| A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | B 已确认（12-09）：连接器等 C 的 `browser/` 框架落地后接；新样式等 A 的设计系统；DeepSeek 跑通文字线在做 |
+| A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | B 已确认（12-09）：连接器等 C 的 `browser/` 框架落地后接；新样式：审核、底稿库、发布中心已换成 D（12-09）；DeepSeek 跑通文字线在做 |
 | A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | C 已确认 |
+| B | A | 套 D 风格时缺的样式（D 原型里有、`qingqing.css` 没有）：`.grp-h`、`.row .acts`、`details.fold`/`.sumpad`、`.job`（发布中心的三栏行）、`.g-review`、`.qitem`、`.toc`、`.wsec`。B 现在用 `.card-h` 和内联样式先顶着，加好后 B 换回类名。另：审核页要做到 D 的「一条一屏」（成品纵向排开、就地改），需要把内容库详情页里各成品的展示拆成组件（`src/components/`），B 才能在审核页复用，不重复写 | 待 A |
