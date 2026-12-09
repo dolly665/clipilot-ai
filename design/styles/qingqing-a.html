@@ -272,7 +272,7 @@ textarea.input{resize:vertical;min-height:72px}
 .rows{display:flex;flex-direction:column}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--color-line);min-width:0;flex-wrap:wrap}
 .row:last-child{border-bottom:0}
-.row .t{min-width:0;flex:1 1 200px}
+.row .t{min-width:0;flex:1 1 140px}
 .row .t b{display:block;font-weight:600}
 .row .t span{font-size:var(--text-xs);color:var(--color-stone)}
 .grp-title{display:flex;align-items:center;gap:8px;font:600 var(--text-sm)/1.5 var(--font-sans);margin:16px 0 4px;letter-spacing:.1em}
@@ -306,7 +306,7 @@ details.fold>summary small{font:400 var(--text-xs)/1.6 var(--font-sans);color:va
 .balance i{display:block}
 
 /* ---------- media ---------- */
-.thumb{width:96px;aspect-ratio:16/9;border-radius:var(--radius-sm);flex:none;display:grid;place-items:end start;padding:4px 8px;color:#FAF7F0;font:500 var(--text-xs)/1.4 var(--font-mono);max-width:100%;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.thumb{width:96px;aspect-ratio:16/9;border-radius:var(--radius-sm);flex:none;display:grid;place-items:end start;padding:4px 8px;color:#FAF7F0;font:500 var(--text-xs)/1.4 var(--font-mono);max-width:100%;text-shadow:0 1px 4px rgba(0,0,0,.5);box-shadow:inset 0 -28px 20px -10px rgba(0,0,0,.45)}
 .thumb.v{width:48px;aspect-ratio:9/16}
 .thumb.sq{width:56px;aspect-ratio:1}
 .poster{aspect-ratio:16/9;border-radius:var(--radius-sm);position:relative;overflow:hidden;max-width:100%}
@@ -433,6 +433,7 @@ details.sum>summary{display:none}
 
 /* ---------- upload ---------- */
 .dropzone{border:1.5px dashed var(--color-line-strong);border-radius:var(--radius-lg);padding:64px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:color-mix(in srgb,var(--color-paper-raised) 70%,transparent)}
+.dropzone:has(+ #filepick:focus-visible){outline:2px solid var(--color-moss);outline-offset:4px}
 .dropzone.over{border-color:var(--color-moss);background:var(--color-moss-pale)}
 .dropzone .big{font:600 var(--text-xl)/1.5 var(--font-serif);letter-spacing:.1em}
 .dropzone .kinds{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;color:var(--color-stone);font-size:var(--text-sm)}
@@ -468,6 +469,7 @@ details.sum>summary{display:none}
 .diff .del{background:var(--color-alert-pale);color:var(--color-alert);text-decoration:line-through}
 .diff .del::before{content:"－ ";}
 .vlist .row{padding:8px 0}
+[hidden]{display:none!important}
 .dirty{color:var(--color-pending);font-size:var(--text-xs);display:inline-flex;gap:4px;align-items:center}
 .tpl-back{display:none}
 
