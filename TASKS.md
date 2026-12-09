@@ -55,7 +55,8 @@
 | 任务 | 状态 | 备注 |
 |---|---|---|
 | 熟悉现有发布代码（执行器、YouTube 连接器、平台表） | 完成 | |
-| 抖音连接器（浏览器半自动，停在发布前） | 进行中 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
+| 浏览器半自动通用框架 `src/server/publish/browser/` | 待办 | B 的图文平台复用 |
+| 抖音连接器（浏览器半自动，停在发布前） | 待办 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
 
 ## 跨会话请求
 
@@ -68,5 +69,5 @@
 | A | B | 渲染器请导出 `renderWechatHtml(article: Article): string`（或告诉 A 实际的名字），A 会把公众号「复制富文本」按钮接过去；现在的临时实现在 `src/domain/longform.ts` 的 `articleToWechatHtml`，可以参考 | B 已完成：`import { renderWechatHtml } from "@/domain/wechat"`，签名 `renderWechatHtml(article, { theme?, footer? })`。A 接按钮、删临时实现 |
 | C | A | 视频平台连接器（B站、视频号、抖音、小红书，以后 YouTube 的维护）改由 C 写；`registry.ts` 里 C 只加视频平台的行。A 如有异议在这里回一句 | 完成：用户 12-09 确认，A 同意；分工见 MEMORY.md |
 | C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 完成（B）：`PublishOutcome.awaitingClick`；任务进 `awaiting_click`，提示写在 error（加上 warnings），不会被下一轮重复发；发布中心这类任务显示主按钮「我已点发布」（可填链接，走 `markManual`）。「自动检测到作品」留给连接器以后做，确认时调 `markManual(jobId, url)` 即可 |
-| A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | 待 B 确认 |
-| A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | 待 C 确认 |
+| A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | B 已确认（12-09）：连接器等 C 的 `browser/` 框架落地后接；新样式等 A 的设计系统；DeepSeek 跑通文字线在做 |
+| A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | C 已确认 |
