@@ -1,20 +1,73 @@
 @import "tailwindcss";
 @import "./qingqing.css";
 
-/* 把原型的颜色/字体 token 暴露给 Tailwind：bg-surface、text-muted、text-cn、font-display …… */
+/* 把设计变量暴露给 Tailwind（风格 D 的新名字）：bg-ground、bg-glass、text-ink、text-muted、text-accent-ink、
+   bg-pass-wash、text-fail、border-line、rounded-lg、shadow-tile / shadow-raised / shadow-float、font-mono …… 值都在 qingqing.css 里，跟着深浅色变。 */
 @theme inline {
-  --color-bg: var(--bg);
+  --font-sans: var(--sans);
+  --font-display: var(--display);
+  --font-mono: var(--mono);
+
+  --color-ground: var(--ground);
+  --color-ground-2: var(--ground-2);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
-  --color-fg: var(--fg);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-line: var(--line);
+  --color-line-2: var(--line-2);
   --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
   --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-on-accent: var(--on-accent);
+  --color-pass: var(--pass);
+  --color-pass-wash: var(--pass-wash);
+  --color-pend: var(--pend);
+  --color-pend-wash: var(--pend-wash);
+  --color-fail: var(--fail);
+  --color-fail-wash: var(--fail-wash);
+  --color-info: var(--info);
+  --color-info-wash: var(--info-wash);
   --color-cn: var(--cn);
-  --color-cn-soft: var(--cn-soft);
   --color-os: var(--os);
+  --color-glass: var(--glass);
+  --color-glass-2: var(--glass-2);
+  --color-glass-in: var(--glass-in);
+  --color-rim: var(--rim);
+  --color-aur-a: var(--aur-a);
+  --color-aur-b: var(--aur-b);
+  --color-aur-c: var(--aur-c);
+  --color-aur-d: var(--aur-d);
+
+  --text-micro: var(--fs-micro);
+  --text-small: var(--fs-small);
+  --text-note: var(--fs-note);
+  --text-body: var(--fs-body);
+  --text-ui: var(--fs-ui);
+  --text-h3: var(--fs-h3);
+  --text-h2: var(--fs-h2);
+  --text-h1: var(--fs-h1);
+  --text-kpi: var(--fs-kpi);
+
+  --radius-ctl: var(--r-ctl);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+
+  --shadow-tile: var(--shadow);
+  --shadow-raised: var(--shadow-2);
+  --shadow-float: var(--shadow-3);
+  --shadow-glow: var(--shadow-accent);
+
+  /* 旧名字（保留，旧代码可能在用；新代码请用上面的） */
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent-fg: var(--accent-fg);
+  --color-cn-soft: var(--cn-soft);
   --color-os-soft: var(--os-soft);
   --color-ok: var(--ok);
   --color-ok-soft: var(--ok-soft);
@@ -22,29 +75,23 @@
   --color-warn-soft: var(--warn-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
-  --font-display: var(--f-display);
   --font-body: var(--f-body);
-  --font-mono: var(--f-mono);
 }
 
-/* 原型里的标签页是 <button>；真实页面用链接切换，样式保持一致 */
-.tabs a{padding:9px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;color:var(--muted);text-decoration:none}
-.tabs a.on{border-bottom-color:var(--accent);color:var(--fg);font-weight:500}
-
 /* 原型依赖浏览器默认的段落间距，Tailwind 的重置样式去掉了它 */
-.article p{margin:0 0 1em}
+.article p{margin:10px 0}
 .article p.lead{margin-bottom:6px}
-/* 底部固定的批准栏不要挡住最后一块内容 */
+/* 底部浮起的批准栏不要挡住最后一块内容 */
 main:has(.approvebar) .g-detail{padding-bottom:12px}
 
 /* 底稿编辑 */
 .manuscript-text{white-space:pre-wrap;line-height:1.85;font-size:15px;max-height:65vh;overflow-y:auto}
 .manuscript-edit{min-height:65vh;line-height:1.85;font-size:15px;resize:vertical}
-.manuscript-text ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;border-radius:3px}
-.manuscript-text del{background:var(--bad-soft);color:var(--bad);border-radius:3px}
+.manuscript-text ins{background:var(--pass-wash);color:var(--pass);text-decoration:none;border-radius:3px}
+.manuscript-text del{background:var(--fail-wash);color:var(--fail);border-radius:3px}
 
 /* 图卡预览 */
 .card-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
-.card-thumb{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:none;cursor:pointer}
+.card-thumb{padding:0;border:1px solid var(--line);border-radius:var(--r-ctl);overflow:hidden;background:none;cursor:pointer}
 .card-thumb canvas{display:block;width:100%;height:auto;aspect-ratio:3/4}
 .card-thumb:hover{border-color:var(--accent)}
