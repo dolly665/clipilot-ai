@@ -1,0 +1,1798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>清清 · 侘寂</title>
+<!--
+  清清 · 风格 A · 侘寂禅意（可点击原型，全部为示例数据，不连接任何平台）
+  单文件、自包含：不引用任何外部 CSS / JS / 字体，字体全部走系统字体栈。
+
+  ── 可直接粘进 app/globals.css 的 Tailwind 4 设计变量 ──────────────────────
+  @import "tailwindcss";
+  @theme {
+    /* 宣纸（浅色） */
+    --color-paper: #F4F0E8;          /* 页面底 · 宣纸 */
+    --color-paper-raised: #FAF7F0;   /* 卡片 */
+    --color-paper-sunk: #ECE6DA;     /* 输入区、次级底 */
+    --color-ink: #2F2B27;            /* 深墨：标题、正文 */
+    --color-ink-soft: #3E3A35;       /* 暖墨 */
+    --color-stone: #655F57;          /* 辅助文字（对宣纸 5.5:1） */
+    --color-line: #DCD5C9;           /* 细线（装饰） */
+    --color-line-strong: #8C8478;    /* 输入框、复选框边（≥3:1） */
+    --color-moss: #56654A;           /* 苔绿：主操作 */
+    --color-moss-pale: #E6E9DD;
+    --color-on-moss: #F7F4EC;
+    --color-seal: #8A5840;           /* 印章 · 赭石 */
+    --color-on-seal: #F7F4EC;
+    --color-cn: #8A5840;             /* 国内 · 赭石 */
+    --color-cn-pale: #F2E4DA;
+    --color-os: #4A5E5A;             /* 海外 · 青灰 */
+    --color-os-pale: #DEE7E3;
+    --color-ok: #4D6A3C;   --color-ok-pale: #E3EBD9;
+    --color-pending: #7A5A12; --color-pending-pale: #F3E7CB;   /* 待处理 · 黄土 */
+    --color-alert: #9E3A2B;   --color-alert-pale: #F4DDD6;     /* 出错 / 拦截 · 朱 */
+    --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-lg: 18px; --text-xl: 22px; --text-2xl: 28px;
+    --spacing: 4px;                  /* 所有间距都是 4 的倍数 */
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px;
+    --shadow-paper: 0 1px 0 rgba(47,43,39,.04), 0 8px 24px -12px rgba(47,43,39,.18);
+    --ease-soft: cubic-bezier(.2,.7,.2,1);
+    --animate-blur-fade: blur-fade .25s var(--ease-soft) both;
+  }
+  /* 夜墨（深色）：在 globals.css 里用 [data-theme="dark"] 和 prefers-color-scheme 覆盖同名变量，见下方 :root 块 */
+  ────────────────────────────────────────────────────────────────────────────
+  Magic UI 效果（纯 CSS / 原生 JS 重现，prefers-reduced-motion: reduce 时全部关闭）：
+  · Blur Fade      —— 换页时内容由虚到实淡入（.bf）
+  · Border Beam    —— 只用在「正在处理」：上传处理中、生成中（.beam）
+  · Number Ticker  —— 总览的待办数字、粗剪后的时长 / 刀数变化（[data-tick]）
+  · Shimmer Button —— 只用在「批准」按钮（.shimmer）
+  另有极淡的宣纸纹理（内联 SVG 噪点，不外链）。
+-->
+<style>
+:root{
+  --color-paper:#F4F0E8; --color-paper-raised:#FAF7F0; --color-paper-sunk:#ECE6DA;
+  --color-ink:#2F2B27; --color-ink-soft:#3E3A35; --color-stone:#655F57;
+  --color-line:#DCD5C9; --color-line-strong:#8C8478;
+  --color-moss:#56654A; --color-moss-pale:#E6E9DD; --color-on-moss:#F7F4EC;
+  --color-seal:#8A5840; --color-on-seal:#F7F4EC;
+  --color-cn:#8A5840; --color-cn-pale:#F2E4DA; --color-os:#4A5E5A; --color-os-pale:#DEE7E3;
+  --color-ok:#4D6A3C; --color-ok-pale:#E3EBD9; --color-pending:#7A5A12; --color-pending-pale:#F3E7CB;
+  --color-alert:#9E3A2B; --color-alert-pale:#F4DDD6;
+  --color-scrim:rgba(47,43,39,.42);
+  --shadow-paper:0 1px 0 rgba(47,43,39,.04),0 8px 24px -12px rgba(47,43,39,.22);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .21 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --font-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --text-xs:12px; --text-sm:14px; --text-base:16px; --text-lg:18px; --text-xl:22px; --text-2xl:28px;
+  --spacing:4px; --radius-sm:6px; --radius-md:10px; --radius-lg:14px;
+  --ease-soft:cubic-bezier(.2,.7,.2,1);
+  --tabbar-h:0px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --color-paper:#1B1916; --color-paper-raised:#23201C; --color-paper-sunk:#2B2823;
+  --color-ink:#EDE6D8; --color-ink-soft:#DCD4C4; --color-stone:#ADA597;
+  --color-line:#38332D; --color-line-strong:#7A7262;
+  --color-moss:#A8B78F; --color-moss-pale:#2A3024; --color-on-moss:#1B1916;
+  --color-seal:#C98E6F; --color-on-seal:#1B1916;
+  --color-cn:#DDA58A; --color-cn-pale:#3A2A21; --color-os:#A3BDB6; --color-os-pale:#22302D;
+  --color-ok:#A9C48F; --color-ok-pale:#263020; --color-pending:#E1BC6A; --color-pending-pale:#382E1C;
+  --color-alert:#EE9A88; --color-alert-pale:#42241E;
+  --color-scrim:rgba(0,0,0,.55);
+  --shadow-paper:0 1px 0 rgba(0,0,0,.3),0 12px 28px -12px rgba(0,0,0,.6);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --color-paper:#1B1916; --color-paper-raised:#23201C; --color-paper-sunk:#2B2823;
+  --color-ink:#EDE6D8; --color-ink-soft:#DCD4C4; --color-stone:#ADA597;
+  --color-line:#38332D; --color-line-strong:#7A7262;
+  --color-moss:#A8B78F; --color-moss-pale:#2A3024; --color-on-moss:#1B1916;
+  --color-seal:#C98E6F; --color-on-seal:#1B1916;
+  --color-cn:#DDA58A; --color-cn-pale:#3A2A21; --color-os:#A3BDB6; --color-os-pale:#22302D;
+  --color-ok:#A9C48F; --color-ok-pale:#263020; --color-pending:#E1BC6A; --color-pending-pale:#382E1C;
+  --color-alert:#EE9A88; --color-alert-pale:#42241E;
+  --color-scrim:rgba(0,0,0,.55);
+  --shadow-paper:0 1px 0 rgba(0,0,0,.3),0 12px 28px -12px rgba(0,0,0,.6);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .9 0 0 0 0 .84 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme:dark}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--color-paper);color:var(--color-ink);font:400 var(--text-sm)/1.75 var(--font-sans);letter-spacing:.02em;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:var(--grain)}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:var(--color-moss)}
+h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0}
+:focus-visible{outline:2px solid var(--color-moss);outline-offset:2px;border-radius:4px}
+main:focus{outline:none}
+.mono,.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.serif{font-family:var(--font-serif)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:100;background:var(--color-ink);color:var(--color-paper);padding:8px 16px;border-radius:var(--radius-sm)}
+.skip:focus{top:16px}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.ic.fill{fill:currentColor;stroke:none}
+.muted{color:var(--color-stone)}
+.small{font-size:var(--text-xs);line-height:1.6}
+.hint{font-size:var(--text-xs);color:var(--color-stone);line-height:1.6}
+
+/* ---------- shell ---------- */
+.app{position:relative;z-index:1;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;padding:32px 16px 24px;display:flex;flex-direction:column;gap:24px;border-right:1px solid var(--color-line);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px;text-decoration:none;color:var(--color-ink)}
+.seal{width:36px;height:36px;border-radius:4px;background:var(--color-seal);color:var(--color-on-seal);font:700 20px/1 var(--font-serif);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--color-on-seal) 30%,transparent)}
+.brand b{display:block;font:600 var(--text-xl)/1.2 var(--font-serif);letter-spacing:.3em}
+.brand small{display:block;font-size:var(--text-xs);color:var(--color-stone);letter-spacing:.12em}
+.nav{display:flex;flex-direction:column;gap:16px}
+.navgrp{display:flex;flex-direction:column;gap:4px}
+.navgrp .gl{font-size:var(--text-xs);color:var(--color-stone);letter-spacing:.3em;padding:0 12px 4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:var(--radius-sm);color:var(--color-ink-soft);text-decoration:none;position:relative}
+.nav a:hover{background:var(--color-paper-sunk)}
+.nav a[aria-current="page"]{background:var(--color-moss-pale);color:var(--color-moss);font-weight:600}
+.nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;border-radius:2px;background:var(--color-moss)}
+.cnt-wrap{margin-left:auto;display:flex;gap:4px}
+.count{font:600 var(--text-xs)/20px var(--font-mono);min-width:22px;text-align:center;border-radius:999px;padding:0 6px;border:1px solid currentColor}
+.count.pending{color:var(--color-pending);background:var(--color-pending-pale)}
+.count.alert{color:var(--color-alert);background:var(--color-alert-pale)}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:12px;padding:0 8px}
+.rail-foot p{font-size:var(--text-xs);color:var(--color-stone);line-height:1.6}
+.theme-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;border:1px solid var(--color-line-strong);border-radius:999px;color:var(--color-ink-soft);font-size:var(--text-sm)}
+.theme-btn:hover{background:var(--color-paper-sunk)}
+.mtop{display:none}
+.tabbar{display:none}
+main{position:relative;padding:40px 48px 120px;min-width:0;max-width:1240px;width:100%}
+
+/* ---------- page head ---------- */
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:32px}
+.head h1{font:600 var(--text-2xl)/1.3 var(--font-serif);letter-spacing:.08em}
+.head p{margin-top:8px;color:var(--color-stone);max-width:640px}
+.eyebrow{font-size:var(--text-xs);letter-spacing:.3em;color:var(--color-stone);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:24px;height:1px;background:currentColor}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:36px;color:var(--color-stone);text-decoration:none;margin-bottom:8px}
+.back:hover{color:var(--color-moss)}
+
+/* ---------- cards ---------- */
+.card{background:var(--color-paper-raised);border:1px solid var(--color-line);border-radius:var(--radius-md);padding:24px;min-width:0}
+.card>h2,.card-h{font:600 var(--text-lg)/1.4 var(--font-serif);letter-spacing:.06em;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card-h small,.card>h2 small{font:400 var(--text-xs)/1.6 var(--font-sans);color:var(--color-stone);letter-spacing:.02em}
+.card.todo{border-left:3px solid var(--bar,var(--color-line))}
+.grid{display:grid;gap:24px;min-width:0}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-side{grid-template-columns:minmax(0,1fr) 320px}
+.stack{display:flex;flex-direction:column;gap:24px;min-width:0}
+.stack-s{display:flex;flex-direction:column;gap:12px;min-width:0}
+.row-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.divider{height:1px;background:var(--color-line);margin:16px 0;border:0}
+
+/* ---------- buttons ---------- */
+.btn{min-height:36px;padding:0 16px;border-radius:var(--radius-sm);border:1px solid var(--color-line-strong);background:transparent;color:var(--color-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:var(--text-sm);text-decoration:none;white-space:nowrap;line-height:1.3;position:relative;overflow:hidden}
+.btn:hover{background:var(--color-paper-sunk)}
+.btn.primary{background:var(--color-moss);border-color:var(--color-moss);color:var(--color-on-moss);font-weight:600}
+.btn.primary:hover{background:color-mix(in srgb,var(--color-moss) 88%,var(--color-ink))}
+.btn.accent{border-color:var(--color-moss);color:var(--color-moss);font-weight:600}
+.btn.accent:hover{background:var(--color-moss-pale)}
+.btn.text{border-color:transparent;color:var(--color-moss);padding:0 8px}
+.btn.text:hover{background:var(--color-moss-pale)}
+.btn.danger{border-color:var(--color-alert);color:var(--color-alert)}
+.btn.sm{min-height:32px;padding:0 12px}
+.btn.lg{min-height:48px;padding:0 24px;font-size:var(--text-base)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.linklike{color:var(--color-ink);text-align:left;font-weight:600;text-decoration:none;min-height:24px}
+.linklike:hover{color:var(--color-moss);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- tags（颜色 + 图标 + 文字） ---------- */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);line-height:20px;padding:0 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;color:var(--color-stone);background:var(--color-paper-sunk)}
+.tag .ic{width:13px;height:13px}
+.t-neutral{color:var(--color-stone);background:var(--color-paper-sunk)}
+.t-pending{color:var(--color-pending);background:var(--color-pending-pale)}
+.t-moss{color:var(--color-moss);background:var(--color-moss-pale)}
+.t-ok{color:var(--color-ok);background:var(--color-ok-pale)}
+.t-alert{color:var(--color-alert);background:var(--color-alert-pale)}
+.t-cn{color:var(--color-cn);background:var(--color-cn-pale)}
+.t-os{color:var(--color-os);background:var(--color-os-pale)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pb{display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);line-height:22px;padding:0 8px;border-radius:var(--radius-sm);border:1px solid currentColor;white-space:nowrap}
+.pgroup{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.pgroup .rl{font-size:var(--text-xs);font-weight:600;min-width:28px}
+.pgroup .rl.cn{color:var(--color-cn)}.pgroup .rl.os{color:var(--color-os)}
+
+/* AI 预填 / 你改过 */
+.src{display:inline-flex;align-items:center;gap:4px;font-size:var(--text-xs);line-height:20px;padding:0 8px;border-radius:999px;white-space:nowrap;font-weight:400}
+.src.ai{color:var(--color-moss);border:1px dashed var(--color-moss)}
+.src.me{color:var(--color-on-seal);background:var(--color-seal);border:1px solid var(--color-seal);font-weight:600}
+.src.me::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ---------- notices / compliance ---------- */
+.notice{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:var(--radius-sm);border:1px solid currentColor;border-left-width:4px}
+.notice>.ic{margin-top:3px;width:18px;height:18px}
+.notice b{display:block;font-weight:600}
+.notice p,.notice li{color:var(--color-ink)}
+.notice ul{margin:8px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.notice .btns{margin-top:8px}
+.n-ok{color:var(--color-ok);background:var(--color-ok-pale)}
+.n-alert{color:var(--color-alert);background:var(--color-alert-pale)}
+.n-pending{color:var(--color-pending);background:var(--color-pending-pale)}
+.n-neutral{color:var(--color-stone);background:var(--color-paper-sunk)}
+.hitlink{display:inline-flex;align-items:center;gap:8px;min-height:32px;text-align:left;color:var(--color-ink);text-decoration:underline;text-decoration-color:var(--color-alert);text-underline-offset:3px}
+.hitlink:hover{color:var(--color-alert)}
+.flash{animation:none;outline:2px solid var(--color-alert);outline-offset:4px;border-radius:4px}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;min-width:0}
+.lbl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+.input{width:100%;min-height:40px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);background:var(--color-paper-raised);padding:8px 12px;font-size:var(--text-base);line-height:1.6}
+textarea.input{resize:vertical;min-height:72px}
+.input:focus{border-color:var(--color-moss)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);max-width:100%}
+.seg button{min-height:32px;padding:0 12px;border-radius:4px;white-space:nowrap;color:var(--color-ink-soft);display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{background:var(--color-paper-sunk)}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"],.seg button[aria-selected="true"]{background:var(--color-moss-pale);color:var(--color-moss);font-weight:600;box-shadow:inset 0 0 0 1px var(--color-moss)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:36px;padding:0 12px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:6px;color:var(--color-ink-soft);background:var(--color-paper-raised)}
+.opt:hover:not(:disabled){background:var(--color-paper-sunk)}
+.opt[aria-pressed="true"]{border-color:var(--color-moss);background:var(--color-moss-pale);color:var(--color-moss);font-weight:600}
+.opt:disabled{cursor:not-allowed;color:var(--color-stone);border-style:dashed}
+.opt small{font-size:var(--text-xs);font-weight:400;color:var(--color-stone)}
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.plat{border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);padding:12px;display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--color-paper-raised);min-height:64px}
+.plat:hover:not(:disabled){background:var(--color-paper-sunk)}
+.plat[aria-pressed="true"]{border-color:var(--color-moss);background:var(--color-moss-pale)}
+.plat:disabled{cursor:not-allowed;border-style:dashed;background:transparent}
+.plat .box{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--color-line-strong);flex:none;margin-top:2px;display:grid;place-items:center;color:var(--color-on-moss)}
+.plat[aria-pressed="true"] .box{background:var(--color-moss);border-color:var(--color-moss)}
+.plat:disabled .box{border-style:dashed}
+.plat b{display:block;font-weight:600}
+.plat .why{display:flex;align-items:center;gap:4px;font-size:var(--text-xs);color:var(--color-stone)}
+.plat .why.lock{color:var(--color-alert)}
+.grp-desc{font-size:var(--text-xs);color:var(--color-stone);margin-top:-4px}
+
+/* editable product fields */
+.ef{display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin:120px}
+.ef-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--text-xs);color:var(--color-stone)}
+.ef-head label,.ef-head .fl{font-weight:600;color:var(--color-ink-soft);font-size:var(--text-sm)}
+.ef-head .cnt{margin-left:auto}
+.cnt.over{color:var(--color-alert);font-weight:600}
+.ro{background:var(--color-paper-sunk);border-radius:var(--radius-sm);padding:8px 12px;white-space:pre-wrap;word-break:break-word}
+.alts{display:flex;flex-wrap:wrap;gap:8px}
+.alt{min-height:36px;padding:4px 12px;border:1px dashed var(--color-line-strong);border-radius:var(--radius-sm);text-align:left;color:var(--color-ink-soft);font-size:var(--text-sm)}
+.alt:hover{border-color:var(--color-moss);color:var(--color-moss)}
+.hitrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:var(--text-xs);color:var(--color-alert)}
+
+/* ---------- lists ---------- */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--color-line);min-width:0;flex-wrap:wrap}
+.row:last-child{border-bottom:0}
+.row .t{min-width:0;flex:1 1 200px}
+.row .t b{display:block;font-weight:600}
+.row .t span{font-size:var(--text-xs);color:var(--color-stone)}
+.grp-title{display:flex;align-items:center;gap:8px;font:600 var(--text-sm)/1.5 var(--font-sans);margin:16px 0 4px;letter-spacing:.1em}
+.grp-title:first-child{margin-top:0}
+
+/* ---------- dashboard ---------- */
+.pulse{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-paper-raised);margin-bottom:32px;overflow:hidden}
+.pulse a{display:flex;flex-direction:column;gap:4px;padding:16px 24px;text-decoration:none;color:var(--color-ink);border-right:1px solid var(--color-line);min-height:88px;position:relative}
+.pulse a:last-child{border-right:0}
+.pulse a:hover{background:var(--color-paper-sunk)}
+.pulse .v{font:500 var(--text-2xl)/1.1 var(--font-mono)}
+.pulse .l{display:flex;align-items:center;gap:6px;font-size:var(--text-xs);color:var(--color-stone);letter-spacing:.1em}
+.pulse .l .ic{width:14px;height:14px}
+.pulse a.p-alert .v{color:var(--color-alert)} .pulse a.p-pending .v{color:var(--color-pending)}
+.flow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;margin-top:16px}
+.step{padding:12px 12px 12px 0;border-top:2px solid var(--color-line);min-width:0}
+.step.you{border-top-color:var(--color-cn)} .step.auto{border-top-color:var(--color-moss)} .step.later{border-top-style:dashed;opacity:.75}
+.step .who{font-size:var(--text-xs);letter-spacing:.2em;color:var(--color-stone)}
+.step b{display:block;font-family:var(--font-serif);font-weight:600}
+.step span{display:block;font-size:var(--text-xs);color:var(--color-stone);line-height:1.6;margin-top:4px}
+.step .n{font:500 var(--text-lg)/1.3 var(--font-mono);color:var(--color-ink);margin-top:8px}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font:600 var(--text-base)/1.4 var(--font-serif);letter-spacing:.06em}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .ic.chev{transition:transform .2s var(--ease-soft)}
+details.fold[open]>summary .ic.chev{transform:rotate(90deg)}
+details.fold>summary small{font:400 var(--text-xs)/1.6 var(--font-sans);color:var(--color-stone)}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .v{font:500 var(--text-2xl)/1.2 var(--font-mono)}
+.stat .l{color:var(--color-stone);font-size:var(--text-xs)}
+.balance{display:flex;height:8px;border-radius:999px;overflow:hidden;margin:12px 0 8px;gap:2px}
+.balance i{display:block}
+
+/* ---------- media ---------- */
+.thumb{width:96px;aspect-ratio:16/9;border-radius:var(--radius-sm);flex:none;display:grid;place-items:end start;padding:4px 8px;color:#FAF7F0;font:500 var(--text-xs)/1.4 var(--font-mono);max-width:100%;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.thumb.v{width:48px;aspect-ratio:9/16}
+.thumb.sq{width:56px;aspect-ratio:1}
+.poster{aspect-ratio:16/9;border-radius:var(--radius-sm);position:relative;overflow:hidden;max-width:100%}
+.poster.v{aspect-ratio:9/16;max-height:360px;margin:0 auto}
+.poster .tc{position:absolute;right:8px;bottom:8px;font:500 var(--text-xs)/1.6 var(--font-mono);background:rgba(27,25,22,.6);color:#FAF7F0;padding:0 8px;border-radius:4px}
+.poster .ttl{position:absolute;left:16px;top:12px;right:16px;color:#FAF7F0;font:600 var(--text-lg)/1.4 var(--font-serif);text-shadow:0 1px 6px rgba(0,0,0,.45);letter-spacing:.04em}
+.poster .play{position:absolute;inset:0;display:grid;place-items:center;color:rgba(250,247,240,.9)}
+.poster .play .ic{width:36px;height:36px}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cover{border-radius:var(--radius-sm);border:2px solid transparent;text-align:left;padding:0;position:relative;min-width:0}
+.cover[aria-checked="true"]{border-color:var(--color-moss)}
+.cover .img{aspect-ratio:16/9;border-radius:4px;display:flex;align-items:flex-end;padding:12px;color:#FAF7F0;font:600 var(--text-base)/1.4 var(--font-serif);text-shadow:0 1px 6px rgba(0,0,0,.5);max-width:100%}
+.cover .img.p{aspect-ratio:3/4}
+.cover .cap{display:block;font-size:var(--text-xs);color:var(--color-stone);padding:8px 4px}
+.cover .picked{position:absolute;top:8px;right:8px;display:inline-flex;align-items:center;gap:4px;background:var(--color-moss);color:var(--color-on-moss);font-size:var(--text-xs);padding:0 8px;border-radius:999px;line-height:22px}
+.wave{display:flex;align-items:center;gap:2px;height:56px;margin:12px 0}
+.wave i{flex:1;background:var(--color-moss);opacity:.55;border-radius:2px;min-width:1px}
+.prog{height:4px;background:var(--color-line);border-radius:4px;overflow:hidden;width:100%;max-width:160px}
+.prog i{display:block;height:100%;background:var(--color-moss);transition:width .25s var(--ease-soft)}
+
+/* ---------- article (同「允安顺缘」资讯速报主题) ---------- */
+.article{max-width:640px;margin:0 auto;background:var(--color-paper-raised);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:40px 32px;font-size:var(--text-base);line-height:1.85;letter-spacing:1px;color:var(--color-ink-soft)}
+.article[contenteditable="true"]{outline:1px dashed transparent}
+.article[contenteditable="true"]:hover{outline-color:var(--color-line-strong)}
+.article h3{font:600 var(--text-xl)/1.5 var(--font-serif);color:var(--color-ink);margin-bottom:16px;letter-spacing:.06em}
+.article .lead{font-size:var(--text-sm);color:var(--color-stone);margin-bottom:8px}
+.article h4{margin:32px 0 16px;font-size:var(--text-base);font-weight:700;color:var(--color-ink)}
+.article h4 span{background:var(--color-moss-pale);padding:4px 12px;border-left:3px solid var(--color-moss);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.article p{margin:16px 0;text-align:justify}
+.article blockquote{margin:24px 0;padding-left:12px;border-left:2px solid var(--color-moss);font-weight:700;color:var(--color-moss)}
+.article .shot{aspect-ratio:16/9;max-height:200px;width:100%;border-radius:4px;background:repeating-linear-gradient(135deg,var(--color-paper-sunk) 0 8px,transparent 8px 16px);border:1px solid var(--color-line);display:grid;place-items:center;font-size:var(--text-xs);color:var(--color-stone);margin:16px 0;letter-spacing:.02em}
+.article .foot{margin-top:48px;text-align:center;font-size:var(--text-sm);color:var(--color-stone);letter-spacing:2px}
+.article .foot::before{content:"";display:block;width:32px;height:1px;margin:0 auto 16px;background:var(--color-line)}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.compare .raw{background:var(--color-paper-sunk);border-radius:var(--radius-sm);padding:24px;font-size:var(--text-sm);line-height:1.85}
+.compare .raw p{margin:0 0 12px}
+
+/* ---------- transcript ---------- */
+.transcript{display:flex;flex-direction:column;gap:2px}
+.tr{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:8px;border-radius:var(--radius-sm);scroll-margin:120px}
+.tr:hover{background:var(--color-paper-sunk)}
+.tr .mono{color:var(--color-stone);font-size:var(--text-xs);padding-top:3px}
+.tr [contenteditable="true"]{outline:none;border-bottom:1px dashed transparent}
+.tr [contenteditable="true"]:focus{border-bottom-color:var(--color-moss)}
+mark{background:var(--color-alert-pale);color:var(--color-alert);border-radius:2px;padding:0 2px;box-shadow:inset 0 -1px 0 currentColor}
+
+/* ---------- copy cards ---------- */
+.copycard{border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--color-paper-raised);min-width:0}
+.copycard>header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.copycard>header b{font:600 var(--text-base)/1.4 var(--font-serif);letter-spacing:.04em}
+
+/* ---------- cut ---------- */
+.cut-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:16px;border-radius:var(--radius-sm);background:var(--color-paper-sunk);margin-bottom:16px}
+.cut-head .meta{min-width:0;flex:1 1 220px}
+.cut-head .big{font:500 var(--text-lg)/1.4 var(--font-mono);color:var(--color-moss)}
+.cutrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-line)}
+.cutrow:last-child{border-bottom:0}
+.cutrow .x{text-decoration:line-through;text-decoration-color:var(--color-alert);color:var(--color-stone)}
+
+/* ---------- library / publish rows ---------- */
+.tbl{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-paper-raised);overflow:hidden}
+.tbl-h,.lrow{display:grid;grid-template-columns:72px minmax(0,2.2fr) minmax(0,1fr) minmax(0,2.4fr) 112px 132px;gap:16px;align-items:center;padding:12px 16px}
+.tbl-h{font-size:var(--text-xs);color:var(--color-stone);letter-spacing:.2em;border-bottom:1px solid var(--color-line);background:var(--color-paper-sunk);padding-top:8px;padding-bottom:8px}
+.litem{border-bottom:1px solid var(--color-line)}
+.litem:last-child{border-bottom:0}
+.lrow .meta{font-size:var(--text-xs);color:var(--color-stone)}
+.lrow .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.tree{margin:0 16px 16px 104px;padding:12px 16px;border-left:1px solid var(--color-line-strong);display:flex;flex-direction:column;gap:8px;font-size:var(--text-sm)}
+.tree .node{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tree .node::before{content:"";width:12px;height:1px;background:var(--color-line-strong);margin-left:-16px}
+.tree code{font:var(--text-xs)/1.6 var(--font-mono);color:var(--color-stone)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.search{position:relative;flex:1 1 220px;max-width:320px}
+.search .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--color-stone)}
+.search .input{padding-left:36px}
+.empty{text-align:center;padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.empty .ensō{width:64px;height:64px;border-radius:50%;border:3px solid var(--color-line-strong);border-right-color:transparent;transform:rotate(-30deg);opacity:.7}
+.empty b{font:600 var(--text-lg)/1.4 var(--font-serif);letter-spacing:.08em}
+
+.job{display:grid;grid-template-columns:150px minmax(0,1.4fr) 72px minmax(0,1.5fr) minmax(0,340px);gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-line)}
+.job:last-child{border-bottom:0}
+.job .sub{display:block;font-size:var(--text-xs);color:var(--color-stone);margin-top:4px}
+.job .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.job.is-fail{background:var(--color-alert-pale)}
+.jgrp{margin-bottom:24px}
+.jgrp>h3{font:600 var(--text-base)/1.4 var(--font-serif);letter-spacing:.08em;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.day{background:var(--color-paper-raised);border:1px solid var(--color-line);border-radius:var(--radius-sm);padding:12px;min-height:168px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.day.today{border-color:var(--color-moss);box-shadow:inset 0 2px 0 var(--color-moss)}
+.day>header{font-size:var(--text-xs);color:var(--color-stone);display:flex;justify-content:space-between;letter-spacing:.1em}
+.ev{font-size:var(--text-xs);border-radius:4px;padding:4px 8px;line-height:1.6;border-left:3px solid;background:var(--color-paper-sunk);text-align:left;width:100%}
+.ev.cn{border-left-color:var(--color-cn)}.ev.os{border-left-color:var(--color-os)}
+.ev b{display:block;font-weight:600;color:var(--color-ink)}
+.ev span{color:var(--color-stone)}
+.ev .ic{width:12px;height:12px}
+.pend-lane{border:1.5px dashed var(--color-line-strong);border-radius:var(--radius-md);padding:16px;margin-top:24px}
+.pend-lane h3{font:600 var(--text-base)/1.4 var(--font-serif);letter-spacing:.08em;margin-bottom:4px}
+
+/* ---------- review workspace ---------- */
+.rev{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start}
+.rev-list{display:flex;flex-direction:column;gap:12px;position:sticky;top:24px}
+.rcard{border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-paper-raised);padding:12px;display:flex;flex-direction:column;gap:8px}
+.rcard[aria-current="true"]{border-color:var(--color-moss);box-shadow:inset 3px 0 0 var(--color-moss)}
+.rcard .pick{display:flex;gap:12px;text-align:left;align-items:flex-start;min-height:44px}
+.rcard .pick b{display:block;font-weight:600;line-height:1.5}
+.rcard .pick span{font-size:var(--text-xs);color:var(--color-stone)}
+.ws-head{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px}
+.sec{scroll-margin:24px}
+.card.sec>h2{font:600 var(--text-lg)/1.4 var(--font-serif);letter-spacing:.08em;display:flex;align-items:baseline;justify-content:flex-start;gap:12px;margin-bottom:16px}
+.sec>h2 .no{font-size:var(--text-sm);color:var(--color-stone);font-weight:400}
+.actionbar{position:sticky;bottom:calc(16px + var(--tabbar-h));z-index:5;margin-top:24px;background:var(--color-paper-raised);border:1px solid var(--color-line-strong);border-radius:var(--radius-md);box-shadow:var(--shadow-paper);padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.actionbar .sum{min-width:0;flex:1 1 240px}
+.actionbar .sum b{display:block}
+
+/* ---------- detail ---------- */
+.g-detail{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+details.sum>summary{display:none}
+.kv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 12px;font-size:var(--text-sm);margin-top:16px}
+.kv dt{color:var(--color-stone)}.kv dd{margin:0;min-width:0;word-break:break-all}
+.tablist{display:flex;gap:4px;border-bottom:1px solid var(--color-line);margin-bottom:24px;flex-wrap:wrap}
+.tablist [role="tab"]{min-height:44px;padding:0 16px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--color-stone);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.tablist [role="tab"][aria-selected="true"]{border-bottom-color:var(--color-moss);color:var(--color-ink);font-weight:600}
+.tablist [role="tab"]:hover{color:var(--color-ink)}
+
+/* ---------- upload ---------- */
+.dropzone{border:1.5px dashed var(--color-line-strong);border-radius:var(--radius-lg);padding:64px 24px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;background:color-mix(in srgb,var(--color-paper-raised) 70%,transparent)}
+.dropzone.over{border-color:var(--color-moss);background:var(--color-moss-pale)}
+.dropzone .big{font:600 var(--text-xl)/1.5 var(--font-serif);letter-spacing:.1em}
+.dropzone .kinds{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;color:var(--color-stone);font-size:var(--text-sm)}
+.demo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--text-xs);color:var(--color-stone)}
+.demo select{min-height:36px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);background:var(--color-paper-raised);padding:0 8px;font-size:var(--text-sm);max-width:100%}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column}
+.steps li{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-line)}
+.steps li:last-child{border-bottom:0}
+.steps .mk{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--color-line-strong);display:grid;place-items:center;flex:none;color:var(--color-on-moss)}
+.steps .done .mk{background:var(--color-moss);border-color:var(--color-moss)}
+.steps .now .mk{border-color:var(--color-moss);box-shadow:inset 0 0 0 4px var(--color-paper-raised),inset 0 0 0 11px var(--color-moss)}
+.steps .now b{font-weight:600}
+.steps .st{margin-left:auto;font-size:var(--text-xs);color:var(--color-stone)}
+.steps .err .mk{background:var(--color-alert);border-color:var(--color-alert)}
+.soon{opacity:.7}
+.soon .tag{border-style:dashed}
+
+/* ---------- templates ---------- */
+.tpl-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+.tpl-list{padding:8px}
+.tpl-list .gl{font-size:var(--text-xs);letter-spacing:.3em;color:var(--color-stone);padding:16px 12px 4px}
+.tpl-list button{width:100%;text-align:left;min-height:40px;padding:0 12px;border-radius:var(--radius-sm);display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--color-ink-soft)}
+.tpl-list button:hover{background:var(--color-paper-sunk)}
+.tpl-list button[aria-current="true"]{background:var(--color-moss-pale);color:var(--color-moss);font-weight:600}
+.tpl-body{width:100%;min-height:360px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);background:var(--color-paper-raised);padding:16px;font:var(--text-base)/1.85 var(--font-sans);resize:vertical}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.var{min-height:32px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--color-moss);color:var(--color-moss);background:var(--color-moss-pale);font-size:var(--text-xs)}
+.vhl{background:var(--color-moss-pale);color:var(--color-moss);border-radius:3px;padding:0 2px}
+.diff{font:var(--text-sm)/1.8 var(--font-sans);border:1px solid var(--color-line);border-radius:var(--radius-sm);overflow:hidden}
+.diff div{padding:0 12px;white-space:pre-wrap;word-break:break-word}
+.diff .add{background:var(--color-ok-pale);color:var(--color-ok)}
+.diff .add::before{content:"＋ ";}
+.diff .del{background:var(--color-alert-pale);color:var(--color-alert);text-decoration:line-through}
+.diff .del::before{content:"－ ";}
+.vlist .row{padding:8px 0}
+.dirty{color:var(--color-pending);font-size:var(--text-xs);display:inline-flex;gap:4px;align-items:center}
+.tpl-back{display:none}
+
+/* ---------- accounts ---------- */
+.rule-lock{border:1px solid var(--color-seal);border-radius:var(--radius-md);padding:24px;background:color-mix(in srgb,var(--color-cn-pale) 60%,var(--color-paper-raised))}
+.rule-lock h2{font:600 var(--text-lg)/1.4 var(--font-serif);letter-spacing:.08em;display:flex;align-items:center;gap:8px;color:var(--color-seal);margin-bottom:12px;flex-wrap:wrap}
+.rule-lock ol{margin:0;padding-left:24px;display:flex;flex-direction:column;gap:4px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.word{display:inline-flex;align-items:center;border:1px solid var(--color-alert);color:var(--color-alert);background:var(--color-alert-pale);border-radius:999px;padding-left:12px;font-size:var(--text-sm);min-height:36px}
+.word button{min-width:36px;min-height:36px;border-radius:999px;display:grid;place-items:center;color:inherit}
+.word button:hover{background:color-mix(in srgb,var(--color-alert) 15%,transparent)}
+.url{font:var(--text-xs)/1.6 var(--font-mono);background:var(--color-paper-sunk);border-radius:var(--radius-sm);padding:8px 12px;word-break:break-all;flex:1 1 200px;min-width:0}
+.acct-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--color-line)}
+.acct-row:last-child{border-bottom:0}
+
+/* ---------- modal / toast ---------- */
+.scrim{position:fixed;inset:0;background:var(--color-scrim);display:grid;place-items:center;padding:24px;z-index:50}
+.modal{background:var(--color-paper-raised);border:1px solid var(--color-line);border-radius:var(--radius-lg);max-width:600px;width:100%;max-height:88vh;overflow-y:auto;padding:24px;box-shadow:var(--shadow-paper)}
+.modal h3{font:600 var(--text-lg)/1.5 var(--font-serif);letter-spacing:.06em;margin-bottom:8px}
+.modal .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:24px;flex-wrap:wrap;position:sticky;bottom:-24px;background:var(--color-paper-raised);padding:12px 0}
+.radio-cards{display:flex;flex-direction:column;gap:8px}
+.rc{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);padding:12px;cursor:pointer;min-height:44px}
+.rc:has(input:checked){border-color:var(--color-moss);background:var(--color-moss-pale)}
+.rc input{margin-top:4px;accent-color:var(--color-moss);width:18px;height:18px;flex:none}
+.rc b{display:block}
+.rc span{font-size:var(--text-xs);color:var(--color-stone)}
+.sumrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-line)}
+.sumrow:last-child{border-bottom:0}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--tabbar-h) + env(safe-area-inset-bottom,0px));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+.toast{pointer-events:auto;background:var(--color-ink);color:var(--color-paper);padding:8px 8px 8px 16px;border-radius:var(--radius-sm);font-size:var(--text-sm);box-shadow:var(--shadow-paper);display:flex;align-items:center;gap:12px;min-height:44px}
+.toast .btn{color:var(--color-paper);border-color:color-mix(in srgb,var(--color-paper) 50%,transparent)}
+.toast .btn:hover{background:color-mix(in srgb,var(--color-paper) 15%,transparent)}
+.more-list a{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 8px;border-bottom:1px solid var(--color-line);color:var(--color-ink);text-decoration:none;font-size:var(--text-base)}
+.more-list a:last-child{border-bottom:0}
+
+/* ---------- Magic UI：Border Beam / Shimmer / Blur Fade ---------- */
+@property --beam{syntax:'<angle>';initial-value:0deg;inherits:false}
+.beam{position:relative}
+.beam::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--beam),transparent 0 70%,var(--color-moss) 84%,var(--color-seal) 94%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.9}
+.shimmer::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .bf{animation:blur-fade .25s var(--ease-soft) both;animation-delay:calc(var(--i,0) * 40ms)}
+  .beam::after{animation:beam-spin 6s linear infinite}
+  .shimmer::before{animation:shimmer 4.8s var(--ease-soft) infinite 1.2s}
+  .modal{animation:blur-fade .2s var(--ease-soft) both}
+  .toast{animation:blur-fade .2s var(--ease-soft) both}
+  .btn,.opt,.plat,.nav a,.seg button,.rcard,.alt,.tpl-list button,.cover,.ev{transition:background-color .2s var(--ease-soft),border-color .2s var(--ease-soft),color .2s var(--ease-soft)}
+  .flash{animation:flash 1.6s var(--ease-soft) both}
+}
+@keyframes blur-fade{from{opacity:0;filter:blur(6px);transform:translateY(6px)}to{opacity:1;filter:none;transform:none}}
+@keyframes beam-spin{to{--beam:360deg}}
+@keyframes shimmer{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
+@keyframes flash{0%,60%{outline-color:var(--color-alert)}100%{outline-color:transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.beam::after{background:none;border:1.5px solid var(--color-moss)}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .g-side{grid-template-columns:minmax(0,1fr)}
+  .rev{grid-template-columns:minmax(0,1fr)}
+  .rev-list{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+  .rev-list .rcard{flex:0 0 260px;scroll-snap-align:start}
+  .tbl-h,.lrow{grid-template-columns:64px minmax(0,2fr) minmax(0,2fr) 112px 120px}
+  .lrow .c-topic,.tbl-h .c-topic{display:none}
+}
+@media (max-width:980px){
+  .g3,.g-detail,.ws-head{grid-template-columns:minmax(0,1fr)}
+  .flow{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}
+  .job{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .job .c-m{display:none}
+  .job .acts{grid-column:1/-1;justify-content:flex-start}
+}
+@media (max-width:760px),(pointer:coarse){
+  .btn,.btn.sm,.seg button,.opt,.alt,.var,.tablist [role="tab"],.theme-btn,.linklike,.hitlink,.back,.tpl-list button{min-height:44px}
+  .word button{min-width:44px;min-height:44px}
+  .linklike{display:inline-flex;align-items:center}
+  .brand,.skip{min-height:44px;display:flex;align-items:center}
+  .demo select{min-height:44px}
+  .word{min-height:44px}
+}
+@media (max-width:760px){
+  :root{--tabbar-h:64px}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .rail{display:none}
+  .mtop{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;padding:8px 16px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--color-paper) 92%,transparent);border-bottom:1px solid var(--color-line);backdrop-filter:blur(6px)}
+  .mtop .brand{padding:0}
+  .mtop .brand b{font-size:var(--text-lg)}
+  .mtop .seal{width:32px;height:32px;font-size:18px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--tabbar-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--color-paper-raised);border-top:1px solid var(--color-line)}
+  .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:var(--text-xs);color:var(--color-stone);text-decoration:none;position:relative;min-height:56px}
+  .tabbar .ic{width:22px;height:22px}
+  .tabbar [aria-current="page"]{color:var(--color-moss);font-weight:600}
+  .tabbar .up .ring{width:44px;height:44px;border-radius:50%;background:var(--color-moss);color:var(--color-on-moss);display:grid;place-items:center;margin-top:-12px;box-shadow:var(--shadow-paper)}
+  .tabbar .badge{position:absolute;top:4px;left:calc(50% + 6px);font:600 11px/16px var(--font-mono);min-width:18px;padding:0 4px;border-radius:999px;border:1px solid currentColor}
+  .tabbar .badge.pending{color:var(--color-pending);background:var(--color-pending-pale)}
+  .tabbar .badge.alert{color:var(--color-alert);background:var(--color-alert-pale)}
+  main{padding:24px 16px calc(var(--tabbar-h) + 48px + env(safe-area-inset-bottom,0px))}
+  .head{margin-bottom:24px}
+  .head h1{font-size:var(--text-xl)}
+  .card{padding:16px}
+  .g2,.compare{grid-template-columns:minmax(0,1fr)}
+  .grid{gap:16px}
+  .pulse{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pulse a:nth-child(2){border-right:0}
+  .pulse a:nth-child(-n+2){border-bottom:1px solid var(--color-line)}
+  .pulse a{padding:12px 16px;min-height:76px}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .covers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .article{padding:24px 16px}
+  .tbl-h{display:none}
+  .lrow{grid-template-columns:48px minmax(0,1fr);grid-template-areas:"th t" "th st" "pl pl" "ac ac";gap:8px 12px}
+  .lrow .c-th{grid-area:th;align-self:start}.lrow .c-t{grid-area:t}.lrow .c-st{grid-area:st}.lrow .c-pl{grid-area:pl}.lrow .acts{grid-area:ac;justify-content:flex-start}
+  .lrow .c-rg{display:none}
+  .lrow .thumb{width:48px;aspect-ratio:1}
+  .tree{margin:0 16px 16px 24px}
+  .job{grid-template-columns:minmax(0,1fr);gap:8px;padding:16px}
+  .cal{grid-template-columns:minmax(0,1fr)}
+  .day{min-height:0}
+  .day.empty-day{display:none}
+  .rev-list .rcard{flex-basis:240px}
+  .ws-head .poster{max-width:240px}
+  .actionbar{position:sticky;margin-inline:-16px;border-radius:0;border-left:0;border-right:0;bottom:var(--tabbar-h);padding:12px 16px}
+  .actionbar .btns{width:100%}
+  .actionbar .btns .btn{flex:1 1 auto}
+  .tpl-wrap{grid-template-columns:minmax(0,1fr)}
+  .tpl-wrap:not([data-open="true"]) .tpl-ed{display:none}
+  .tpl-wrap[data-open="true"] .tpl-listcol{display:none}
+  .tpl-back{display:inline-flex}
+  .acct-row{grid-template-columns:minmax(0,1fr) auto}
+  .acct-row .c-note{grid-column:1/-1;order:3}
+  .scrim{place-items:end stretch;padding:0}
+  .modal{border-radius:var(--radius-lg) var(--radius-lg) 0 0;max-height:90vh;max-width:none;padding:24px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .modal .actions{bottom:calc(-16px - env(safe-area-inset-bottom,0px))}
+  .modal .actions .btn{flex:1 1 auto}
+  .dropzone{padding:40px 16px}
+  .cutrow{grid-template-columns:44px minmax(0,1fr);}
+  .cutrow .btns{grid-column:1/-1}
+  .sumrow{grid-template-columns:56px minmax(0,1fr)}
+  .sumrow>:last-child{grid-column:2;justify-self:start}
+  .kv{grid-template-columns:64px minmax(0,1fr)}
+  details.sum>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;padding:0 16px;border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-paper-raised);list-style:none;cursor:pointer}
+  details.sum>summary::-webkit-details-marker{display:none}
+  details.sum[open]>summary{margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="app">
+  <aside class="rail" aria-label="主导航">
+    <a class="brand" href="#dashboard"><span class="seal" aria-hidden="true">清</span><span><b>清清</b><small>时予清 · 发布工作台</small></span></a>
+    <nav class="nav" id="nav" aria-label="页面"></nav>
+    <div class="rail-foot">
+      <button class="theme-btn" type="button" data-act="theme"></button>
+      <p>交互原型 · 全部为示例数据<br>不连接任何平台</p>
+    </div>
+  </aside>
+  <header class="mtop">
+    <a class="brand" href="#dashboard"><span class="seal" aria-hidden="true">清</span><b>清清</b></a>
+    <button class="theme-btn" type="button" data-act="theme"></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="页面（手机）"></nav>
+<div id="layer"></div>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOTION=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone=()=>matchMedia('(max-width:760px)').matches;
+
+/* ---------- 图标（内联 SVG，aria-hidden，旁边总有文字） ---------- */
+const ICONS={
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ alert:'<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ hand:'<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5m0-6.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.8a6 6 0 0 1-4.6-2.2L3.8 15a1.6 1.6 0 0 1 2.4-2.1L8 15"/>',
+ up:'<path d="M12 18V6M6.5 11.5 12 6l5.5 5.5"/><path d="M5 20h14"/>',
+ dots:'<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+ ring:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>',
+ x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+ home:'<path d="M4 11 12 4.5l8 6.5v8.5h-5.5v-6h-5v6H4z"/>',
+ inbox:'<path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/>',
+ send:'<path d="M20.5 3.5 10 14M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+ lib:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>',
+ tpl:'<rect x="5" y="3.5" width="14" height="17" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+ rules:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+ moon:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
+ copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>',
+ ext:'<path d="M14 4.5h5.5V10M19.5 4.5 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ undo:'<path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',
+ back:'<path d="M15 6 9 12l6 6"/>',
+ folder:'<path d="M3.5 6.5a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/>',
+ file:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>',
+ spark:'<path d="M12 3.5 13.8 10 20.5 12l-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2z"/>',
+ pen:'<path d="M4 20l1-4.5L15.5 5a2 2 0 0 1 3 3L8 18.5z"/>',
+ cal:'<rect x="4" y="5.5" width="16" height="14.5" rx="1.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+ list:'<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/>',
+ headph:'<path d="M4.5 16v-4a7.5 7.5 0 0 1 15 0v4"/><rect x="3.5" y="14" width="4" height="6" rx="1.5"/><rect x="16.5" y="14" width="4" height="6" rx="1.5"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+};
+const FILLED=new Set(['play','dots','more']);
+function ic(n,cls=''){return `<svg class="ic ${FILLED.has(n)?'fill':''} ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n]||''}</svg>`}
+
+/* ---------- 平台与规则 ---------- */
+const METHOD={api:'自动发',rss:'自动同步到播客平台',browser:'你点一下发布',draft:'进草稿箱，你点发布'};
+const MSHORT=p=>['api','rss'].includes(P[p].method)?'自动':'你点一下';
+const P={
+  bili:{name:'B站',region:'cn',kind:'视频',orient:['h','v'],method:'browser'},
+  sph:{name:'视频号',region:'cn',kind:'视频',orient:['h','v'],method:'browser'},
+  dy:{name:'抖音',region:'cn',kind:'视频',orient:['v'],method:'browser'},
+  xhs:{name:'小红书',region:'cn',kind:'视频',orient:['v','h'],method:'browser'},
+  gzh:{name:'公众号',region:'cn',kind:'长文',orient:['h'],method:'draft'},
+  xyz:{name:'小宇宙',region:'cn',kind:'播客',orient:['h'],method:'rss'},
+  xmly:{name:'喜马拉雅',region:'cn',kind:'播客',orient:['h'],method:'rss'},
+  yt:{name:'YouTube',region:'os',kind:'视频',orient:['h'],method:'api'},
+  yts:{name:'YouTube Shorts',region:'os',kind:'视频',orient:['v'],method:'api'},
+  pod:{name:'海外播客',region:'os',kind:'播客',orient:['h'],method:'rss',tbd:true},
+  zhihu:{name:'知乎',region:'cn',kind:'长文',orient:['h','v'],method:'browser'},
+  gzhp:{name:'公众号贴图',region:'cn',kind:'图文',orient:['h','v'],method:'draft'},
+  xhsn:{name:'小红书图文',region:'cn',kind:'图文',orient:['h','v'],method:'browser'},
+  wb:{name:'微博',region:'cn',kind:'图文',orient:['h','v'],method:'browser'},
+  ytc:{name:'YouTube 社区帖',region:'os',kind:'图文',orient:['h','v'],method:'browser'},
+};
+const TYPES={talk:'纯口播',show:'口播 + B roll',screen:'录屏教学',vlog:'Vlog',audio:'音频 + B roll',text:'长文本'};
+const TOPICS=[{k:'AI 实操',r:'all'},{k:'心理学',r:'all'},{k:'人情世故',r:'all'},{k:'生活',r:'all'},{k:'修行',r:'os'},{k:'玄学·法界',r:'os'}];
+const topicOsOnly=t=>TOPICS.find(x=>x.k===t)?.r==='os';
+let WORDS=['烧纸','法界','玄学','鬼','阴间','超度','风水','算命','因果报应','灵体','附身','冤亲债主'];
+/* PublishJob 8 个状态 + 生成中 / 未选。每个状态：文字、色调、图标 */
+const ST={
+  gen:['生成中','neutral','dots'], review:['待审','pending','eye'], approved:['已批准','moss','ring'], queued:['排队','neutral','clock'],
+  uploading:['上传中','moss','up'], confirm:['待你点发布','pending','hand'], done:['已发布','ok','check'], fail:['失败','alert','alert'],
+  blocked:['合规拦截','alert','lock'], off:['未选','neutral','x']};
+const ITEM_ST={gen:['生成中','neutral','dots'],review:['待审核','pending','eye'],publishing:['发布中','moss','send'],done:['已发布','ok','check']};
+const DAYS=['周一 23','周二 24','周三 25','周四 26','周五 27','周六 28','周日 29']; const TODAY=3;
+const dayLabel=(d,t)=>d==null?'上周':`${d===TODAY?'今天':d===TODAY+1?'明天':DAYS[d]} ${t}`;
+const COVERBG=['linear-gradient(160deg,#6E7B60,#2F3A2C)','linear-gradient(160deg,#8C7B68,#3B3128)','linear-gradient(160deg,#9C6B52,#43291D)','linear-gradient(160deg,#5F7470,#25312F)','linear-gradient(160deg,#7A7266,#2F2B27)'];
+
+/* ---------- 示例数据（9 条内容） ---------- */
+const H=(d,t)=>[d,t];
+let items=[
+ {id:1,src:'SRC-1126-01',file:'屏幕录制 2026-11-26.mov',title:'用 Claude 搭一个自动发布工作流',type:'screen',orient:'h',dur:'24:16',rawS:2285,finalS:1456,topic:'AI 实操',regions:['cn','os'],status:'review',date:'11-26',
+  titles:['用 Claude 搭一个自动发布工作流','一条视频自动变 5 份内容：我的 AI 工作流','AI 帮我做自媒体：完整实操'],
+  jobs:{bili:'review',sph:'review',gzh:'review',yt:'review',xyz:'off',xmly:'off'},sched:{},hits:[]},
+ {id:2,src:'SRC-1125-02',file:'IMG_4790.MOV',title:'为什么你总是不好意思拒绝别人',type:'talk',orient:'h',dur:'16:05',rawS:1402,finalS:965,topic:'心理学',regions:['cn','os'],status:'publishing',date:'11-25',
+  titles:['为什么你总是不好意思拒绝别人','不好意思拒绝，是因为怕被讨厌','学会拒绝的第一步'],
+  jobs:{bili:'done',sph:'confirm',gzh:'confirm',xyz:'done',xmly:'uploading',yt:'done'},
+  sched:{bili:H(2,'20:00'),xyz:H(2,'20:00'),sph:H(3,'20:00'),gzh:H(3,'20:00'),xmly:H(3,'20:00'),yt:H(3,'09:00')},hits:[]},
+ {id:3,src:'SRC-1125-03',file:'C0137.MP4 + 14 段空镜',title:'烧纸到底烧给谁：法界的规矩',type:'show',orient:'h',dur:'21:40',rawS:1872,finalS:1300,topic:'玄学·法界',regions:['os'],status:'review',date:'11-25',
+  titles:['烧纸到底烧给谁：法界的规矩','烧纸的讲究，很多人都做错了','烧给亲人，还是烧给冤亲债主？'],
+  jobs:{yt:'review',bili:'blocked',sph:'blocked',gzh:'blocked',xyz:'blocked',xmly:'blocked'},sched:{},
+  hitSum:'烧纸 ×6 · 法界 ×4 · 冤亲债主 ×2 · 超度 ×1',
+  hits:[
+   {w:'烧纸',where:'转录稿',at:'00:00',ref:'tr-3-0',tab:'transcript'},
+   {w:'法界',where:'转录稿',at:'00:18',ref:'tr-3-1',tab:'transcript'},
+   {w:'烧纸、冤亲债主',where:'转录稿',at:'06:40',ref:'tr-3-3',tab:'transcript'},
+   {w:'超度',where:'转录稿',at:'11:22',ref:'tr-3-4',tab:'transcript'},
+   {w:'烧纸、法界',where:'YouTube 标题（生成的文字）',ref:'f-3-yt-title',tab:'copy'},
+   {w:'超度',where:'YouTube 简介 · 章节 11:22（生成的文字）',ref:'f-3-yt-desc',tab:'copy'},
+   {w:'烧纸、法界',where:'YouTube 标签（生成的文字）',ref:'f-3-yt-tags',tab:'copy'},
+  ]},
+ {id:4,src:'SRC-1126-04',file:'IMG_4830.MOV',title:'AI 一分钟：用语音写周报',type:'talk',orient:'v',dur:'0:58',rawS:167,finalS:62,topic:'AI 实操',regions:['cn','os'],status:'gen',date:'11-26',
+  titles:['AI 一分钟：用语音写周报','周报写 1 小时？试试这样用 AI','30 秒写完周报'],
+  jobs:{dy:'gen',xhs:'gen',sph:'gen',yts:'gen'},sched:{},hits:[]},
+ {id:5,src:'SRC-1123-05',file:'IMG_4702.MOV',title:'饭局上领导敬酒，怎么接才得体',type:'talk',orient:'v',dur:'1:12',rawS:190,finalS:72,topic:'人情世故',regions:['cn'],status:'done',date:'11-23',
+  jobs:{dy:'done',xhs:'done',sph:'done'},sched:{dy:H(0,'12:00'),xhs:H(0,'12:00'),sph:H(0,'12:00')},hits:[]},
+ {id:6,src:'SRC-1122-06',file:'IMG_4688.MOV',title:'妄念与止念：修行里最难的一步',type:'talk',orient:'h',dur:'19:22',rawS:1640,finalS:1162,topic:'修行',regions:['os'],status:'done',date:'11-22',
+  jobs:{yt:'done'},sched:{yt:H(2,'21:00')},hits:[]},
+ {id:8,src:'SRC-1126-08',file:'深夜聊聊_边界感.m4a',title:'关系里的边界感：怎么拒绝才不伤人',type:'audio',orient:'h',dur:'33:05',rawS:2460,finalS:1985,topic:'心理学',regions:['cn','os'],status:'review',date:'11-26',
+  titles:['关系里的边界感：怎么拒绝才不伤人','你不是不会拒绝，是怕被讨厌','边界感强的人，活得都不累'],
+  jobs:{xyz:'review',xmly:'review',bili:'review',sph:'review',yt:'review',gzh:'review'},sched:{},hits:[]},
+ {id:9,src:'SRC-1124-09',file:'我为什么不再讨好任何人.md',title:'我为什么不再讨好任何人',type:'text',orient:'h',dur:'3,240 字',rawS:0,finalS:0,topic:'人情世故',regions:['cn','os'],status:'done',date:'11-24',
+  titles:['我为什么不再讨好任何人','讨好了十年，我学会的三件事','不讨好，才是对关系最大的尊重'],
+  jobs:{gzh:'done',zhihu:'done',gzhp:'done',xhsn:'done',wb:'done',ytc:'done'},
+  sched:{gzh:H(1,'20:00'),zhihu:H(1,'20:00'),gzhp:H(1,'20:00'),xhsn:H(1,'20:00'),wb:H(1,'20:00'),ytc:H(1,'20:00')},hits:[]},
+ {id:7,src:'SRC-1121-07',file:'京都三日.MOV',title:'京都三日',type:'vlog',orient:'h',dur:'9:48',rawS:1320,finalS:588,topic:'生活',regions:['cn','os'],status:'publishing',date:'11-21',
+  jobs:{bili:'done',sph:'fail',yt:'done'},sched:{bili:H(null,''),yt:H(null,''),sph:H(TODAY,'重试')},
+  reason:{sph:'视频号登录已过期，上传没成功。重新扫码登录后会自动重试，也可以你手动发。'},hits:[]},
+];
+const filled=new Set();          // 「打开并填好」后的任务 id:p
+const links={};                  // 已发布的作品链接
+let coverPick={}, brollSrc={}, E={}, AI={};
+const cutState={};
+let current=1, from='library', tab=null, libFilter='all', libStatus='all', libQ='', libOpen=new Set(), revCur=null, pubView='status';
+const kindOf=i=>i.type==='audio'?'audio':i.type==='text'?'text':'video';
+const fmt=s=>{s=Math.round(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+const byId=id=>items.find(x=>x.id===+id);
+const isOsOnly=i=>i.regions.length===1&&i.regions[0]==='os';
+
+/* ---------- 通用组件 ---------- */
+function tag(label,tone='neutral',icon=''){return `<span class="tag t-${tone}">${icon?ic(icon):''}<span>${esc(label)}</span></span>`}
+function regionTag(r){return r==='cn'?tag('国内','cn'):tag('海外','os')}
+function regionTags(rs){return rs.map(regionTag).join(' ')}
+function stLabel(i,p){const s=i.jobs[p];if(s==='confirm'){if(P[p].method==='draft')return '待你点发布';return filled.has(i.id+':'+p)?'已填好，等你点发布':'待你点发布'}return ST[s][0]}
+function stTag(i,p){const s=i.jobs[p];const [,tone,icon]=ST[s];return tag(stLabel(i,p),tone,icon)}
+function itemTag(i){const [t,tone,icon]=ITEM_ST[i.status];return tag(t,tone,icon)}
+/* 平台标识：平台名 + 状态（图标 + 隐藏文字）；区域由分组的「国内 / 海外」文字和颜色双重表达；拦截用锁 + 文字 */
+function pb(i,p){const s=i.jobs[p];const [l,tone,icon]=ST[s];const label=stLabel(i,p);
+  return `<span class="pb t-${tone}" title="${esc(P[p].name)}：${esc(label)}">${ic(icon)}${esc(P[p].name)}${s==='blocked'?' · 拦截':`<span class="sr">：${esc(label)}</span>`}</span>`}
+function pgroups(i,filter=s=>s!=='off'){
+  const out=[];['cn','os'].forEach(r=>{const ps=Object.keys(i.jobs).filter(p=>P[p].region===r&&filter(i.jobs[p]));if(ps.length)out.push(`<div class="pgroup"><span class="rl ${r}">${r==='cn'?'国内':'海外'}</span>${ps.map(p=>pb(i,p)).join('')}</div>`)});
+  return `<div class="stack-s" style="gap:6px">${out.join('')||'<span class="hint">还没有平台任务</span>'}</div>`}
+function thumbBg(i){return COVERBG[(coverPick[i.id]??0)+(i.id%3)]||COVERBG[i.id%COVERBG.length]}
+function thumb(i,cls=''){return `<span class="thumb ${i.orient==='v'?'v':''} ${cls}" style="background:${thumbBg(i)}" aria-hidden="true">${esc(i.dur)}</span>`}
+function srcTag(changed,revertAct,revertArg,label='恢复这一项'){
+  return changed?`<span class="src me">你改过</span><button class="btn text sm" type="button" data-act="${revertAct}" data-a="${esc(revertArg)}">${ic('undo')}${label}</button>`
+  :`<span class="src ai">${ic('spark')}AI 预填</span>`}
+function countReview(){return items.filter(i=>i.status==='review').length}
+function allJobs(){const out=[];items.forEach(i=>Object.entries(i.jobs).forEach(([p,s])=>out.push({item:i,p,s})));return out}
+function compOf(i){
+  const blockedN=Object.values(i.jobs).filter(s=>s==='blocked').length;
+  if(topicOsOnly(i.topic)||blockedN||i.hits.length){
+    const reasons=[];if(topicOsOnly(i.topic))reasons.push(`主题「${i.topic}」按固定规则只发海外`);if(i.hits.length)reasons.push(`内容里命中词库：${i.hitSum||i.hits.map(h=>h.w).join('、')}`);
+    return {state:'blocked',n:blockedN,reasons,short:blockedN?`国内 ${blockedN} 个平台已拦截`:'国内已锁定（只发海外）'}}
+  if(i.regions.includes('cn')) return {state:'pass',short:'国内合规已通过'};
+  return {state:'none',short:'只发海外，未做国内检查'};
+}
+function compBlock(i,{jump=true}={}){
+  const c=compOf(i);
+  if(c.state==='pass') return `<div class="notice n-ok">${ic('check')}<div><b>国内合规已通过</b><p>转录稿和生成的文字里都没有词库中的敏感词，主题也不在只发海外的范围。</p></div></div>`;
+  if(c.state==='none') return `<div class="notice n-neutral">${ic('dots')}<div><b>只发海外，未做国内检查</b><p>这条没有选国内平台，所以没有跑国内合规检查。</p></div></div>`;
+  return `<div class="notice n-alert" role="note">${ic('lock')}<div><b>${esc(c.short)}</b>
+    <ul>${c.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>
+    ${i.hits.length&&jump?`<p class="small" style="margin-top:8px">命中位置（点一下跳过去）：</p><ul>${i.hits.map(h=>`<li><button class="hitlink" type="button" data-act="jump" data-a="${i.id}" data-b="${h.ref}">${ic('lock')}「${esc(h.w)}」· ${esc(h.where)}${h.at?' · '+h.at:''}</button></li>`).join('')}</ul>`:''}
+    <p class="small" style="margin-top:8px">${topicOsOnly(i.topic)?'主题只发海外是固定规则：改掉这些词、改主题都不会打开国内。':'想发国内：先改掉命中的原文，再点「改完了，重新检查」。检查通过前国内保持关闭。'}</p>
+    ${i.status==='review'?`<div class="btns"><button class="btn sm" type="button" data-act="recheck" data-a="${i.id}">改完了，重新检查</button></div>`:''}
+  </div></div>`;
+}
+
+/* ---------- 粗剪组件（上传页、审核页、详情页共用） ---------- */
+const CUTKIND={pause:'停顿',filler:'口头禅',repeat:'重复',retake:'说错重来',head:'开头结尾'};
+const LEVELS={
+ safe:{n:'保守',d:'只删长停顿和明显说错重来的地方',c:{pause:38,filler:0,repeat:12,retake:8,head:2},f:1.08},
+ std:{n:'标准',d:'再删“嗯、啊、那个”和重复的半句',c:{pause:61,filler:54,repeat:19,retake:8,head:2},f:1},
+ aggr:{n:'紧凑',d:'连“然后、就是”也删，节奏最快',c:{pause:74,filler:96,repeat:23,retake:8,head:2},f:.95},
+};
+const CUTS=[
+ ['00:00','开机后准备','head',18.2],['01:12','“嗯……那个”','filler',1.4],['02:45','重复：“就是说我们，就是说我们”','repeat',2.1],
+ ['04:10','说错重来：“三个，不对，四个方法”','retake',3.6],['06:32','停顿 3.1 秒','pause',3.1],['09:05','“然后然后”','filler',.8],
+ ['13:40','整句重说了一遍，保留第二遍','retake',11.5],['结尾','关机前','head',9.4],
+];
+function cs(key){return cutState[key]||(cutState[key]={level:'std',restored:new Set(),open:false})}
+function cutFinal(key,m){const c=cs(key);let t=m.finalS*LEVELS[c.level].f;c.restored.forEach(k=>t+=CUTS[k][3]);return Math.min(t,m.rawS)}
+function cutBlock(key,m,editable=true){
+  const c=cs(key),L=LEVELS[c.level],isA=m.kind==='audio';
+  const total=Object.values(L.c).reduce((a,b)=>a+b,0)-c.restored.size, fin=cutFinal(key,m);
+  return `<div class="cut">
+    <div class="cut-head">
+      <span class="thumb ${m.orient==='v'?'v':''}" style="background:${COVERBG[0]}" aria-hidden="true">${isA?'♪ ':''}${fmt(fin)}</span>
+      <div class="meta"><b style="word-break:break-all">${esc(m.file)}</b>
+        <div class="hint">${esc(m.res||'')}${isA?'':` · 自动识别为${m.orient==='h'?'横屏':'竖屏'}`}</div>
+        <div style="margin-top:4px">原始 <span class="mono">${fmt(m.rawS)}</span> → 处理后 <span class="big" data-tick="${Math.round(fin)}" data-tick-key="cutT-${key}" data-fmt="time">${fmt(fin)}</span> · 删了 <b class="num" data-tick="${total}" data-tick-key="cutN-${key}">${total}</b> 处</div></div>
+      <div class="btns"><button class="btn sm" type="button" data-act="toast" data-a="播放处理后的${isA?'音频':'成片'}（示例）">${ic('play')}${isA?'试听':'预览'}成片</button><button class="btn sm" type="button" data-act="toast" data-a="前后对比试听：先放原始，再放剪过的（示例）">${ic('headph')}前后对比</button></div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><span class="lbl" id="lv-${key}">剪的力度</span>
+      <div class="seg" role="radiogroup" aria-labelledby="lv-${key}">${Object.entries(LEVELS).map(([k,x])=>`<button type="button" role="radio" aria-checked="${c.level===k}" data-act="level" data-a="${key}" data-b="${k}" ${editable?'':'disabled'}>${x.n}${k==='std'?'（默认）':''}</button>`).join('')}</div>
+      <span class="hint">${L.d}。</span></div>
+    <div class="tags" style="margin-bottom:16px">${Object.entries(L.c).filter(([k,n])=>n).map(([k,n])=>tag(`${CUTKIND[k]} ${n}`)).join('')}</div>
+    ${isA?'':`<p class="small" style="margin-bottom:12px"><b>字幕：</b>${m.orient==='v'?'烧进画面（抖音、小红书、视频号、Shorts 都需要）':'视频号烧进画面；B站、YouTube 上传字幕文件，观众可以开关，也能被搜索到'}</p>`}
+    ${m.type==='show'?`<div class="notice n-pending" style="margin-bottom:16px">${ic('spark')}<div><b>B roll 自动插入（试验）</b><p>清清按讲到的内容，把 14 段空镜插到 11 个位置。审核时可以逐个换掉或删掉。</p></div></div>`:''}
+    <button class="btn sm" type="button" data-act="cuts" data-a="${key}" aria-expanded="${c.open}">${ic('list')}${c.open?'收起':'逐条看删掉的地方（8）'}</button>
+    ${c.open?`<div style="margin-top:8px">${CUTS.map(([t,txt,k,sec],n)=>{const r=c.restored.has(n);return `<div class="cutrow"><span class="mono small muted">${t}</span><div style="min-width:0"><span class="${r?'':'x'}">${esc(txt)}</span><div class="hint">${CUTKIND[k]} · ${sec} 秒 · ${r?'已恢复':'已删掉'}</div></div>
+      <div class="btns"><button class="btn sm" type="button" data-act="toast" data-a="从 ${t} 前后各 3 秒试听（示例）">${ic('headph')}听前后</button>${editable?`<button class="btn sm" type="button" data-act="restore" data-a="${key}" data-b="${n}">${r?'重新删掉':'恢复这一刀'}</button>`:''}</div></div>`}).join('')}
+      <p class="hint" style="margin-top:8px">示例只列 8 条。</p></div>`:''}
+    <p class="hint" style="margin-top:12px">${ic('lock')} 原始素材不改，所有剪辑都在派生副本上做。${editable?'':'已批准的内容要改剪辑，先在发布中心「撤回批准」。'}</p>
+  </div>`;
+}
+
+/* ---------- 可编辑字段（AI 预填 / 你改过 / 字数 / 恢复 AI 版本） ---------- */
+function efield(fid,label,ai,{limit=0,rows=1,edit=true,hits=[]}={}){
+  AI[fid]=ai; const v=E[fid]??ai; const changed=E[fid]!==undefined&&E[fid]!==ai; const n=[...v].length;
+  const input=!edit?`<div class="ro">${esc(v)}</div>`:rows>1?`<textarea class="input" id="${fid}-in" rows="${rows}" data-ef="${fid}">${esc(v)}</textarea>`:`<input class="input" id="${fid}-in" value="${esc(v)}" data-ef="${fid}">`;
+  return `<div class="ef" id="${fid}">
+    <div class="ef-head">${edit?`<label for="${fid}-in">${esc(label)}</label>`:`<span class="fl">${esc(label)}</span>`}<span id="${fid}-src" class="row-wrap">${srcTag(changed,'revert',fid,'恢复 AI 版本')}</span>
+      ${limit?`<span class="cnt mono ${n>limit?'over':''}" id="${fid}-cnt">${n} / ${limit}${n>limit?` · 超出 ${n-limit} 字`:''}</span>`:''}</div>
+    ${input}
+    ${hits.length?`<div class="hitrow">${ic('lock')}命中词库：${hits.map(esc).join('、')}（国内已拦截，这条只发海外）</div>`:''}
+  </div>`;
+}
+function refreshEf(fid){
+  const v=E[fid]??AI[fid], changed=E[fid]!==undefined&&E[fid]!==AI[fid];
+  const s=document.getElementById(fid+'-src'); if(s) s.innerHTML=srcTag(changed,'revert',fid,'恢复 AI 版本');
+  const c=document.getElementById(fid+'-cnt'); if(c){const lim=+c.textContent.split('/')[1].split('·')[0];const n=[...v].length;c.textContent=`${n} / ${lim}${n>lim?` · 超出 ${n-lim} 字`:''}`;c.classList.toggle('over',n>lim)}
+}
+
+/* ---------- 弹层（焦点移入、Tab 不外跑、Esc 关闭、关闭后焦点回原处；手机上是底部抽屉） ---------- */
+let modalReturn=null;
+const FOCUSABLE='a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+function openModal(html,label='mt'){
+  modalReturn=focusSel(document.activeElement);
+  $('#layer').innerHTML=`<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="${label}" tabindex="-1">${html}</div></div>`;
+  $('.app').inert=true; $('#tabbar').inert=true;
+  const m=$('#layer .modal'); (m.querySelector('[autofocus]')||m.querySelector(FOCUSABLE)||m).focus();
+}
+function closeModal(){
+  if(!$('#layer').innerHTML) return;
+  $('#layer').innerHTML=''; $('.app').inert=false; $('#tabbar').inert=false;
+  const el=modalReturn&&document.querySelector(modalReturn); (el||$('#main')).focus();
+}
+function focusSel(el){
+  if(!el||el===document.body||el===document.documentElement) return null;
+  if(el.id) return '#'+CSS.escape(el.id);
+  const q=v=>String(v).replace(/["\\]/g,'\\$&');
+  if(el.dataset.act){let s=`[data-act="${q(el.dataset.act)}"]`;if(el.dataset.a!=null)s+=`[data-a="${q(el.dataset.a)}"]`;if(el.dataset.b!=null)s+=`[data-b="${q(el.dataset.b)}"]`;return s}
+  return null;
+}
+
+/* ---------- 提示条（role=status；可撤销的操作带「撤销」） ---------- */
+function toast(msg,action,onAction){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<span>${esc(msg)}</span>${action?`<button class="btn sm" type="button">${ic('undo')}${esc(action)}</button>`:''}`;
+  if(action) t.querySelector('button').onclick=()=>{onAction();t.remove()};
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(),action?6000:2800);
+}
+function copyText(s,label='已复制'){
+  try{navigator.clipboard.writeText(s).then(()=>toast(label),()=>toast(label+'（示例）'))}catch(e){toast(label+'（示例）')}
+}
+
+/* ---------- Number Ticker ---------- */
+const lastTick={};
+function runTickers(){
+  $$('[data-tick]').forEach(el=>{
+    const key=el.dataset.tickKey, to=+el.dataset.tick, isT=el.dataset.fmt==='time';
+    const f=v=>isT?fmt(v):String(Math.round(v));
+    const from=lastTick[key]??(isT?to:0); lastTick[key]=to;
+    if(from===to||!MOTION()){el.textContent=f(to);return}
+    const t0=performance.now(),D=isT?250:420;
+    const stepF=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)requestAnimationFrame(stepF)};
+    el.textContent=f(from); requestAnimationFrame(stepF);
+  });
+}
+</script>
+<script>
+/* ---------- 成品内容（示例） ---------- */
+const TRANSCRIPT={
+ 1:[['00:00','大家好，我是时予清。今天给大家完整演示一遍，我怎么用 Claude 搭一个自动发布的工作流。'],['00:12','先说结论：一条视频拍完，剩下的转文字、写文章、做播客、填各平台文案，全部可以交给 AI。'],['00:31','我们先打开 Claude，新建一个项目，把这三个模板放进去。'],['01:05','第一个模板是公众号长文。你看这里，我规定了标题、导语、三个小标题和一句金句。'],['02:40','然后是关键的一步：把原始素材直接丢进去，它自动剪掉停顿和口误，再配好字幕。'],['04:12','你会发现它会自动把口语里的“然后”“就是”去掉，整理成书面语。'],['07:30','接下来我们看播客这一块……'],['12:48','很多人问我，AI 会不会写得很空。我的经验是：模板越具体，它写得越像你。'],['23:50','好，今天就到这里。模板我放在简介里了，大家可以直接拿去用。']],
+ 3:[['00:00','今天聊一个很多人好奇、但不太敢问的话题：<mark>烧纸</mark>到底烧给谁？'],['00:18','在<mark>法界</mark>的规矩里，烧什么、写什么名字、在哪里烧，都是有讲究的。'],['02:05','我先讲一个真实的案例。'],['06:40','很多人以为<mark>烧纸</mark>只是给过世的亲人，其实还有一部分是给<mark>冤亲债主</mark>的。'],['11:22','这就涉及到<mark>超度</mark>的问题……'],['21:10','下期我们讲供灯。']],
+};
+const COPY={
+ 1:{bili:{title:'【AI 实操】用 Claude 搭一个视频一键分发工作流｜公众号、播客、多平台文案全自动',desc:'一条视频拍完，转文字、写长文、做播客、填平台文案，全部交给 AI。\n\n00:00 为什么要搭这个工作流\n01:05 公众号长文模板\n02:40 粗剪也交给 AI\n07:30 播客版怎么做\n12:48 让 AI 写得像你：模板越具体越好',tags:'AI工具, Claude, 自媒体, 效率工具, 工作流, 知识分享',limit:80},
+  sph:{title:'一条视频，AI 帮我自动变成公众号文章和播客',desc:'完整演示：用 Claude 搭一个自媒体分发工作流 #AI工具 #自媒体',tags:'',limit:30},
+  yt:{title:'用 Claude 搭建自媒体自动发布工作流（完整实操）',desc:'一条视频，自动生成公众号长文、播客和多平台文案。\n\n章节\n00:00 为什么要搭\n01:05 长文模板\n02:40 AI 自动粗剪\n07:30 播客版\n12:48 模板越具体越像你',tags:'Claude, AI 工具, 自媒体, 工作流, 华人, 中文教程',limit:100}},
+ 3:{yt:{title:'烧纸到底烧给谁？法界里你不知道的规矩',desc:'烧什么、写什么名字、在哪里烧，都有讲究。\n\n00:00 开场\n02:05 真实案例\n06:40 不只是烧给亲人\n11:22 超度\n21:10 下期预告',tags:'烧纸, 法界, 修行, 民俗, 华人',limit:100,
+   hits:{title:['烧纸','法界'],desc:['超度'],tags:['烧纸','法界']}}},
+ 8:{bili:{title:'【深夜聊聊】关系里的边界感：怎么拒绝才不伤人',desc:'拒绝别人难的不是开口，是开口之后的那份愧疚。\n\n00:00 最近收到很多留言\n01:40 什么是边界感\n05:10 同事总让你帮忙\n09:30 怎么开口拒绝\n14:20 拒绝之后的愧疚感',tags:'心理学, 边界感, 人际关系, 拒绝, 情绪',limit:80},
+  sph:{title:'你不是不会拒绝，是怕被讨厌',desc:'拒绝的是事，不是人。#心理学 #边界感',tags:'',limit:30},
+  yt:{title:'关系里的边界感：怎么拒绝才不伤人（深夜聊聊）',desc:'拒绝别人难的不是开口，是开口之后的那份愧疚。\n\n章节\n00:00 开场\n01:40 什么是边界感\n09:30 怎么开口拒绝\n31:40 一句话练习',tags:'心理学, 边界感, 华人, 中文播客',limit:100}},
+};
+const PODDESC={1:'一条视频拍完，怎么让 AI 自动变成文章、播客和多平台文案？这一期完整讲我的做法。\n\n00:00 为什么要搭这个工作流\n01:05 给每种内容一个模板\n02:40 粗剪也交给 AI\n12:48 让 AI 写得像你\n\n视频版：B站、视频号搜索「时予清」',
+ other:'很多人觉得拒绝别人很难，其实难的不是开口，而是开口之后的那份愧疚。\n\n00:00 不好意思拒绝的三种来源\n05:20 为什么越讨好越累\n11:40 一句话练习'};
+const BROLL=[
+ ['00:00','开场：最近收到很多留言','文字卡','标题大字 + 你的头像'],
+ ['01:40','什么是边界感','你的素材库','咖啡馆空镜、窗外街景'],
+ ['05:10','案例：同事总让你帮忙','AI 生成插画','办公室、两个人对话，3 张'],
+ ['09:30','怎么开口拒绝','你的素材库','手部特写、走路背影'],
+ ['14:20','拒绝之后的愧疚感','AI 生成插画','夜晚书桌、台灯，2 张'],
+ ['31:40','一句话练习','文字卡','金句：拒绝的是事，不是人'],
+];
+const TEXTP={
+ zhihu:{title:'为什么越讨好别人，关系反而越差？',idea:'讨好别人的时候，我们其实是在交换一种安全感。后来我发现，不讨好，反而是对关系最大的尊重。（全文见专栏）',meta:'文章 3,240 字 · 想法 1 条 · 3 个话题'},
+ gzhp:{cover:'不讨好<br>才是对关系最大的尊重',meta:'4 张图 · 短文 300 字 · 末尾引到长文',bg:COVERBG[2]},
+ xhsn:{cover:'讨好了十年<br>我学会这三件事',meta:'6 张卡片 · 正文 420 字 · 5 个话题',bg:COVERBG[0]},
+ wb:{text:'讨好别人的时候，我们其实是在交换一种安全感。后来我发现，不讨好，反而是对关系最大的尊重。全文在公众号「时予清」。',limit:2000},
+ ytc:{text:'新写了一篇：我为什么不再讨好任何人。你有没有一段时间，总是怕别人不高兴？评论区聊聊。',poll:'附投票：你更怕哪种？ · 怕别人失望 / 怕起冲突 / 怕被说自私'},
+};
+function articleHTML(i){
+  if(i.id===8) return `<h3>关系里的边界感：怎么拒绝才不伤人</h3><p class="lead">拒绝别人难的不是开口，是开口之后的那份愧疚。这一期深夜聊聊整理成文字，给总是不好意思说「不」的你。</p>
+   <h4><span>什么是边界感</span></h4><p>边界感不是冷漠，是清楚哪些事是你的，哪些事是别人的。你可以关心，但不必替别人负责。</p>
+   <blockquote>拒绝的是事，不是人。</blockquote><h4><span>怎么开口</span></h4><p>先肯定对方，再说清楚你的情况，最后给一个你能做到的替代方案。</p><div class="foot">我是允安顺缘的逆修觉者<br>喜欢的话，点个「在看」，我们下次见</div>`;
+  return `<h3>一条视频，怎么让 AI 自动变成文章、播客和多平台文案</h3>
+   <p class="lead">拍完视频之后，最耗时间的往往不是剪辑，是后面那一堆“搬运”：转文字、写文章、做音频、每个平台填一遍标题简介。这篇把我现在的做法完整写出来。</p>
+   <h4><span>先说结论</span></h4><p>一条视频拍完，剩下的转文字、写文章、做播客、填各平台文案，都可以交给 AI。我要做的只有两件事：录，和最后看一眼。</p>
+   <div class="shot" contenteditable="false">录屏截图 · 01:05 · Claude 项目里的三个模板</div>
+   <h4><span>第一步：给每种内容一个固定模板</span></h4><p>我给公众号长文定了一个固定结构：标题、导语、三个小标题、一句金句、结尾引导。模板越具体，AI 写出来越像你，而不是像一篇“AI 文章”。</p>
+   <blockquote>模板越具体，它写得越像你。</blockquote>
+   <h4><span>第二步：粗剪也交给 AI</span></h4><p>原始素材直接丢进去，AI 找出停顿、口头禅和说错重来的地方，自动剪掉，再加上字幕。我只在最后听一遍。</p>
+   <div class="shot" contenteditable="false">录屏截图 · 02:40 · 粗剪前后对比</div>
+   <div class="foot">完整视频在 B站、视频号搜索「时予清」<br>模板我放在评论区置顶，可以直接拿去用</div>`;
+}
+const COVERCAP=['04:12 · 正面看镜头，表情最好','12:48 · 手势 + 金句时刻','02:40 · 录屏画面 + 人像小窗'];
+
+/* ---------- 成品分区（详情页做标签，审核页纵向排开） ---------- */
+function prodSections(i){
+  const k=kindOf(i), edit=i.status==='review', sec=[];
+  const live=p=>i.jobs[p]&&!['off','blocked'].includes(i.jobs[p]);
+  const lockedNote=edit?'':`<p class="hint" style="margin-bottom:16px">${ic('lock')} ${i.status==='gen'?'还在生成，好了会进审核。':'已批准的内容不能直接改；要改，先在发布中心「撤回批准」。'}</p>`;
+  if(k==='video'||k==='audio'){
+    const m={kind:k,orient:i.orient,rawS:i.rawS,finalS:i.finalS,file:i.file,res:k==='audio'?'音频 · 48 kHz':(i.orient==='h'?'3840 × 2160':'1080 × 1920'),type:i.type};
+    sec.push({k:'cut',l:k==='audio'?'去口误':'粗剪成片',h:cutBlock('i'+i.id,m,edit)});
+    if(k==='audio') sec.push({k:'broll',l:'配画面的视频',h:brollBlock('i'+i.id,i.title,cutFinal('i'+i.id,m),edit)});
+    // 各平台文案
+    const c=COPY[i.id], vp=Object.keys(i.jobs).filter(p=>live(p)&&P[p].kind==='视频');
+    let h=lockedNote;
+    if(i.titles) h+=`<div class="card" style="margin-bottom:16px">${efield(`t-${i.id}`,'主标题',i.title,{edit,limit:40})}
+      ${edit?`<div class="alts" style="margin-top:8px">${i.titles.filter(t=>t!==(E['t-'+i.id]??i.title)).map(t=>`<button class="alt" type="button" data-act="alt" data-a="t-${i.id}" data-b="${esc(t)}">换成：${esc(t)}</button>`).join('')}</div><p class="hint" style="margin-top:8px">AI 判断：从转录稿里讲得最多的话题提炼，另给 2 个备选。</p>`:''}</div>`;
+    h+=c?`<div class="stack-s" style="gap:16px">${vp.filter(p=>c[p]).map(p=>{const x=c[p],hit=x.hits||{};return `<div class="copycard"><header><b>${P[p].name}</b><span class="tags">${regionTag(P[p].region)}${tag(MSHORT(p),'neutral')}</span></header>
+      ${efield(`f-${i.id}-${p}-title`,'标题',x.title,{edit,limit:x.limit,hits:hit.title||[]})}
+      ${efield(`f-${i.id}-${p}-desc`,`简介${p==='yt'||p==='bili'?' · 含章节':''}`,x.desc,{edit,rows:5,hits:hit.desc||[]})}
+      ${x.tags?efield(`f-${i.id}-${p}-tags`,'标签',x.tags,{edit,hits:hit.tags||[]}):''}
+      <div class="btns" style="justify-content:flex-end">${edit?`<button class="btn sm" type="button" data-act="toast" data-a="已重新生成（示例）">重新生成</button>`:''}<button class="btn sm" type="button" data-act="copy" data-a="${esc(x.title+'\n\n'+x.desc+(x.tags?'\n\n'+x.tags:''))}">${ic('copy')}复制全部</button></div></div>`}).join('')}</div>`
+      :`<p class="muted">示例只为第 1、3、8 条准备了文案。</p>`;
+    sec.push({k:'copy',l:'各平台文案',h});
+    // 公众号长文
+    const hasA=live('gzh'), flag=i.jobs.gzh==='blocked';
+    sec.push({k:'article',l:'公众号长文',b:hasA?'':'不发',h:!hasA?`<div class="notice ${flag?'n-alert':'n-neutral'}">${ic(flag?'lock':'dots')}<div><b>${flag?'公众号属于国内平台，已按合规规则跳过':'这条不生成公众号长文'}</b><p>${flag?'海外的文字版（比如 Substack、Medium 的中文版）以后再加。':'竖屏短视频和 Vlog 默认不出长文，可以在上传时手动打开。'}</p></div></div>`
+      :(i.id===1||i.id===8)?`<div class="between" style="margin-bottom:16px"><span class="small muted">模板：公众号长文 · ${i.id===1?'录屏教学':'口播'} ${tag('v3','moss')} · 约 2,400 字 · <span class="src ai">${ic('spark')}AI 预填</span>${edit?' · 点正文可以直接改':''}</span><div class="btns">${edit?`<button class="btn sm" type="button" data-act="toast" data-a="已重新生成（示例）">重新生成</button>`:''}<button class="btn sm" type="button" data-act="toast" data-a="已复制排版，可直接粘贴进公众号编辑器">${ic('copy')}复制排版</button></div></div>
+        <article class="article" ${edit?'contenteditable="true" aria-label="公众号长文，可直接编辑"':''}>${articleHTML(i)}</article>`:`<p class="muted">示例只为第 1、8 条准备了长文。</p>`});
+    // 播客
+    const audioOn=['xyz','xmly'].some(live);
+    const bars=Array.from({length:120},(_,n)=>`<i style="height:${18+Math.abs(Math.sin(n*1.7)*38+Math.cos(n*.37)*16)}%"></i>`).join('');
+    const pod=`<div class="card"><h2 class="card-h">播客音频 <small>${esc(i.dur)} · 音量已调到播客标准 · 已加片头片尾</small></h2><div class="wave" aria-hidden="true">${bars}</div>
+      <div class="btns"><button class="btn sm" type="button" data-act="toast" data-a="试听播客版（示例）">${ic('play')}试听</button>${tag('小宇宙 · 自动同步','cn')} ${tag('喜马拉雅 · 自动同步','cn')}</div></div>
+      <div class="card" style="margin-top:16px"><h2 class="card-h">节目说明 <small>模板：播客节目说明 v2</small></h2>${efield(`pd-${i.id}`,'节目说明',i.id===1?PODDESC[1]:PODDESC.other,{edit,rows:6})}</div>`;
+    sec.push({k:'podcast',l:'播客版',b:audioOn?'':'不发',h:audioOn?pod:(i.type==='screen'&&!flag)?`<div class="notice n-neutral">${ic('dots')}<div><b>录屏教学默认不发播客</b><p>这一集大部分在演示操作，只听声音可能跟不上。需要的话可以也做一个播客版，做好后回到待审，跟其他成品一起批准。</p>${edit?`<div class="btns"><button class="btn sm accent" type="button" data-act="addpod" data-a="${i.id}">${ic('plus')}也做播客版</button></div>`:''}</div></div>`
+      :`<div class="notice ${flag?'n-alert':'n-neutral'}">${ic(flag?'lock':'dots')}<div><b>${flag?'小宇宙、喜马拉雅属于国内平台，已跳过':'这条不生成播客'}</b><p>${flag?'海外播客（Apple Podcasts、Spotify，用单独的节目源）还没决定做不做，在「平台与规则」里可以打开。':'竖屏短视频和 Vlog 默认不出播客。'}</p></div></div>`});
+    // 封面
+    const pick=coverPick[i.id]??0;
+    sec.push({k:'cover',l:'封面',h:`<div class="covers" role="radiogroup" aria-label="选一张封面">${[0,1,2].map(n=>`<button class="cover" type="button" role="radio" aria-checked="${pick===n}" data-act="cover" data-a="${i.id}" data-b="${n}" ${edit?'':'disabled'}><div class="img" style="background:${COVERBG[n]}">${n===2?esc(i.title.slice(0,8))+'<br>完整版':esc(i.title.slice(0,10))}</div>${pick===n?`<span class="picked">${ic('check')}已选</span>`:''}<span class="cap">${COVERCAP[n]}</span></button>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">横屏封面用于 B站、YouTube、视频号；竖屏版本会按同样的画面自动裁成 3:4 给小红书。</p>`});
+    // 转录稿
+    const tr=TRANSCRIPT[i.id];
+    sec.push({k:'transcript',l:'转录稿',b:i.hits.length?`${i.hits.filter(h=>h.tab==='transcript').length} 处标记`:'',h:tr?`${i.hits.length?`<div class="notice n-alert" style="margin-bottom:16px">${ic('lock')}<div><b>转录稿里有 ${i.hits.filter(h=>h.tab==='transcript').length} 处命中词库</b><p>这条只发海外，不影响发布。如果以后想剪一个国内版，可以从这些时间点下手。</p></div></div>`:''}
+      <div class="transcript">${tr.map(([t,s],n)=>`<div class="tr" id="tr-${i.id}-${n}"><span class="mono">${t}</span><span ${edit?`contenteditable="true" data-tr="${i.id}-${n}" aria-label="${t} 的字幕，可以改错字"`:''}>${s}</span></div>`).join('')}</div>
+      <p class="hint" style="margin-top:12px">${edit?'可以直接改错字，改动会同步到长文和文案。':'已批准，只读。'}</p>`:`<p class="muted">示例只为第 1、3 条准备了转录稿。</p>`});
+  } else {
+    const r=(t,l)=>`<div class="ef-head" style="margin-bottom:8px"><span class="fl">${l}</span><span class="src ai">${ic('spark')}AI 预填</span></div>`;
+    sec.push({k:'layout',l:'长文排版',h:`<p class="hint" style="margin-bottom:16px">${ic('lock')} 原文一个字不改，只加小标题、挑金句。左边是你的原文，右边是排好的公众号长文。</p>
+      <div class="compare"><div class="raw"><p class="small muted" style="margin-bottom:12px">原文 · ${esc(i.file)}</p><p>讨好别人的时候，我们其实是在交换一种安全感。</p><p>我讨好了十年。饭局上抢着倒酒，同事的忙从来不推，朋友借钱从来不问什么时候还。</p><p>后来我发现，不讨好，反而是对关系最大的尊重。</p></div>
+      <article class="article" style="padding:24px"><h3>我为什么不再讨好任何人</h3><p>讨好别人的时候，我们其实是在交换一种安全感。</p><h4><span>讨好的十年</span></h4><p>我讨好了十年。饭局上抢着倒酒，同事的忙从来不推，朋友借钱从来不问什么时候还。</p><blockquote>不讨好，反而是对关系最大的尊重。</blockquote></article></div>`});
+    sec.push({k:'zhihu',l:'知乎',h:`<div class="copycard"><header><b>知乎</b>${regionTag('cn')}</header>${efield(`x-${i.id}-zh-t`,'文章标题（改成问题式）',TEXTP.zhihu.title,{edit,limit:50})}${efield(`x-${i.id}-zh-i`,'想法（摘一段金句引到文章）',TEXTP.zhihu.idea,{edit,rows:3})}<span class="hint">${TEXTP.zhihu.meta}</span></div>`});
+    sec.push({k:'cards',l:'图卡',h:`<div class="grid g2">${['gzhp','xhsn'].map(p=>`<div class="copycard"><header><b>${P[p].name}</b>${regionTag('cn')}</header><div class="cover" style="max-width:240px"><div class="img p" style="background:${TEXTP[p].bg}">${TEXTP[p].cover}</div></div><span class="hint">${TEXTP[p].meta}</span></div>`).join('')}</div>`});
+    sec.push({k:'short',l:'短帖',h:`<div class="grid g2"><div class="copycard"><header><b>微博</b>${regionTag('cn')}</header>${efield(`x-${i.id}-wb`,'正文',TEXTP.wb.text,{edit,rows:4,limit:2000})}</div>
+      <div class="copycard"><header><b>YouTube 社区帖</b>${regionTag('os')}</header>${efield(`x-${i.id}-ytc`,'正文',TEXTP.ytc.text,{edit,rows:4})}<span class="hint">${TEXTP.ytc.poll}</span></div></div>`});
+  }
+  return sec;
+}
+function brollBlock(key,title,dur,edit=true){
+  const srcs=[['mix','混合（推荐）','素材库优先，没有合适的用 AI 插画，再没有用文字卡'],['lib','只用我的素材库','画面最像你本人的风格'],['simple','最省事','一张你的照片 + 声波 + 大字幕']];
+  const cur=brollSrc[key]||'mix', c=srcs.find(x=>x[0]===cur);
+  const tone={'文字卡':'neutral','你的素材库':'ok','AI 生成插画':'moss'};
+  return `<div class="field" style="margin-bottom:16px"><span class="lbl" id="br-${key}">画面来源 <span class="src ai">${ic('spark')}AI 预填</span></span>
+    <div class="seg" role="radiogroup" aria-labelledby="br-${key}">${srcs.map(([k,n])=>`<button type="button" role="radio" aria-checked="${cur===k}" data-act="broll" data-a="${key}" data-b="${k}" ${edit?'':'disabled'}>${n}</button>`).join('')}</div><span class="hint">${c[2]}</span></div>
+    ${cur==='simple'?`<div class="poster" style="max-width:420px;background:${COVERBG[4]}"><span class="ttl">${esc(title)}</span><span class="play">${ic('wave')}</span><span class="tc">${fmt(dur)}</span></div>`
+    :`<div class="rows">${BROLL.filter(b=>cur!=='lib'||b[2]!=='AI 生成插画').map(([t,txt,src,det])=>`<div class="row"><span class="mono small muted" style="width:44px">${t}</span><div class="t"><b>${esc(txt)}</b><span>${tag(src,tone[src])} ${esc(det)}</span></div>${edit?`<button class="btn sm" type="button" data-act="toast" data-a="已换一组画面（示例）">换一个</button>`:''}</div>`).join('')}</div>`}
+    <p class="hint" style="margin-top:12px">横屏 16:9，字幕烧进画面。竖屏切片以后再做。</p>`;
+}
+
+/* ---------- 总览 ---------- */
+function vDashboard(){
+  const jobs=allJobs();
+  const fails=jobs.filter(j=>j.s==='fail'), confirms=jobs.filter(j=>j.s==='confirm'), reviews=items.filter(i=>i.status==='review'), gens=items.filter(i=>i.status==='gen');
+  const autoN=jobs.filter(j=>['queued','uploading'].includes(j.s)&&['api','rss'].includes(P[j.p].method)).length;
+  const clickN=jobs.filter(j=>['queued','uploading','confirm'].includes(j.s)&&!['api','rss'].includes(P[j.p].method)).length;
+  const steps=[
+    ['you','录制','横屏或竖屏分开录',null],['you','拖进清清','视频、音频、长文本都行，不用先剪',null],
+    ['auto','剪辑加工','视频粗剪加字幕；音频配画面；长文排版拆短帖',null],['auto','预填 + 合规','猜类型、主题、标题、平台；玄学修行只发海外',null],
+    ['auto','自动生成','播客、公众号长文、各平台文案、封面',gens.length],['you','审核','全部成品一页看完，一键批准',reviews.length],
+    ['auto','发布',`自动发：YouTube、播客（${autoN}）· 你点一下：国内平台（${clickN}）`,autoN+clickN],['later','数据回收','播放、涨粉、国内海外比例 · 即将推出',null]];
+  let k=0;
+  return `
+  <div class="head bf"><div><div class="eyebrow">11 月 26 日 · 周四</div><h1>早上好，时予清</h1><p>今天有 ${reviews.length} 条等你审核，${confirms.length} 个平台等你点发布${fails.length?`，${fails.length} 个出错`:''}。</p></div>
+    <a class="btn primary lg" href="#new">${ic('plus')}上传新内容</a></div>
+  <nav class="pulse bf" style="--i:1" aria-label="进度摘要">
+    <a href="#library" data-act="libstatus" data-a="gen" class="${gens.length?'beam':''}"><span class="v num" data-tick="${gens.length}" data-tick-key="d-gen">${gens.length}</span><span class="l">${ic('dots')}生成中</span></a>
+    <a href="#review" class="p-pending"><span class="v num" data-tick="${reviews.length}" data-tick-key="d-rev">${reviews.length}</span><span class="l">${ic('eye')}待审核</span></a>
+    <a href="#publish" class="p-pending"><span class="v num" data-tick="${confirms.length}" data-tick-key="d-cf">${confirms.length}</span><span class="l">${ic('hand')}待你点发布</span></a>
+    <a href="#publish" class="${fails.length?'p-alert':''}"><span class="v num" data-tick="${fails.length}" data-tick-key="d-fail">${fails.length}</span><span class="l">${ic('alert')}出错</span></a>
+  </nav>
+  <div class="grid g-side">
+    <div class="stack">
+      <section class="card bf" style="--i:2" aria-labelledby="todo-h">
+        <h2 id="todo-h">需要你处理 <small>按紧急程度排</small></h2>
+        ${fails.length?`<h3 class="grp-title" style="color:var(--color-alert)">${ic('alert')}出错 · ${fails.length}</h3>
+          ${fails.map(j=>`<div class="notice n-alert" style="margin-bottom:8px">${ic('alert')}<div style="flex:1;min-width:0"><b>${P[j.p].name}：「${esc(j.item.title)}」上传失败</b><p>${esc(j.item.reason?.[j.p]||'')}</p>
+            <div class="btns"><a class="btn sm" href="#accounts">重新登录</a><button class="btn sm" type="button" data-act="manual" data-a="${j.item.id}" data-b="${j.p}">${ic('folder')}我手动发</button></div></div></div>`).join('')}`:''}
+        <h3 class="grp-title" style="color:var(--color-pending)">${ic('eye')}待审核 · ${reviews.length}</h3>
+        <div class="rows">${reviews.map(i=>`<div class="row"><div class="t"><b>${esc(i.title)}</b><span>${TYPES[i.type]} · ${esc(i.dur)} · ${isOsOnly(i)?'仅海外':'国内 + 海外'}${compOf(i).state==='blocked'?' · 国内已拦截':''}</span></div><button class="btn sm" type="button" data-act="review" data-a="${i.id}">去审核</button></div>`).join('')||'<p class="hint">都审完了。</p>'}</div>
+        <h3 class="grp-title" style="color:var(--color-pending)">${ic('hand')}待你点发布 · ${confirms.length}</h3>
+        <div class="rows">${confirms.map(j=>`<div class="row"><div class="t"><b>${P[j.p].name} · ${P[j.p].method==='draft'?'已进草稿箱，等你在手机上点发布':'已备好，等你点发布'}</b><span>「${esc(j.item.title)}」</span></div><a class="btn sm" href="#publish">去确认</a></div>`).join('')||'<p class="hint">没有要你点的。</p>'}</div>
+      </section>
+      <details class="fold card bf" style="--i:3"><summary>${ic('chev','chev')}清清怎么工作 <small>8 步，你只做其中 3 步</small></summary>
+        <div class="flow">${steps.map(([w,b,s,n])=>`<div class="step ${w}"><div class="who">${w==='you'?'你做':w==='later'?'以后':'清清自动'}</div><b>${b}</b><span>${s}</span>${n!==null?`<span class="n">${n}</span>`:''}</div>`).join('')}</div>
+      </details>
+      <section class="card bf" style="--i:4"><h2>最近内容 <a class="btn text sm" href="#library">全部 ${ic('chev')}</a></h2>
+        <div class="rows">${items.slice(0,5).map(i=>`<div class="row">${thumb(i,'sq')}<div class="t"><button class="linklike" type="button" data-act="open" data-a="${i.id}">${esc(i.title)}</button><span style="display:block">${i.date} · ${TYPES[i.type]} · ${i.orient==='h'?'横屏':'竖屏'}</span></div><span class="tags">${regionTags(i.regions)} ${itemTag(i)}</span></div>`).join('')}</div></section>
+    </div>
+    <div class="stack">
+      <section class="card bf" style="--i:3"><h2>本月国内 / 海外 <small>目标约 1 : 1</small></h2>
+        <div class="grid" style="gap:8px;grid-template-columns:1fr 1fr"><div class="stat"><span class="v num" style="color:var(--color-cn)" data-tick="9" data-tick-key="d-cn">9</span><span class="l">国内发布条数</span></div><div class="stat"><span class="v num" style="color:var(--color-os)" data-tick="8" data-tick-key="d-os">8</span><span class="l">海外发布条数</span></div></div>
+        <div class="balance" role="img" aria-label="国内 53%，海外 47%"><i style="width:53%;background:var(--color-cn)"></i><i style="width:47%;background:var(--color-os)"></i></div>
+        <p class="hint">海外 8 条里有 3 条是玄学、修行，只在海外发。</p></section>
+      <section class="card bf" style="--i:4"><h2>本月内容类型</h2><div class="rows">${[['纯口播',7],['录屏教学',4],['口播 + B roll',3],['Vlog',2]].map(([t,n])=>`<div class="row" style="padding:8px 0"><span>${t}</span><span class="num">${n}</span></div>`).join('')}</div></section>
+      <section class="card bf" style="--i:5"><h2>播客同步</h2><div class="rows"><div class="row"><div class="t"><b>小宇宙 · 喜马拉雅</b><span>自动同步到播客平台 · 上次同步 2 小时前</span></div>${tag('正常','ok','check')}</div></div>
+        <p class="hint" style="margin-top:8px">公众号草稿箱里等你点的那篇，已经合并进「需要你处理 · 待你点发布」。</p></section>
+    </div>
+  </div>`;
+}
+
+/* ---------- 上传 ---------- */
+const SAMPLES=[
+ {kind:'video',label:'视频 · 口播',file:'IMG_4821.MOV',orient:'h',rawS:1590,finalS:1122,size:'2.3 GB',res:'3840 × 2160',type:'talk',typeWhy:'全程正脸对镜头，没有屏幕录制，也没有插入素材',topic:'心理学',topicWhy:'讲得最多的：情绪、内耗、边界感、讨好',titles:['情绪稳定的人，都做对了这三件事','为什么你总在内耗？三个让情绪稳下来的方法','情绪稳定不是忍，是会处理'],hits:[]},
+ {kind:'video',label:'视频 · 录屏',file:'屏幕录制 2026-11-26.mov',orient:'h',rawS:2285,finalS:1456,size:'4.1 GB',res:'2880 × 1800',type:'screen',typeWhy:'73% 的画面是屏幕录制，右下角有人像小窗',topic:'AI 实操',topicWhy:'讲得最多的：Claude、提示词、工作流、模板',titles:['用 Claude 搭一个自动发布工作流','一条视频自动变 5 份内容：我的 AI 工作流','AI 帮我做自媒体：完整实操'],hits:[]},
+ {kind:'video',label:'视频 · 节目',file:'C0137.MP4 + 14 段空镜',orient:'h',rawS:1872,finalS:1300,size:'5.6 GB',res:'3840 × 2160',type:'show',typeWhy:'除了口播主视频，还一起拖进来 14 段空镜素材',topic:'玄学·法界',topicWhy:'讲得最多的：烧纸、法界、冤亲债主、超度',titles:['烧纸到底烧给谁：法界的规矩','烧纸的讲究，很多人都做错了','烧给亲人，还是烧给冤亲债主？'],
+  hits:[{w:'烧纸',n:6,at:'00:00、06:40 等 6 处'},{w:'法界',n:4,at:'00:18 等 4 处'},{w:'冤亲债主',n:2,at:'06:40 等 2 处'},{w:'超度',n:1,at:'11:22'}]},
+ {kind:'video',label:'视频 · 竖屏',file:'IMG_4830.MOV',orient:'v',rawS:167,finalS:62,size:'410 MB',res:'1080 × 1920',type:'talk',typeWhy:'竖屏正脸口播',topic:'AI 实操',topicWhy:'讲得最多的：语音输入、周报、AI',titles:['AI 一分钟：用语音写周报','周报写 1 小时？试试这样用 AI','30 秒写完周报'],hits:[]},
+ {kind:'audio',label:'音频',file:'深夜聊聊_边界感.m4a',orient:'h',rawS:2460,finalS:1985,size:'58 MB',res:'音频 · 48 kHz',type:'audio',typeWhy:'只有声音，没有画面',topic:'心理学',topicWhy:'讲得最多的：边界感、关系、拒绝、愧疚',titles:['关系里的边界感：怎么拒绝才不伤人','你不是不会拒绝，是怕被讨厌','边界感强的人，活得都不累'],hits:[]},
+ {kind:'text',label:'长文本',file:'我为什么不再讨好任何人.md',orient:'h',rawS:0,finalS:0,size:'3,240 字',res:'Markdown',type:'text',typeWhy:'纯文字稿',topic:'人情世故',topicWhy:'讲得最多的：讨好、面子、人情、拒绝',titles:['我为什么不再讨好任何人','讨好了十年，我学会的三件事','不讨好，才是对关系最大的尊重'],hits:[]},
+];
+const KIND={video:'视频',audio:'音频',text:'长文本'};
+const VTYPES=['talk','show','screen','vlog'];
+const PROC={
+ video:['上传素材','把说的话转成文字','找出停顿、口误和重复','剪辑并加字幕','判断类型、主题，选平台和标题','国内合规检查'],
+ audio:['上传音频','把说的话转成文字','去掉停顿、口误和重复','按内容配画面','合成横屏视频并加字幕','判断主题，选平台和标题','国内合规检查'],
+ text:['读取文本','找出段落和金句','判断主题，选平台和标题','国内合规检查'],
+};
+const ERRS={
+ recog:{step:1,t:'没听清说的话',d:'声音太小，或者整段都有背景音乐，转文字失败了。',fix:'换一个声音清楚的版本，或者点重试。'},
+ format:{step:0,t:'这个格式清清还不认识',d:'支持：视频 mov、mp4；音频 m4a、mp3、wav；长文 md、txt、docx。',fix:'换个文件，或者先导出成上面的格式。'},
+ size:{step:0,t:'文件太大了',d:'单个文件最大 20 GB，这个有 23.6 GB。',fix:'可以分成两段拖进来，或者用手机相册导出「高效」格式。'},
+};
+const DEFAULTS={video:{h:['bili','sph','gzh','xyz','xmly','yt'],v:['dy','xhs','sph','yts']},audio:['xyz','xmly','bili','sph','yt','gzh'],text:['gzh','zhihu','gzhp','xhsn','wb','ytc']};
+const draft={stage:'empty',sample:0,proc:0,timer:null,err:null,kind:'video',orient:'h',type:'talk',topic:'心理学',regions:['cn','os'],plats:null,title:'',edited:new Set()};
+function applySample(k){
+  const s=SAMPLES[k];
+  Object.assign(draft,{sample:k,kind:s.kind,orient:s.orient,type:s.type,topic:s.topic,plats:null,title:s.titles[0],edited:new Set()});
+  draft.regions=(s.hits.length||topicOsOnly(s.topic))?['os']:['cn','os'];
+  cutState.draft={level:'std',restored:new Set(),open:false}; brollSrc.draft='mix';
+}
+function runProc(k,err=null){
+  clearInterval(draft.timer);applySample(k);draft.stage='proc';draft.proc=0;draft.err=err;render();
+  draft.timer=setInterval(()=>{
+    if(draft.err&&draft.proc>=ERRS[draft.err].step){clearInterval(draft.timer);draft.stage='error';if(location.hash==='#new')render();toast('处理出错了，原始文件没有被改动');return}
+    draft.proc++;
+    if(draft.proc>=PROC[draft.kind].length){clearInterval(draft.timer);draft.stage='ready';toast('处理完成，信息已经预填好')}
+    if(location.hash==='#new')render();
+  },480);
+}
+/* 合规：主题只发海外 或 命中词库，任一成立就锁住国内；改主题解不开命中 */
+function draftLock(){const s=SAMPLES[draft.sample];return {topic:topicOsOnly(draft.topic),hits:s.hits,any:topicOsOnly(draft.topic)||s.hits.length>0}}
+function availKeys(){
+  if(draft.kind==='text') return ['gzh','zhihu','gzhp','xhsn','wb','ytc'];
+  if(draft.kind==='audio') return ['xyz','xmly','pod','bili','sph','yt','gzh','zhihu'];
+  return Object.keys(P).filter(k=>P[k].orient.includes(draft.orient)&&P[k].kind!=='图文'&&(k!=='zhihu'||draft.orient==='h'));
+}
+function draftPlats(){
+  if(!draft.plats){
+    const d=draft.kind==='video'?DEFAULTS.video[draft.orient]:DEFAULTS[draft.kind];
+    draft.plats=new Set(d);
+    if(draft.type==='screen'){draft.plats.delete('xyz');draft.plats.delete('xmly')}
+    if(draft.type==='vlog'){['gzh','xyz','xmly'].forEach(p=>draft.plats.delete(p))}
+  }
+  return draft.plats;
+}
+function platWhy(){
+  if(draft.kind==='text') return '长文 → 公众号、知乎发整篇；拆成短帖发公众号贴图、小红书图文、微博、YouTube 社区帖';
+  if(draft.kind==='audio') return '音频 → 原音频发小宇宙、喜马拉雅；配上画面后发 B站、视频号、YouTube；再整理一篇公众号长文';
+  if(draft.orient==='v') return '竖屏 → 抖音、小红书、视频号、YouTube Shorts';
+  const t=TYPES[draft.type];
+  return `横屏${t} → 默认 B站、视频号、YouTube + 公众号${draft.type==='screen'?'（录屏教学默认不发播客）':draft.type==='vlog'?'（Vlog 只发视频）':'、小宇宙、喜马拉雅'}`;
+}
+function dtag(field,why){
+  const changed=draft.edited.has(field);
+  return `${srcTag(changed,'drevert',field)}${!changed&&why?`</span><span class="hint" style="display:block;font-weight:400;width:100%">AI 判断：${esc(why)}`:''}`;
+}
+function vNew(){
+  const s=SAMPLES[draft.sample];
+  const demo=`<div class="demo"><label for="demo-sel">演示：拖入一条示例</label><select id="demo-sel"><option value="">选一条示例…</option>${SAMPLES.map((x,k)=>`<option value="${k}" ${draft.stage!=='empty'&&draft.sample===k&&!draft.err?'selected':''}>${x.label}</option>`).join('')}<option value="err:recog">出错：没听清</option><option value="err:format">出错：格式不支持</option><option value="err:size">出错：文件太大</option></select></div>`;
+  const head=`<div class="head bf"><div><div class="eyebrow">第 1 步 · 拖进来</div><h1>上传新内容</h1><p>视频、音频、长文本都可以，清清自动认出是哪一种。剪辑、配画面、排版和平台都先替你做好，你只改不对的地方。</p></div>${demo}</div>`;
+  const fileCard=`<div class="cut-head" style="margin-bottom:0"><span class="thumb ${s.orient==='v'?'v':''}" style="background:${COVERBG[0]}" aria-hidden="true">${s.kind==='text'?esc(s.size):fmt(s.rawS)}</span><div class="meta"><b style="word-break:break-all">${esc(draft.err==='format'?'访谈提纲.key':esc(s.file))}</b><div class="hint">${draft.err==='format'?'Keynote 文稿 · 12 MB':`识别为${KIND[s.kind]} · ${s.res} · ${draft.err==='size'?'23.6 GB':s.size}`}</div></div></div>`;
+  if(draft.stage==='empty') return head+`
+    <label class="dropzone bf" style="--i:1" id="dropzone" for="filepick">
+      <span class="seal" aria-hidden="true" style="width:56px;height:56px;font-size:28px">纳</span>
+      <span class="big">把素材拖到这里</span>
+      <span class="kinds"><span>视频 · 横屏竖屏都行，不用先剪</span><span>音频 · 播客、语音</span><span>长文本 · md / txt / docx</span></span>
+      <span class="btn primary lg" role="button" aria-hidden="true">${ic('plus')}选择文件</span>
+      <span class="hint">可以一次拖多个。节目类请把空镜一起拖进来。手机上点「选择文件」从相册或文件里选。</span>
+    </label>
+    <input type="file" id="filepick" class="sr" multiple accept="video/*,audio/*,.md,.txt,.docx" aria-label="选择文件">
+    <p class="hint" style="margin-top:16px;text-align:center">${ic('lock')} 原始文件只读，清清所有的剪辑都在副本上做。</p>`;
+  if(draft.stage==='proc'||draft.stage==='error'){
+    const steps=PROC[s.kind], er=draft.err&&draft.stage==='error'?ERRS[draft.err]:null, pct=Math.round(Math.min(draft.proc,steps.length)/steps.length*100);
+    return head+`<section class="card ${er?'':'beam'} bf" style="max-width:640px;--i:1" aria-live="polite">
+      ${fileCard}
+      ${er?`<div class="notice n-alert" style="margin-top:16px">${ic('alert')}<div><b>第 ${er.step+1} 步「${steps[er.step]}」失败：${er.t}</b><p>${er.d}</p><p>${er.fix}</p><p class="small" style="margin-top:4px">${ic('lock')} 原始文件没有被改动。</p>
+        <div class="btns"><button class="btn sm accent" type="button" data-act="retry">重试</button><button class="btn sm" type="button" data-act="reupload">换个文件</button></div></div></div>`
+      :`<div class="between" style="margin-top:16px"><span class="small muted">正在处理 · ${pct}%</span><span class="prog" style="max-width:240px"><i style="width:${pct}%"></i></span></div>`}
+      <ol class="steps">${steps.map((p,k)=>{const st=er&&k===er.step?'err':k<draft.proc?'done':k===draft.proc&&!er?'now':'';return `<li class="${st}"><span class="mk">${st==='done'?ic('check'):st==='err'?ic('x'):''}</span><b style="font-weight:${st==='now'?600:400}">${p}</b><span class="st">${st==='done'?'完成':st==='now'?'进行中':st==='err'?'失败':'等待'}</span></li>`}).join('')}</ol>
+      ${er?'':`<p class="hint" style="margin-top:12px">可以关掉页面，好了会通知你。</p>`}</section>`;
+  }
+  // ready
+  const lock=draftLock(), cnOff=lock.any||!draft.regions.includes('cn'), osOff=!draft.regions.includes('os');
+  const plats=draftPlats(), avail=availKeys();
+  const group=(label,filter,desc='',first=false)=>{const list=avail.filter(k=>filter(P[k]));if(!list.length)return '';
+    return `<div class="field"><span class="lbl">${label}${first?dtag('plats',platWhy()):''}</span>${desc?`<span class="grp-desc">${desc}</span>`:''}<div class="plat-grid">${list.map(k=>{const p=P[k];
+      const locked=p.region==='cn'&&lock.any, dis=locked||(p.region==='cn'&&cnOff)||(p.region==='os'&&osOff)||p.tbd, on=!dis&&plats.has(k);
+      const why=p.tbd?`${ic('clock')}以后再定`:locked?`${ic('lock')}合规拦截`:dis?`${ic('x')}没选${p.region==='cn'?'国内':'海外'}`:`${p.kind} · ${METHOD[p.method]}`;
+      return `<button class="plat" type="button" data-act="plat" data-a="${k}" aria-pressed="${on}" ${dis?'disabled':''}><span class="box">${on?ic('check'):''}</span><span><b>${p.name} <span class="sr">${p.region==='cn'?'国内':'海外'}</span></b><span class="why ${locked?'lock':''}">${why}</span></span></button>`}).join('')}</div></div>`};
+  let groups='';
+  if(s.kind==='video') groups=group('视频平台',p=>p.kind==='视频',draft.orient==='v'?'竖屏短视频默认不出长文和播客。':'',true)+group('从视频派生',p=>p.kind!=='视频',draft.type==='screen'?'录屏教学默认不发播客，需要可以点开。':'');
+  if(s.kind==='audio') groups=group('播客平台',p=>p.kind==='播客','',true)+group('配好画面的视频发到',p=>p.kind==='视频')+group('文字版',p=>p.kind==='长文');
+  if(s.kind==='text') groups=group('整篇长文发到',p=>p.kind==='长文','',true)+group('拆成短帖发到',p=>p.kind==='图文');
+  const willN=avail.filter(k=>{const p=P[k];return !p.tbd&&plats.has(k)&&!(p.region==='cn'&&cnOff)&&!(p.region==='os'&&osOff)}).length;
+  const blockedN=lock.any?avail.filter(k=>P[k].region==='cn'&&(DEFAULTS.video[draft.orient]||[]).concat(DEFAULTS[draft.kind]||[]).includes(k)).length:0;
+  const first=s.kind==='video'?`<section class="card bf" style="--i:1"><h2>粗剪 ${tag('已完成','ok','check')}</h2>${cutBlock('draft',{kind:'video',orient:s.orient,rawS:s.rawS,finalS:s.finalS,file:s.file,res:s.res,type:draft.type})}</section>`
+    :s.kind==='audio'?`<section class="card bf" style="--i:1"><h2>去口误 ${tag('已完成','ok','check')}</h2>${cutBlock('draft',{kind:'audio',orient:'h',rawS:s.rawS,finalS:s.finalS,file:s.file,res:s.res,type:'audio'})}</section>
+      <section class="card bf" style="--i:2"><h2>配画面，生成视频 ${tag('横屏 16:9 · 已生成','ok','check')}</h2>${brollBlock('draft',draft.title,cutFinal('draft',{rawS:s.rawS,finalS:s.finalS}))}</section>`
+    :`<section class="card bf" style="--i:1"><h2>将生成 ${tag('点确认后开始','neutral','clock')}</h2>
+      <div class="cut-head"><span class="thumb" style="background:${COVERBG[1]}" aria-hidden="true">${esc(s.size)}</span><div class="meta"><b style="word-break:break-all">${esc(s.file)}</b><div class="hint">${ic('lock')} 原文不改，只排版、加小标题和金句</div></div></div>
+      <div class="rows">${[['公众号长文','排版、小标题、金句、配图位','约 1 分钟'],['知乎','完整文章 + 一条想法，标题改成问题式','约 1 分钟'],['公众号贴图','4 张图 + 300 字短文，末尾引到长文','约 2 分钟'],['小红书图文','6 张卡片 + 420 字正文 + 5 个话题','约 2 分钟'],['微博','100 字以内的短帖，引到公众号','约 30 秒'],['YouTube 社区帖','短帖 + 一个投票','约 30 秒']].map(([a,b,c])=>`<div class="row"><div class="t"><b>${a}</b><span>${b}</span></div>${tag('将生成 · '+c,'neutral','clock')}</div>`).join('')}</div>
+      <p class="hint" style="margin-top:8px">生成好以后在「审核」里一页看完，可以逐条改。</p></section>`;
+  const lockNotice=lock.any?`<div class="notice n-alert" style="margin-bottom:24px" role="note">${ic('lock')}<div><b>国内区域和所有国内平台已锁定</b><ul>
+      ${lock.topic?`<li>主题「${esc(draft.topic)}」按固定规则只发海外。</li>`:''}
+      ${lock.hits.length?`<li>转录稿命中词库：${lock.hits.map(h=>`${esc(h.w)} ×${h.n}（${esc(h.at)}）`).join('、')}。</li>`:''}</ul>
+      <p class="small" style="margin-top:8px">${lock.hits.length?'改主题不能解锁。想发国内，只能在审核页改掉命中的原文，重新检查通过后才会打开。':'主题只发海外是固定规则，不能关闭。'}</p></div></div>`
+    :draft.regions.includes('cn')?`<div class="notice n-ok" style="margin-bottom:24px">${ic('check')}<div><b>国内合规检查通过</b><p>主题不在只发海外的范围，转录稿里也没有词库中的敏感词。生成后的文字还会再查一遍。</p></div></div>`
+    :`<div class="notice n-neutral" style="margin-bottom:24px">${ic('dots')}<div><b>只发海外，未做国内检查</b></div></div>`;
+  const after={
+    video:[['播客版','抽音轨、降噪、音量调到播客标准、加片头片尾'],['公众号长文','按长文模板改写，录屏类自动配截图'],['各平台文案','标题、简介、标签、章节，按各平台字数限制'],['封面候选 3 张','挑表情和构图最好的帧，叠上标题']],
+    audio:[['播客版','降噪、音量统一、加片头片尾，直接用原音频'],['视频文案和封面','按各平台字数限制，封面用你的照片 + 标题'],['公众号长文','把讲的内容整理成文章']],
+    text:[['公众号长文','排版、小标题、金句、配图位'],['知乎','完整文章 + 一条想法'],['短帖','公众号贴图、小红书图文、微博、YouTube 社区帖']],
+  }[s.kind];
+  return head+`
+  <div class="grid g-side">
+    <div class="stack">
+      <section class="card bf" style="--i:0"><div class="between">${fileCard.replace('margin-bottom:0','margin-bottom:0;flex:1;background:none;padding:0')}<button class="btn sm" type="button" data-act="reupload">换个文件</button></div></section>
+      ${first}
+      <section class="card bf" style="--i:3" aria-labelledby="pubinfo-h">
+        <h2 id="pubinfo-h">发布信息 <small>都已预填，不对就点着改</small></h2>
+        <div class="field"><label class="lbl" for="draft-title">标题 <span class="row-wrap" style="font-weight:400">${dtag('title','从转录稿里讲得最多的话题提炼，另给 2 个备选')}</span></label>
+          <input id="draft-title" class="input" value="${esc(draft.title)}">
+          <div class="alts">${s.titles.filter(t=>t!==draft.title).map(t=>`<button class="alt" type="button" data-act="dtitle" data-a="${esc(t)}">换成：${esc(t)}</button>`).join('')}</div></div>
+        ${s.kind==='video'?`<div class="field"><span class="lbl" id="ty-l">视频类型 <span class="row-wrap" style="font-weight:400">${dtag('type',s.typeWhy)}</span></span>
+          <div class="opts" role="group" aria-labelledby="ty-l">${VTYPES.map(k=>`<button class="opt" type="button" data-act="dtype" data-a="${k}" aria-pressed="${draft.type===k}">${TYPES[k]}</button>`).join('')}</div></div>`
+          :`<div class="field"><span class="lbl">素材类型 <span class="src ai">${ic('spark')}AI 预填</span></span><div>${tag(KIND[s.kind],'moss')} <span class="hint">AI 判断：${esc(s.typeWhy)}</span></div></div>`}
+        <div class="field"><span class="lbl" id="tp-l">主题 <span class="row-wrap" style="font-weight:400">${dtag('topic',s.topicWhy)}</span></span>
+          <div class="opts" role="group" aria-labelledby="tp-l">${TOPICS.map(t=>`<button class="opt" type="button" data-act="dtopic" data-a="${t.k}" aria-pressed="${draft.topic===t.k}">${t.k}${t.r==='os'?` <small>${ic('lock')}仅海外</small>`:''}</button>`).join('')}</div></div>
+        <div class="field"><span class="lbl" id="rg-l">发到哪里 <span class="row-wrap" style="font-weight:400">${dtag('regions',lock.any?'内容命中合规规则，国内已锁定，只能发海外':`主题「${draft.topic}」国内海外都能发，目标是国内海外约 1 : 1`)}</span></span>
+          <div class="opts" role="group" aria-labelledby="rg-l">
+            <button class="opt" type="button" data-act="dregion" data-a="cn" aria-pressed="${draft.regions.includes('cn')&&!lock.any}" ${lock.any?'disabled aria-describedby="cn-lock"':''}>${lock.any?ic('lock'):''}国内${lock.any?' · 已锁定':''}</button>
+            <button class="opt" type="button" data-act="dregion" data-a="os" aria-pressed="${draft.regions.includes('os')}">海外</button></div>
+          ${lock.any?`<span class="hint" id="cn-lock" style="color:var(--color-alert)">国内不能选：原因见下方。</span>`:''}</div>
+        ${lockNotice}
+        ${groups}
+      </section>
+      <div class="actionbar" role="region" aria-label="确认">
+        <div class="sum"><b>将发到 ${willN} 个平台${blockedN?` · 国内 ${blockedN} 个被拦截`:''}</b><span class="hint">点确认后开始生成，全部好了会进「审核」。没有你批准，什么都不会发出去。</span></div>
+        <div class="btns"><button class="btn" type="button" data-act="dreset">${ic('undo')}恢复 AI 预填</button><button class="btn primary" type="button" data-act="dstart">确认，开始生成</button></div>
+      </div>
+    </div>
+    <aside class="stack">
+      <details class="fold card bf" style="--i:2" ${isPhone()?'':'open'}><summary>${ic('chev','chev')}接下来会生成什么</summary>
+        <div class="rows">${after.map(([a,b])=>`<div class="row"><div class="t"><b>${a}</b><span>${b}</span></div></div>`).join('')}</div>
+        <p class="hint" style="margin-top:8px">全部好了会进「审核」，一页看完再批准。</p></details>
+      ${s.kind==='video'?`<section class="card soon bf" style="--i:3"><h2>想自己精修？ ${tag('即将推出','neutral','clock')}</h2><p class="small">以后可以导出给剪映接着改，改完再拖回来。要先确认剪映当前版本能不能导入。</p></section>`:''}
+    </aside>
+  </div>`;
+}
+</script>
+<script>
+/* ---------- 内容库 ---------- */
+function derivs(i){
+  const k=kindOf(i), s=i.src, has=p=>i.jobs[p]&&i.jobs[p]!=='off', ps=f=>Object.keys(i.jobs).filter(p=>has(p)&&f(P[p]));
+  if(k==='video') return [['成片（粗剪 + 字幕）',s+'-V1',ps(p=>p.kind==='视频')],...(ps(p=>p.kind==='播客').length?[['播客音频',s+'-A1',ps(p=>p.kind==='播客')]]:[]),...(has('gzh')?[['公众号长文',s+'-T1',['gzh']]]:[]),['各平台文案',s+'-C1',[]],['封面 3 张',s+'-I1',[]]];
+  if(k==='audio') return [['去口误后的音频',s+'-A1',ps(p=>p.kind==='播客')],['配画面的视频',s+'-V1',ps(p=>p.kind==='视频')],['公众号长文',s+'-T1',['gzh']],['各平台文案',s+'-C1',[]],['封面',s+'-I1',[]]];
+  return [['公众号长文（排版）',s+'-T1',['gzh']],['知乎文章 + 想法',s+'-T2',['zhihu']],['图卡',s+'-I1',['gzhp','xhsn']],['短帖',s+'-C1',['wb','ytc']]];
+}
+function vLibrary(){
+  const q=libQ.trim();
+  const list=items.filter(i=>(libFilter==='all'||(libFilter==='cn'&&i.regions.includes('cn'))||(libFilter==='os'&&i.regions.includes('os'))||(libFilter==='osonly'&&isOsOnly(i)))
+    &&(libStatus==='all'||(libStatus==='fail'?Object.values(i.jobs).includes('fail'):i.status===libStatus))&&(!q||i.title.includes(q)));
+  const segR=[['all','全部'],['cn','发国内'],['os','发海外'],['osonly','仅海外']], segS=[['all','全部状态'],['gen','生成中'],['review','待审核'],['publishing','发布中'],['fail','有失败'],['done','已发布']];
+  return `
+  <div class="head bf"><div><h1>内容库</h1><p>每条素材是唯一的源头，它派生的成片、音频、长文和各平台发布都挂在下面。</p></div><a class="btn primary" href="#new">${ic('plus')}上传新内容</a></div>
+  <div class="toolbar bf" style="--i:1">
+    <div class="search">${ic('search')}<input class="input" id="libq" type="search" placeholder="搜标题" aria-label="搜标题" value="${esc(libQ)}"></div>
+    <div class="seg" role="group" aria-label="按区域筛选">${segR.map(([k,l])=>`<button type="button" aria-pressed="${libFilter===k}" data-act="lib" data-a="${k}">${l}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="按状态筛选">${segS.map(([k,l])=>`<button type="button" aria-pressed="${libStatus===k}" data-act="libstatus" data-a="${k}">${l}</button>`).join('')}</div>
+    <span class="tag t-neutral">示例数据</span>
+  </div>
+  <div class="tbl bf" style="--i:2">
+    <div class="tbl-h" aria-hidden="true"><span></span><span>内容</span><span class="c-topic">主题 · 区域</span><span>各平台</span><span>状态</span><span></span></div>
+    <div role="list" aria-label="内容列表">
+    ${list.length?list.map(i=>{const open=libOpen.has(i.id),d=derivs(i);return `<div class="litem" role="listitem">
+      <div class="lrow">
+        <span class="c-th">${thumb(i,'sq')}</span>
+        <div class="c-t"><a class="linklike" href="#detail" data-act="open" data-a="${i.id}">${esc(i.title)}</a><div class="meta"><span class="mono">${i.date} · ${esc(i.dur)}</span> · ${TYPES[i.type]}${i.type==='text'?'':' · '+(i.orient==='h'?'横屏':'竖屏')} · ${esc(i.topic)}</div></div>
+        <div class="c-topic tags">${regionTags(i.regions)}</div>
+        <div class="c-pl">${pgroups(i)}</div>
+        <div class="c-st">${itemTag(i)}</div>
+        <div class="acts">${i.status==='review'?`<button class="btn sm accent" type="button" data-act="review" data-a="${i.id}">去审核</button>`:''}<button class="btn sm text" type="button" data-act="tree" data-a="${i.id}" aria-expanded="${open}">成品 ${d.length} ${ic('chev','chev')}</button></div>
+      </div>
+      ${open?`<div class="tree" aria-label="派生成品"><div class="small"><b>源头</b> <code>${i.src}</code> · ${esc(i.file)} · ${tag('原始素材未改动','ok','lock')}</div>${d.map(([n,id,ps])=>`<div class="node"><span>${n}</span><code>${id}</code>${ps.length?`<span class="hint">→ ${ps.map(p=>P[p].name).join('、')}</span>`:''}</div>`).join('')}</div>`:''}
+    </div>`}).join(''):`<div class="empty"><span class="ensō" aria-hidden="true"></span><b>没有符合条件的内容</b><p class="muted">${q?`没找到标题里有「${esc(q)}」的内容。`:'换一个筛选看看。'}</p><button class="btn" type="button" data-act="libclear">清除筛选</button></div>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- 审核：一页看完的工作区 ---------- */
+const CN_NUM=['一','二','三','四','五','六','七','八'];
+function vReview(){
+  const list=items.filter(i=>i.status==='review'), gens=items.filter(i=>i.status==='gen');
+  const genCards=gens.map(i=>`<div class="rcard beam" aria-label="生成中">${thumb(i)}<div><b class="small">${esc(i.title)}</b><div class="hint">${ic('dots')} 还在生成，好了会出现在这里</div></div></div>`).join('');
+  const head=`<div class="head bf"><div><div class="eyebrow">第 3 步 · 审核</div><h1>审核</h1><p>每条内容的所有成品都在一页里，能就地改。看完点底部「批准」，没批准的什么都不会发出去。</p></div></div>`;
+  if(!list.length) return head+`<section class="card empty bf" style="--i:1"><span class="ensō" aria-hidden="true"></span><b>都审完了</b><p class="muted">生成好的内容会自动出现在这里。</p><a class="btn primary" href="#new">${ic('plus')}上传新内容</a></section>${genCards?`<div class="stack-s" style="margin-top:24px;max-width:360px">${genCards}</div>`:''}`;
+  if(!list.find(i=>i.id===revCur)) revCur=list[0].id;
+  const i=byId(revCur), secs=prodSections(i), comp=compOf(i);
+  const rj=Object.keys(i.jobs).filter(p=>i.jobs[p]==='review');
+  return head+`
+  <div class="rev">
+    <aside class="rev-list bf" style="--i:1" aria-label="待审核列表（${list.length} 条）">
+      ${list.map(x=>{const c=compOf(x);const n=Object.values(x.jobs).filter(s=>s==='review').length;return `<div class="rcard" aria-current="${x.id===i.id}">
+        <button class="pick" type="button" data-act="revpick" data-a="${x.id}">${thumb(x,'sq')}<span><b>${esc(x.title)}</b><span>${TYPES[x.type]} · ${esc(x.topic)} · ${x.date}</span></span></button>
+        <div class="tags">${regionTags(x.regions)} ${c.state==='blocked'?tag('国内已拦截','alert','lock'):''}</div>
+        <div class="between"><span class="hint">将发 ${n} 个平台</span><button class="btn sm" type="button" data-act="approve" data-a="${x.id}">一键批准</button></div></div>`}).join('')}
+      ${genCards}
+    </aside>
+    <div class="stack" style="min-width:0">
+      <section class="card bf" style="--i:2" aria-labelledby="ws-title">
+        <div class="ws-head">
+          <div class="poster ${i.orient==='v'?'v':''}" style="background:${thumbBg(i)}"><span class="ttl">${esc(E['t-'+i.id]??i.title)}</span><span class="tc">${esc(i.dur)}</span></div>
+          <div class="stack-s">
+            <div class="eyebrow">待审核 · 第 ${list.indexOf(i)+1} / ${list.length} 条</div>
+            <h2 id="ws-title" class="serif" style="font-size:var(--text-xl);letter-spacing:.06em">${esc(E['t-'+i.id]??i.title)}</h2>
+            <p class="small muted">${TYPES[i.type]} · ${esc(i.topic)} · ${i.date} · 源头 <span class="mono">${i.src}</span> · ${tag('原始素材未改动','ok','lock')}</p>
+            <div><b class="small">将发到 ${rj.length} 个平台</b>${pgroups(i,s=>s==='review'||s==='blocked')}</div>
+          </div>
+        </div>
+        <div style="margin-top:16px">${compBlock(i)}</div>
+        <nav class="tags" style="margin-top:16px" aria-label="跳到成品">${secs.map((s,n)=>`<button class="btn sm text" type="button" data-act="tosec" data-a="sec-${s.k}">${CN_NUM[n]} · ${s.l}</button>`).join('')}</nav>
+      </section>
+      ${secs.map((s,n)=>`<section class="sec card bf" style="--i:${Math.min(n+3,8)}" id="sec-${s.k}" aria-labelledby="h-${s.k}"><h2 id="h-${s.k}"><span class="no">${CN_NUM[n]}</span>${s.l}${s.b?' '+tag(s.b,s.b.includes('标记')?'alert':'neutral'):''}</h2>${s.h}</section>`).join('')}
+      <div class="actionbar" role="region" aria-label="批准">
+        <div class="sum"><b>批准后发到 ${rj.length} 个平台</b><span class="hint">${esc(comp.short)} · 默认今晚 20:00 发 · 批准后还能撤回</span></div>
+        <div class="btns"><button class="btn primary lg shimmer" type="button" data-act="approve" data-a="${i.id}">${ic('check')}批准，今晚 20:00 发</button></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 单条详情 ---------- */
+const BACK={review:'审核',library:'内容库',publish:'发布中心',dashboard:'总览'};
+function vDetail(){
+  const i=byId(current)||items[0], secs=prodSections(i);
+  if(!secs.find(s=>s.k===tab)) tab=secs[0].k;
+  const cur=secs.find(s=>s.k===tab), comp=compOf(i), live=Object.values(i.jobs).filter(s=>!['off','blocked'].includes(s)).length;
+  const rj=Object.keys(i.jobs).filter(p=>i.jobs[p]==='review'), k=kindOf(i);
+  return `
+  <div class="head bf"><div><a class="back" href="#${from}">${ic('back')}${BACK[from]||'内容库'}</a><h1>${esc(E['t-'+i.id]??i.title)}</h1><p>${TYPES[i.type]} · ${esc(i.topic)} · ${i.date}</p></div><div class="tags">${regionTags(i.regions)} ${tag(i.type==='text'?'长文本':i.orient==='h'?'横屏 16:9':'竖屏 9:16')} ${itemTag(i)}</div></div>
+  <div class="g-detail">
+    <details class="sum bf" style="--i:1" data-desk-open>
+      <summary><span><b>${live} 个平台</b> · ${esc(comp.short)}</span><span class="small muted">展开 ${ic('chev')}</span></summary>
+      <div class="stack">
+        <section class="card"><div class="poster ${i.orient==='v'?'v':''}" style="background:${thumbBg(i)}"><span class="ttl">${esc(i.title)}</span>${k==='text'?'':`<span class="play">${ic('play')}</span>`}<span class="tc">${esc(i.dur)}</span></div>
+          <dl class="kv"><dt>源头 ID</dt><dd class="mono">${i.src}</dd><dt>源文件</dt><dd><span class="mono small">${esc(i.file)}</span><br>${tag('原始素材未改动','ok','lock')}</dd>
+          <dt>${k==='text'?'排版':k==='audio'?'去口误':'粗剪'}</dt><dd>${k==='text'?'原文不改，只加小标题和金句':`清清自动 · 删 ${Object.values(LEVELS[cs('i'+i.id).level].c).reduce((a,b)=>a+b,0)-cs('i'+i.id).restored.size} 处`}</dd>
+          <dt>字幕</dt><dd>${TRANSCRIPT[i.id]?.length?'312 句':'—'}</dd><dt>处理</dt><dd>${i.status==='gen'?'生成中…':'全部完成'}</dd></dl></section>
+        <section class="card"><h2>发布去向</h2><div class="rows">${Object.keys(i.jobs).filter(p=>i.jobs[p]!=='off').map(p=>`<div class="row"><div class="t"><b>${P[p].name}</b><span>${P[p].region==='cn'?'国内':'海外'} · ${METHOD[P[p].method]}</span></div>${stTag(i,p)}</div>`).join('')}</div></section>
+        <section class="card"><h2>国内合规</h2>${compBlock(i)}${comp.state==='blocked'&&i.jobs.gzh==='blocked'?`<p class="hint" style="margin-top:12px">公众号、播客属于国内平台，已跳过；海外的文字版以后再加。</p>`:''}</section>
+      </div>
+    </details>
+    <section style="min-width:0;--i:2" class="bf">
+      <div class="tablist" role="tablist" aria-label="成品">${secs.map(s=>`<button type="button" role="tab" id="tab-${s.k}" aria-controls="tabpanel" aria-selected="${s.k===tab}" tabindex="${s.k===tab?0:-1}" data-act="tab" data-a="${s.k}">${s.l}${s.b?' '+tag(s.b,s.b.includes('标记')?'alert':'neutral',s.b.includes('标记')?'lock':''):''}</button>`).join('')}</div>
+      <div role="tabpanel" id="tabpanel" aria-labelledby="tab-${tab}" tabindex="0">${cur.h}</div>
+      ${rj.length?`<div class="actionbar" role="region" aria-label="批准"><div class="sum"><b>批准后发到 ${rj.length} 个平台</b><span class="hint">${rj.map(p=>P[p].name).join('、')} · ${esc(comp.short)}</span></div><div class="btns"><button class="btn primary shimmer" type="button" data-act="approve" data-a="${i.id}">${ic('check')}批准，今晚 20:00 发</button></div></div>`:''}
+    </section>
+  </div>`;
+}
+
+/* ---------- 发布中心 ---------- */
+const PUBLISHED_STATES=['approved','queued','uploading','confirm','done','fail'];
+function jobRow(j){
+  const {item:i,p,s}=j, key=i.id+':'+p, sc=i.sched[p];
+  const manual=`<button class="btn sm" type="button" data-act="manual" data-a="${i.id}" data-b="${p}">${ic('folder')}我手动发</button>`;
+  const mdone=`<button class="btn sm" type="button" data-act="mdone" data-a="${i.id}" data-b="${p}">我已手动发布</button>`;
+  let sub='',acts='';
+  if(s==='fail'){sub=esc(i.reason?.[p]||'上传失败');acts=`<a class="btn sm" href="#accounts">重新登录</a>${manual}${mdone}`}
+  else if(s==='confirm'){
+    if(P[p].method==='draft'){sub='已存进公众号草稿箱，去手机上看一眼再点发布';acts=`<button class="btn sm accent" type="button" data-act="clicked" data-a="${i.id}" data-b="${p}">${ic('check')}我已点发布</button>${manual}`}
+    else if(filled.has(key)){sub='浏览器里已填好视频、标题、简介、封面，等你在浏览器里点发布';acts=`<button class="btn sm accent" type="button" data-act="clicked" data-a="${i.id}" data-b="${p}">${ic('check')}我已点发布</button><button class="btn sm" type="button" data-act="fill" data-a="${i.id}" data-b="${p}">再打开一次</button>${manual}`}
+    else{sub='清清会在你电脑上打开已登录的浏览器，把东西都填好';acts=`<button class="btn sm accent" type="button" data-act="fill" data-a="${i.id}" data-b="${p}">${ic('ext')}打开并填好</button>${manual}`}
+    acts+=`<button class="btn sm text" type="button" data-act="withdraw" data-a="${i.id}">撤回批准</button>`;
+  }
+  else if(s==='uploading'){sub=`<span class="row-wrap"><span class="prog" style="width:120px"><i style="width:62%"></i></span><span class="num">62%</span></span>`;acts=manual}
+  else if(s==='queued'||s==='approved'){sub=`${dayLabel(sc?.[0],sc?.[1]||'')} 发`;acts=`<button class="btn sm" type="button" data-act="resched" data-a="${i.id}" data-b="${p}">${ic('clock')}改时间</button><button class="btn sm" type="button" data-act="withdraw" data-a="${i.id}">${ic('undo')}撤回批准</button>${manual}`}
+  else if(s==='done'){sub=sc&&sc[0]!=null?`${dayLabel(sc[0],sc[1])} 已发`:'上周已发';acts=`<a class="btn sm" href="${esc(links[key]||`https://example.com/${p}/${i.id}`)}" target="_blank" rel="noopener">${ic('ext')}看作品<span class="sr">（新窗口打开）</span></a>`}
+  return `<div class="job ${s==='fail'?'is-fail':''}" role="listitem">
+    <div><b>${P[p].name}</b> ${regionTag(P[p].region)}</div>
+    <div style="min-width:0"><button class="linklike" type="button" data-act="open" data-a="${i.id}" data-from="publish">${esc(i.title)}</button></div>
+    <div class="c-m small muted">${MSHORT(p)}</div>
+    <div>${stTag(i,p)}<span class="sub">${sub}</span></div>
+    <div class="acts">${acts}</div></div>`;
+}
+function vPublish(){
+  const jobs=allJobs().filter(j=>PUBLISHED_STATES.includes(j.s));
+  const groups=[['fail','出错','alert','alert'],['confirm','待你点发布','pending','hand'],['uploading','上传中','moss','up'],['queued','排队 · 已批准','neutral','clock'],['done','已发布','ok','check']];
+  const inG=(g,s)=>g==='queued'?['queued','approved'].includes(s):g===s;
+  const pend=items.filter(i=>['review','gen'].includes(i.status));
+  const week=DAYS.map((d,n)=>{const evs={};jobs.forEach(j=>{const sc=j.item.sched[j.p];if(sc&&sc[0]===n){const k=j.item.id+P[j.p].region;(evs[k]=evs[k]||{i:j.item,r:P[j.p].region,ps:[],t:sc[1]}).ps.push(j)}});return Object.values(evs)});
+  const evIcon=ps=>ps.every(j=>j.s==='done')?['check','已发布']:ps.some(j=>j.s==='fail')?['alert','有失败']:ps.some(j=>j.s==='confirm')?['hand','待你点']:['clock','排队'];
+  return `
+  <div class="head bf"><div><h1>发布中心</h1><p>只有你批准过的任务才会出现在这里。「自动」的不用管；「你点一下」的，清清会把浏览器填好，最后的发布按钮由你点。</p></div>
+    <div class="seg" role="group" aria-label="视图"><button type="button" aria-pressed="${pubView==='status'}" data-act="pubview" data-a="status">${ic('list')}按紧急程度</button><button type="button" aria-pressed="${pubView==='week'}" data-act="pubview" data-a="week">${ic('cal')}本周日历</button></div></div>
+  ${pubView==='status'?groups.map(([g,l,tone,icon],n)=>{const js=jobs.filter(j=>inG(g,j.s));if(!js.length)return '';const h=`${ic(icon)}${l} · ${js.length}`,body=`<div class="tbl" role="list">${js.map(jobRow).join('')}</div>`;
+    return g==='done'?`<details class="fold jgrp bf" style="--i:${n+1}"><summary style="color:var(--color-ok)">${ic('chev','chev')}${h} <small>点开看全部</small></summary>${body}</details>`
+    :`<section class="jgrp bf" style="--i:${n+1}" aria-labelledby="g-${g}"><h3 id="g-${g}" style="color:var(--color-${tone==='neutral'?'stone':tone})">${h}</h3>${body}</section>`}).join('')||`<section class="card empty"><span class="ensō" aria-hidden="true"></span><b>还没有发布任务</b><p class="muted">批准之后，任务会出现在这里。</p></section>`
+  :`<div class="cal bf" style="--i:1">${week.map((evs,n)=>`<section class="day ${n===TODAY?'today':''} ${evs.length?'':'empty-day'}" aria-label="${DAYS[n]}"><header><span>${DAYS[n]}</span>${n===TODAY?'<b style="color:var(--color-moss)">今天</b>':''}</header>
+      ${evs.map(e=>{const [ico,lab]=evIcon(e.ps);return `<button class="ev ${e.r}" type="button" data-act="open" data-a="${e.i.id}" data-from="publish"><b>${esc(e.i.title)}</b><span>${e.r==='cn'?'国内':'海外'} · ${e.ps.map(j=>P[j.p].name).join(' · ')}</span><span style="display:flex;align-items:center;gap:4px">${ic(ico)}${lab}${e.t?' · '+esc(e.t):''}</span></button>`}).join('')||'<span class="hint">—</span>'}</section>`).join('')}</div>
+    <p class="hint" style="margin-top:8px">日历里只有已批准的任务。国内赭石色、海外青灰色。</p>`}
+  <section class="pend-lane bf" style="--i:6" aria-labelledby="pend-h"><h3 id="pend-h">待批准 · 还没排期</h3><p class="hint" style="margin-bottom:12px">这些还没经过你批准，不会发出去，也不会出现在日历上。</p>
+    <div class="rows">${pend.map(i=>`<div class="row"><div class="t"><b>${esc(i.title)}</b><span>${TYPES[i.type]} · ${regionTagsText(i)}</span></div>${i.status==='gen'?tag('生成中','neutral','dots'):`${tag('待批准','pending','eye')}<button class="btn sm" type="button" data-act="review" data-a="${i.id}">去审核</button>`}</div>`).join('')||'<p class="hint">没有。</p>'}</div></section>
+  <details class="fold" style="margin-top:24px"><summary>${ic('chev','chev')}状态说明</summary>
+    <div class="tags" style="margin-bottom:12px">${['review','approved','queued','uploading','confirm','done','fail','blocked'].map(s=>tag(ST[s][0],ST[s][1],ST[s][2])).join(`<span class="muted" aria-hidden="true">→</span>`)}</div>
+    <p class="hint">「打开并填好」：清清在你电脑上打开已登录的浏览器，视频、标题、简介、封面都填好，状态变成「已填好，等你点发布」；你在浏览器里点了发布，回来点「我已点发布」。跑稳以后可以改成全自动。任何一个平台出问题，都可以「我手动发」：文件和文案都已备好。</p></details>`;
+}
+function regionTagsText(i){return isOsOnly(i)?'仅海外':i.regions.includes('os')?'国内 + 海外':'仅国内'}
+</script>
+<script>
+/* ---------- 模板（覆盖所有成品类型，带版本历史） ---------- */
+const TPL={
+ 'gzh-talk':{g:'公众号',n:'长文 · 口播',v:3,body:`# {{标题}}
+
+> {{导语：一两句话说清这篇解决什么问题}}
+
+## {{小标题 1}}
+{{把口语改成书面语，去掉“然后、就是、对吧”等口头禅}}
+{{保留时予清的语气：直接、具体、有例子}}
+
+## {{小标题 2}}
+...
+
+## {{小标题 3}}
+...
+
+> {{金句：从原话里挑一句，不要编}}
+
+---
+完整视频在 B站、视频号搜索「时予清」。
+{{结尾引导：留言话题 / 下期预告}}`},
+ 'gzh-screen':{g:'公众号',n:'长文 · 录屏教学',v:3,body:`# {{标题}}
+
+> {{导语}}
+
+## 先说结论
+{{一段话}}
+
+[截图 {{关键时间点 1}}]
+
+## 第一步：{{步骤名}}
+{{操作说明，配截图}}
+
+## 第二步：{{步骤名}}
+...
+
+> {{金句}}
+
+---
+{{资料下载 / 模板领取方式}}`},
+ 'zhihu':{g:'长文',n:'知乎 · 文章 + 想法',v:1,body:`文章标题：{{把标题改成一个问题}}
+正文：{{公众号长文原文，一个字不改}}
+
+想法（≤300 字）：{{摘一段金句}}
+末尾：引到文章`},
+ 'pod':{g:'播客',n:'节目说明',v:2,body:`{{一句话简介：这一期解决什么问题}}
+
+{{章节时间轴，每段一行：00:00 标题}}
+
+视频版：B站、视频号搜索「时予清」`},
+ 'bili':{g:'视频文案',n:'B站',v:4,body:`标题（≤80 字）：【{{栏目}}】{{主标题}}｜{{副标题}}
+简介：{{两句话介绍}}
+
+{{章节时间轴}}
+
+标签（≤10 个）：{{标签}}
+分区：知识 / {{子分区}}`},
+ 'sph':{g:'视频文案',n:'视频号',v:1,body:`标题（≤30 字）：{{钩子式标题}}
+简介：{{一句话}} {{2~3 个话题标签}}
+字幕：烧进画面`},
+ 'dy':{g:'视频文案',n:'抖音 / 小红书',v:2,body:`标题（≤30 字）：{{钩子式标题}}
+正文：{{一句话 + 2~3 个话题标签}}
+小红书额外：封面大字 {{≤10 字}}`},
+ 'yt':{g:'视频文案',n:'YouTube（华人）',v:2,body:`Title（≤100 字）：{{中文标题}}
+Description：
+{{两三句简介}}
+
+章节
+{{章节时间轴}}
+
+Tags：{{中文标签}}, 华人, 中文`},
+ 'gzhp':{g:'短帖',n:'公众号贴图',v:1,body:`图 1 封面大字：{{≤12 字}}
+图 2–4：{{每张一个要点}}
+短文（≤300 字）：{{摘要}}
+末尾：完整长文见公众号「时予清」`},
+ 'xhsn':{g:'短帖',n:'小红书图文',v:1,body:`封面大字：{{≤10 字}}
+卡片 2–6：{{每张一个要点}}
+正文（≤500 字）：{{口语化改写}}
+话题：{{5 个话题}}`},
+ 'wb':{g:'短帖',n:'微博',v:1,body:`{{一句话观点，≤100 字}}
+全文在公众号「时予清」。`},
+ 'ytc':{g:'短帖',n:'YouTube 社区帖',v:1,body:`{{一两句话说新内容}}
+{{一个问题，引导评论}}
+投票：{{2~3 个选项}}`},
+};
+const VNOTE=['初版','加了章节时间轴','保留口语里的例子','标题加了栏目'], VTIME=['10-02','10-19','11-08','11-15'];
+const TB={};
+Object.entries(TPL).forEach(([k,t])=>{const lines=t.body.split('\n');TB[k]=[];for(let v=1;v<=t.v;v++){TB[k].push({v,t:VTIME[v-1],note:VNOTE[v-1],body:lines.slice(0,lines.length-(t.v-v)*2).join('\n')})}});
+let tplPick='gzh-talk', tplOpen=false, tplDirty=false, tplText=null, tplCompare=null, tplRun=false;
+const latest=k=>TB[k][TB[k].length-1];
+const VARS=['{{标题}}','{{导语}}','{{字幕全文}}','{{章节时间轴}}','{{关键时间点}}','{{主题}}','{{视频链接}}','{{金句}}'];
+const RUNV={'标题':'用 Claude 搭一个自动发布工作流','导语':'拍完视频之后，最耗时间的往往不是剪辑，是后面那一堆搬运。','主标题':'用 Claude 搭一个视频一键分发工作流','栏目':'AI 实操','章节时间轴':'00:00 为什么要搭\n01:05 长文模板\n02:40 AI 自动粗剪','金句':'模板越具体，它写得越像你。','中文标题':'用 Claude 搭建自媒体自动发布工作流'};
+function diffLines(a,b){const A=a.split('\n'),B=b.split('\n'),n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let x=n-1;x>=0;x--)for(let y=m-1;y>=0;y--)L[x][y]=A[x]===B[y]?L[x+1][y+1]+1:Math.max(L[x+1][y],L[x][y+1]);
+  const out=[];let x=0,y=0;while(x<n&&y<m){if(A[x]===B[y]){out.push(['eq',A[x]]);x++;y++}else if(L[x+1][y]>=L[x][y+1])out.push(['del',A[x++]]);else out.push(['add',B[y++]])}
+  while(x<n)out.push(['del',A[x++]]);while(y<m)out.push(['add',B[y++]]);return out}
+function vTemplates(){
+  const t=TPL[tplPick], vs=TB[tplPick], cur=latest(tplPick); if(tplText===null) tplText=cur.body;
+  let lastG='';
+  const run=esc(tplText).replace(/\{\{([^}]+)\}\}/g,(m,v)=>{const k=v.split(/[：，（]/)[0].trim();return `<span class="vhl">${esc(RUNV[k]||'〔'+k+'〕')}</span>`});
+  const cmpV=tplCompare&&vs.find(x=>x.v===tplCompare), prevV=cmpV&&vs.find(x=>x.v===tplCompare-1);
+  return `
+  <div class="head bf"><div><h1>模板</h1><p>每类成品一个模板，生成时按它来写。改了会存成新版本，已经生成的内容不受影响。</p></div></div>
+  <div class="tpl-wrap" data-open="${tplOpen}">
+    <nav class="card tpl-list tpl-listcol bf" style="--i:1" aria-label="模板列表">${Object.entries(TPL).map(([k,x])=>{const g=x.g!==lastG?`<div class="gl">${x.g}</div>`:'';lastG=x.g;return g+`<button type="button" aria-current="${tplPick===k}" data-act="tpl" data-a="${k}"><span>${x.n}</span><span class="mono small">v${latest(k).v}</span></button>`}).join('')}</nav>
+    <div class="tpl-ed stack bf" style="--i:2">
+      <section class="card">
+        <button class="btn text tpl-back" type="button" data-act="tplback" style="margin-bottom:8px">${ic('back')}全部模板</button>
+        <h2>${t.g} · ${t.n} <span class="tags">${tag('当前 v'+cur.v,'moss')}<span class="dirty" id="tpl-dirty" ${tplDirty?'':'hidden'}>${ic('pen')}有没保存的修改</span></span></h2>
+        <label class="sr" for="tpl-body">模板内容</label>
+        <textarea class="tpl-body" id="tpl-body" spellcheck="false">${esc(tplText)}</textarea>
+        <div class="field" style="margin:16px 0 0"><span class="lbl">可用变量 <span class="hint" style="font-weight:400">点一下插入到光标位置</span></span><div class="vars">${VARS.map(v=>`<button class="var" type="button" data-act="tplvar" data-a="${v}">${v}</button>`).join('')}</div></div>
+        <div class="btns" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" data-act="tplrun">${ic('play')}用一条内容试跑</button><button class="btn primary" type="button" data-act="tplsave">保存为新版本 v${cur.v+1}</button></div>
+      </section>
+      ${tplRun?`<section class="card" aria-live="polite"><h2>试跑结果 <small>用「用 Claude 搭一个自动发布工作流」· 当前编辑内容</small></h2><div class="ro" style="line-height:1.85">${run}</div><p class="hint" style="margin-top:8px">高亮的是变量填进去的内容。试跑不会保存，也不会改任何已有内容。</p></section>`:''}
+      <section class="card"><h2>版本历史 <small>回退会存成一个新版本，旧版本都还在</small></h2>
+        <div class="rows vlist">${vs.slice().reverse().map(x=>`<div class="row"><div class="t"><b class="mono">v${x.v}</b><span>${x.t} · ${esc(x.note)}</span></div><div class="btns">${x.v===cur.v?tag('当前','moss','check'):''}${x.v>1?`<button class="btn sm" type="button" data-act="tplcmp" data-a="${x.v}" aria-pressed="${tplCompare===x.v}">和 v${x.v-1} 对比</button>`:''}${x.v!==cur.v?`<button class="btn sm" type="button" data-act="tpluse" data-a="${x.v}">${ic('undo')}用这个版本</button>`:''}</div></div>`).join('')}</div>
+        ${cmpV&&prevV?`<p class="small" style="margin:16px 0 8px"><b>v${prevV.v} → v${cmpV.v}</b></p><div class="diff">${diffLines(prevV.body,cmpV.body).map(([k,l])=>`<div class="${k}">${esc(l)||'&nbsp;'}</div>`).join('')}</div>`:''}
+      </section>
+    </div>
+  </div>`;
+}
+
+/* ---------- 平台与规则 ---------- */
+const ACCT=[
+  ['bili','已登录','ok','check','上次检查 10 分钟前'],['sph','登录已过期','alert','alert','重新扫码后自动重试 1 个任务'],['dy','已登录','ok','check','上次检查 10 分钟前'],['xhs','已登录','ok','check','上次检查 10 分钟前'],
+  ['gzh','待确认接口权限','pending','clock','个人订阅号：先在后台查「接口权限」里有没有草稿箱；没有就用「复制排版」'],['xyz','已订阅节目源','ok','check','国内节目源'],['xmly','已订阅节目源','ok','check','国内节目源'],
+  ['zhihu','已登录','ok','check','文章 + 想法'],['gzhp','待确认接口权限','pending','clock','和公众号长文同一账号，同样先查草稿箱接口'],['xhsn','已登录','ok','check','与小红书视频同一账号'],['wb','已登录','ok','check','上次检查 10 分钟前'],
+  ['ytc','已授权','ok','check','社区帖没有接口，用浏览器发'],['yt','已授权','ok','check','YouTube 官方接口'],['yts','已授权','ok','check','与 YouTube 同一授权'],['pod','未开启','neutral','dots','海外节目源，以后再定'],
+];
+let wordMsg='';
+function vAccounts(){
+  const att=ACCT.filter(a=>['alert','pending'].includes(a[2])).sort((a,b)=>a[2]==='alert'?-1:1);
+  const ok=r=>ACCT.filter(a=>!['alert','pending'].includes(a[2])&&P[a[0]].region===r);
+  const row=([k,s,tone,icon,d])=>`<div class="acct-row"><div><b>${P[k].name}</b><div class="hint">${METHOD[P[k].method]}</div></div><div class="c-note hint">${esc(d)}</div>${tag(s,tone,icon)}</div>`;
+  return `
+  <div class="head bf"><div><h1>平台与规则</h1><p>每个平台怎么连、发什么，以及国内合规词库。</p></div></div>
+  <section class="rule-lock bf" style="--i:1" aria-labelledby="rl-h"><h2 id="rl-h">${ic('lock')}固定规则 ${tag('不能关闭','alert','lock')}</h2>
+    <ol><li>主题是「修行」「玄学·法界」的内容，只发海外，绝不发国内平台。</li><li>命中下面词库的内容，国内平台全部锁定；改主题解不开，只能改掉原文、重新检查通过。</li><li>国内平台发布前必须过合规检查；生成后的长文和文案会再查一遍。</li><li>没有你批准，任何内容都不会发出去。原始素材只读，所有剪辑都在副本上做。</li></ol></section>
+  <section class="card bf" style="--i:2;margin-top:24px" aria-labelledby="att-h"><h2 id="att-h">需要你处理 <small>${att.length} 个平台</small></h2>
+    <div class="stack-s">${att.map(([k,s,tone,icon,d])=>`<div class="notice n-${tone}">${ic(icon)}<div style="flex:1;min-width:0"><b>${P[k].name} · ${s}</b><p>${esc(d)}</p><div class="btns">${tone==='alert'?`<button class="btn sm accent" type="button" data-act="toast" data-a="已打开扫码登录（示例）">扫码登录</button>`:`<button class="btn sm accent" type="button" data-act="guide" data-a="${k}">去确认</button><button class="btn sm" type="button" data-act="toast" data-a="已切换成「复制排版」：发布时把排好的文章复制给你（示例）">先用复制排版</button>`}</div></div></div>`).join('')}</div></section>
+  <div class="grid g2 bf" style="--i:3;margin-top:24px">
+    <section class="card"><h2>国内平台 <small>${ok('cn').length} 个正常</small></h2>${ok('cn').map(row).join('')}</section>
+    <section class="card"><h2>海外平台</h2>${ok('os').map(row).join('')}</section>
+  </div>
+  <div class="grid g2 bf" style="--i:4;margin-top:24px">
+    <section class="card" aria-labelledby="w-h"><h2 id="w-h">国内合规词库 <small>命中后国内平台全部锁定 · ${WORDS.length} 个词</small></h2>
+      <div class="words">${WORDS.map((w,k)=>`<span class="word">${esc(w)}<button type="button" data-act="delword" data-a="${k}" aria-label="删除「${esc(w)}」">${ic('x')}</button></span>`).join('')}</div>
+      <form class="btns" id="wordform"><label class="sr" for="wordinput">新增敏感词</label><input class="input" id="wordinput" placeholder="加一个词，比如：因果" style="flex:1 1 160px;width:auto"><button class="btn" type="submit">${ic('plus')}添加</button></form>
+      <p class="hint" id="word-msg" aria-live="polite" style="margin-top:8px;min-height:20px">${esc(wordMsg)}</p></section>
+    <section class="card"><h2>自动选平台的规则 <small>目前固定；上传时可以逐条改</small></h2>
+      <div class="rows">${[['横屏','B站、视频号、YouTube + 公众号、小宇宙、喜马拉雅'],['竖屏','抖音、小红书、视频号、YouTube Shorts'],['录屏教学','默认不发播客'],['Vlog','只发视频']].map(([a,b])=>`<div class="row"><div class="t"><b>${a}</b><span>${b}</span></div></div>`).join('')}</div>
+      <h2 class="card-h" style="margin-top:24px">播客节目源</h2>
+      <p class="hint" style="margin-bottom:4px">国内（小宇宙、喜马拉雅订阅这个地址）</p>
+      <div class="btns"><span class="url">https://media.example.cn/podcast/shiyuqing-cn.xml</span><button class="btn sm" type="button" data-act="copy" data-a="https://media.example.cn/podcast/shiyuqing-cn.xml">${ic('copy')}复制</button></div>
+      <p class="hint" style="margin:12px 0 4px">海外 ${tag('以后开','neutral','clock')}</p>
+      <div class="url" style="opacity:.6">https://media.example.com/podcast/shiyuqing-global.xml</div></section>
+  </div>`;
+}
+
+/* ---------- 弹层 ---------- */
+function jobTitle(i,p){return E[`f-${i.id}-${p}-title`]??COPY[i.id]?.[p]?.title??E['t-'+i.id]??i.title}
+const WHEN={tonight:[TODAY,'20:00','今晚 20:00'],now:[TODAY,'马上','马上'],tomorrow:[TODAY+1,'12:00','明天 12:00']};
+function approveModal(id){
+  const i=byId(id), jobs=Object.keys(i.jobs).filter(p=>i.jobs[p]==='review'), c=compOf(i), pick=coverPick[i.id]??0;
+  openModal(`<h3 id="mt">批准「${esc(E['t-'+i.id]??i.title)}」</h3><p class="muted" style="margin-bottom:12px">会生成 ${jobs.length} 个发布任务。最后看一眼：</p>
+    <div>${jobs.map(p=>`<div class="sumrow"><span class="thumb ${P[p].kind==='播客'?'sq':''}" style="width:64px;background:${COVERBG[pick]}" aria-hidden="true"></span><div style="min-width:0"><b>${P[p].name}</b> ${regionTag(P[p].region)}<div class="small" style="word-break:break-all">${esc(P[p].kind==='播客'?'节目说明 + 原音频':jobTitle(i,p))}</div></div>${['api','rss'].includes(P[p].method)?tag('自动','ok','check'):tag('最后由你点','pending','hand')}</div>`).join('')}</div>
+    <div class="notice ${c.state==='blocked'?'n-alert':c.state==='pass'?'n-ok':'n-neutral'}" style="margin-top:16px">${ic(c.state==='blocked'?'lock':c.state==='pass'?'check':'dots')}<div><b>${esc(c.short)}</b>${c.state==='blocked'?`<p>被拦截的国内平台不会生成任务。</p>`:''}</div></div>
+    <fieldset class="field" style="margin:16px 0 0;border:0;padding:0"><legend class="lbl" style="margin-bottom:8px">发布时间</legend><div class="radio-cards">
+      <label class="rc"><input type="radio" name="when" value="tonight" checked><span><b>今晚 20:00（推荐）</b><span>最近一周你的观众 20:00–22:00 最活跃</span></span></label>
+      <label class="rc"><input type="radio" name="when" value="now"><span><b>马上</b><span>自动的平台马上开始上传；「你点一下」的平台马上进「待你点发布」</span></span></label>
+      <label class="rc"><input type="radio" name="when" value="tomorrow"><span><b>明天 12:00</b><span>午休时间，适合短视频</span></span></label>
+      <label class="rc"><input type="radio" name="when" value="custom"><span style="flex:1"><b>自定义时间</b><span class="btns" style="margin-top:8px"><select class="input" id="when-day" aria-label="哪一天" style="width:auto">${DAYS.slice(TODAY).map((d,n)=>`<option value="${n+TODAY}">${n===0?'今天':d}</option>`).join('')}</select><input class="input" type="time" id="when-time" value="21:00" aria-label="几点" style="width:auto"></span></span></label>
+    </div></fieldset>
+    <div class="actions"><button class="btn" type="button" data-act="close">再看看</button><button class="btn primary shimmer" type="button" id="doapprove" data-act="doapprove" data-a="${id}">${ic('check')}批准，今晚 20:00 发</button></div>`);
+}
+function whenChoice(){
+  const v=document.querySelector('input[name=when]:checked')?.value||'tonight';
+  if(v==='custom'){const d=+$('#when-day').value,t=$('#when-time').value||'21:00';return [d,t,`${d===TODAY?'今天':DAYS[d]} ${t}`,v]}
+  return [...WHEN[v],v];
+}
+function finishCheck(i){if(Object.values(i.jobs).every(s=>['done','off','blocked'].includes(s)))i.status='done'}
+function manualModal(id,p){
+  const i=byId(id), c=COPY[i.id]?.[p], k=kindOf(i), s=i.jobs[p], vid=P[p].kind==='视频';
+  const files=vid?[[`${i.src}-V1_${p}.mp4`,'成片 · 已剪好、已加字幕'],[`${i.src}-I1_cover.jpg`,'封面'],...(p==='bili'||p==='yt'?[[`${i.src}-S1.srt`,'字幕文件']]:[])]
+    :P[p].kind==='播客'?[[`${i.src}-A1.m4a`,'播客音频 · 播客标准音量'],[`${i.src}-I1_cover.jpg`,'节目封面']]
+    :P[p].kind==='长文'?[[`${i.src}-T1.html`,'排好版的长文，可直接粘贴']]:[[`${i.src}-I1_cards.zip`,'图卡'],[`${i.src}-C1.txt`,'短帖正文']];
+  const fields=[['标题',jobTitle(i,p)],...(c?[['简介',E[`f-${i.id}-${p}-desc`]??c.desc]]:[]),...(c?.tags?[['标签',E[`f-${i.id}-${p}-tags`]??c.tags]]:[])];
+  openModal(`<h3 id="mt">我手动发 · ${P[p].name}</h3>
+    ${s==='fail'?`<div class="notice n-alert" style="margin-bottom:12px">${ic('alert')}<div><b>自动发失败的原因</b><p>${esc(i.reason?.[p]||'')}</p></div></div>`:''}
+    <div class="notice n-ok">${ic('check')}<div><b>文件和文案都已备好，你手动发</b><p>「${esc(i.title)}」· 已批准。打开平台，把下面的文件传上去、文案贴进去就行。</p></div></div>
+    <h4 class="grp-title" style="margin-top:16px">文件</h4>
+    <div class="rows">${files.map(([f,d])=>`<div class="row"><div class="t"><b class="mono small" style="word-break:break-all">${ic('file')} ${esc(f)}</b><span>${d}</span></div></div>`).join('')}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" type="button" data-act="toast" data-a="已在文件夹里打开（示例）">${ic('folder')}打开文件夹</button></div>
+    <h4 class="grp-title" style="margin-top:16px">文案 · 一键复制</h4>
+    <div class="stack-s">${fields.map(([l,v])=>`<div><div class="between"><span class="small"><b>${l}</b></span><button class="btn sm" type="button" data-act="copy" data-a="${esc(v)}">${ic('copy')}复制${l}</button></div><div class="ro small" style="margin-top:4px">${esc(v)}</div></div>`).join('')}</div>
+    <p class="hint" style="margin-top:12px">发完了回来点「我已手动发布」，可以顺手贴上作品链接。</p>
+    <div class="actions"><button class="btn" type="button" data-act="close">关闭</button><button class="btn primary" type="button" data-act="mdone" data-a="${id}" data-b="${p}">我已手动发布</button></div>`);
+}
+function mdoneModal(id,p){
+  const i=byId(id);
+  openModal(`<h3 id="mt">记为已发布 · ${P[p].name}</h3><p class="muted">「${esc(i.title)}」。确认你已经在 ${P[p].name} 上发出去了。</p>
+    <div class="field" style="margin:16px 0 0"><label class="lbl" for="mlink">作品链接 <span class="hint" style="font-weight:400">选填</span></label><input class="input" id="mlink" type="url" placeholder="https://" autofocus></div>
+    <div class="actions"><button class="btn" type="button" data-act="close">取消</button><button class="btn primary" type="button" data-act="mdoneok" data-a="${id}" data-b="${p}">${ic('check')}确认已发布</button></div>`);
+}
+function reschedModal(id,p){
+  const i=byId(id), sc=i.sched[p]||[TODAY,'20:00'];
+  const opts=[[TODAY,'20:00'],[TODAY,'22:00'],[TODAY+1,'12:00'],[TODAY+1,'20:00'],[TODAY+2,'20:00']].filter(([d,t])=>d>sc[0]||(d===sc[0]&&t>sc[1]));
+  openModal(`<h3 id="mt">改时间 · ${P[p].name}</h3><p class="muted" style="margin-bottom:12px">现在是 ${dayLabel(sc[0],sc[1])} 发。只能往后推；想马上停下，用「撤回批准」。</p>
+    <div class="radio-cards">${opts.map(([d,t],n)=>`<label class="rc"><input type="radio" name="rs" value="${d}|${t}" ${n===0?'checked':''}><span><b>${dayLabel(d,t)}</b></span></label>`).join('')}</div>
+    <div class="actions"><button class="btn" type="button" data-act="close">取消</button><button class="btn primary" type="button" data-act="reschedok" data-a="${id}" data-b="${p}">改到这个时间</button></div>`);
+}
+function guideModal(k){
+  openModal(`<h3 id="mt">确认 ${P[k].name} 的草稿箱权限</h3><ol class="stack-s" style="padding-left:20px;margin:12px 0">
+    <li>手机或电脑打开公众号后台 mp.weixin.qq.com</li><li>左边菜单「设置与开发」→「接口权限」</li><li>找「草稿箱」那一行，看状态是不是「已获得」</li><li>有：回来点「有权限」；没有：点「没有，用复制排版」</li></ol>
+    <div class="actions"><button class="btn" type="button" data-act="close">稍后</button><button class="btn" type="button" data-act="guidedone" data-a="no">没有，用复制排版</button><button class="btn primary" type="button" data-act="guidedone" data-a="yes">有权限</button></div>`);
+}
+function dirtyModal(next){
+  openModal(`<h3 id="mt">有没保存的修改</h3><p class="muted">「${TPL[tplPick].g} · ${TPL[tplPick].n}」改过但还没保存。</p>
+    <div class="actions"><button class="btn" type="button" data-act="close">继续编辑</button><button class="btn danger" type="button" data-act="tpldiscard" data-a="${next||''}">不保存</button><button class="btn primary" type="button" data-act="tplsaveswitch" data-a="${next||''}">保存为新版本</button></div>`);
+}
+function moreSheet(){
+  openModal(`<h3 id="mt">更多</h3><nav class="more-list" aria-label="更多页面">${[['library','内容库','lib'],['templates','模板','tpl'],['accounts','平台与规则','rules']].map(([k,l,i])=>`<a href="#${k}" data-act="morego">${ic(i)}${l}</a>`).join('')}</nav>
+    <p class="hint" style="margin-top:16px">交互原型 · 全部为示例数据 · 不连接任何平台</p><div class="actions"><button class="btn" type="button" data-act="close">关闭</button></div>`);
+}
+
+/* ---------- 导航 ---------- */
+const NAV=[['工作',[['dashboard','总览','home'],['new','上传新内容','plus'],['review','审核','eye'],['publish','发布中心','send']]],['资料',[['library','内容库','lib']]],['设置',[['templates','模板','tpl'],['accounts','平台与规则','rules']]]];
+function navKey(v){return v==='detail'?(BACK[from]?from:'library'):v}
+function badges(k,cls='count'){
+  if(k==='review'){const n=countReview();return n?`<span class="${cls} pending" aria-label="${n} 条待审核">${n}</span>`:''}
+  if(k==='publish'){const j=allJobs(),c=j.filter(x=>x.s==='confirm').length,f=j.filter(x=>x.s==='fail').length;return (f?`<span class="${cls} alert" aria-label="${f} 个出错">${f}</span>`:'')+(c&&cls==='count'?`<span class="${cls} pending" aria-label="${c} 个待你点发布">${c}</span>`:'')+(c&&!f&&cls!=='count'?`<span class="${cls} pending" aria-label="${c} 个待你点发布">${c}</span>`:'')}
+  return '';
+}
+function renderNav(v){
+  const k=navKey(v);
+  $('#nav').innerHTML=NAV.map(([g,list])=>`<div class="navgrp"><div class="gl" aria-hidden="true">${g}</div>${list.map(([key,l,i])=>`<a href="#${key}" ${k===key?'aria-current="page"':''}>${ic(i)}<span>${l}</span><span class="cnt-wrap">${badges(key)}</span></a>`).join('')}</div>`).join('');
+  const more=['library','templates','accounts'].includes(k);
+  $('#tabbar').innerHTML=[['dashboard','总览','home'],['review','审核','eye'],['new','上传','plus'],['publish','发布','send']].map(([key,l,i])=>key==='new'
+    ?`<a href="#new" class="up" ${k==='new'?'aria-current="page"':''}><span class="ring">${ic(i)}</span><span>${l}</span></a>`
+    :`<a href="#${key}" ${k===key?'aria-current="page"':''}>${ic(i)}<span>${l}</span>${badges(key,'badge')}</a>`).join('')
+    +`<button type="button" data-act="more" ${more?'aria-current="page"':''} aria-haspopup="dialog">${ic('more')}<span>更多</span></button>`;
+}
+function effDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function paintThemeBtns(){const d=effDark();$$('[data-act="theme"]').forEach(b=>{b.innerHTML=d?`${ic('sun')}<span>宣纸</span>`:`${ic('moon')}<span>夜墨</span>`;b.setAttribute('aria-label',d?'切换到浅色（宣纸）':'切换到深色（夜墨）')})}
+
+/* ---------- 路由 ---------- */
+const R={dashboard:vDashboard,new:vNew,library:vLibrary,review:vReview,detail:vDetail,publish:vPublish,templates:vTemplates,accounts:vAccounts};
+function view(){const v=location.hash.slice(1);return R[v]?v:'dashboard'}
+function render(anim=false){
+  const v=view(), ae=document.activeElement, fs=anim?null:focusSel(ae), caret=ae&&'selectionStart' in ae?(()=>{try{return ae.selectionStart}catch(e){return null}})():null;
+  renderNav(v);
+  const m=$('#main'); m.innerHTML=R[v]();
+  if(!anim) m.querySelectorAll('.bf').forEach(e=>e.classList.remove('bf'));
+  if(!isPhone()) $$('details[data-desk-open]').forEach(d=>d.open=true);
+  runTickers(); paintThemeBtns();
+  if(fs){const el=document.querySelector(fs);if(el&&el!==document.activeElement){el.focus({preventScroll:true});if(caret!=null&&el.setSelectionRange){try{el.setSelectionRange(caret,caret)}catch(e){}}}}
+}
+function go(v){closeModal();if(location.hash==='#'+v){render(true);window.scrollTo(0,0)}else location.hash=v}
+window.addEventListener('hashchange',()=>{closeModal();render(true);window.scrollTo(0,0);$('#main').focus({preventScroll:true})});
+
+function jumpTo(id,ref){
+  const i=byId(id), h=i.hits.find(x=>x.ref===ref);
+  if(view()==='detail'&&h&&tab!==h.tab){tab=h.tab;render()}
+  const el=ref&&document.getElementById(ref);
+  if(!el){toast('示例里没有这一处的原文');return}
+  el.scrollIntoView({behavior:MOTION()?'smooth':'auto',block:'center'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  const f=el.querySelector('input,textarea,[contenteditable="true"]')||el;if(f===el)el.tabIndex=-1;f.focus({preventScroll:true});
+  setTimeout(()=>el.classList.remove('flash'),2000);
+}
+function pickFiles(files){
+  const f=files&&files[0];if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();let k=null;
+  if(['mov','mp4','m4v'].includes(ext))k=/屏幕|screen/i.test(f.name)?1:0;else if(['m4a','mp3','wav','aac'].includes(ext))k=4;else if(['md','txt','docx'].includes(ext))k=5;
+  if(k===null)runProc(0,'format');else if(f.size>20e9)runProc(k,'size');else runProc(k);
+}
+
+/* ---------- 事件 ---------- */
+const A={
+  theme(){const d=!effDark();document.documentElement.dataset.theme=d?'dark':'light';try{localStorage.setItem('qq-theme',d?'dark':'light')}catch(e){}paintThemeBtns()},
+  toast:a=>toast(a), copy:a=>copyText(a), close:()=>closeModal(),
+  scrim(a,b,t,e){if(e.target===t)closeModal()},
+  more:()=>moreSheet(), morego(a,b,t){closeModal();location.hash=t.getAttribute('href').slice(1)},
+  open(a,b,t){current=+a;const v=view();from=t.dataset.from||(v==='detail'?from:v);tab=null;go('detail')},
+  review(a){revCur=+a;go('review')},
+  revpick(a){revCur=+a;render();window.scrollTo({top:0,behavior:MOTION()?'smooth':'auto'})},
+  tosec(a){const el=document.getElementById(a);if(el){el.scrollIntoView({behavior:MOTION()?'smooth':'auto',block:'start'});const h=el.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true})}},
+  tree(a){libOpen.has(+a)?libOpen.delete(+a):libOpen.add(+a);render()},
+  lib(a){libFilter=a;render()},
+  libstatus(a){libStatus=a;view()==='library'?render():go('library')},
+  libclear(){libFilter='all';libStatus='all';libQ='';render()},
+  level(a,b){cs(a).level=b;render()}, cuts(a){cs(a).open=!cs(a).open;render()},
+  restore(a,b){const r=cs(a).restored,n=+b;r.has(n)?r.delete(n):r.add(n);render()},
+  broll(a,b){brollSrc[a]=b;render()}, cover(a,b){coverPick[+a]=+b;render()},
+  tab(a){tab=a;render();$('#tab-'+a)?.focus()},
+  jump(a,b){jumpTo(+a,b)},
+  recheck(a){const i=byId(a);if(topicOsOnly(i.topic))toast(`主题「${i.topic}」按固定规则只发海外，国内保持关闭`);else if(i.hits.length)toast('还有命中的词没改，国内保持关闭');else toast('重新检查通过')},
+  revert(a){delete E[a];render()}, alt(a,b){E[a]=b;render()},
+  addpod(a){const i=byId(a);i.jobs.xyz='review';i.jobs.xmly='review';toast('已加入播客版，做好后跟其他成品一起批准（示例）');render()},
+  approve(a){approveModal(+a)},
+  doapprove(a){
+    const i=byId(a);if(i.status!=='review')return;const [d,t,label,v]=whenChoice();let n=0;
+    Object.keys(i.jobs).forEach(p=>{if(i.jobs[p]!=='review')return;n++;i.sched[p]=[d,v==='now'?'刚刚':t];
+      i.jobs[p]=v==='now'?(['api','rss'].includes(P[p].method)?'uploading':'confirm'):'queued'});
+    i.status='publishing';closeModal();toast(`已批准，${n} 个任务${v==='now'?'马上开始':`排在${label}`}`);render();
+  },
+  manual(a,b){manualModal(+a,b)}, mdone(a,b){mdoneModal(+a,b)},
+  mdoneok(a,b){const i=byId(a),v=($('#mlink')?.value||'').trim();if(v)links[a+':'+b]=v;i.jobs[b]='done';i.sched[b]=i.sched[b]||[TODAY,''];filled.delete(a+':'+b);finishCheck(i);closeModal();toast(`${P[b].name} 已记为已发布`);render()},
+  clicked(a,b){const i=byId(a);i.jobs[b]='done';filled.delete(a+':'+b);finishCheck(i);toast(`${P[b].name} 已记为已发布`);render()},
+  fill(a,b){filled.add(a+':'+b);toast(`已在浏览器里打开${P[b].name}并填好，等你点发布（示例）`);render()},
+  withdraw(a){const i=byId(a);let n=0;Object.keys(i.jobs).forEach(p=>{if(['queued','approved','confirm'].includes(i.jobs[p])){i.jobs[p]='review';delete i.sched[p];filled.delete(a+':'+p);n++}});
+    if(n){i.status='review';toast(`已撤回批准：「${i.title}」${n} 个任务回到待审核`)}render()},
+  resched(a,b){reschedModal(+a,b)},
+  reschedok(a,b){const v=document.querySelector('input[name=rs]:checked');if(!v)return closeModal();const [d,t]=v.value.split('|');byId(a).sched[b]=[+d,t];closeModal();toast(`已改到 ${dayLabel(+d,t)}`);render()},
+  pubview(a){pubView=a;render()},
+  guide(a){guideModal(a)}, guidedone(a){closeModal();toast(a==='yes'?'已记下：用草稿箱（示例）':'已切换成「复制排版」（示例）')},
+  // 上传
+  retry(){runProc(draft.sample,null)}, reupload(){clearInterval(draft.timer);draft.stage='empty';draft.err=null;render()},
+  dtitle(a){draft.title=a;draft.edited.add('title');render()},
+  dtype(a){draft.type=a;draft.plats=null;draft.edited.add('type');render()},
+  dtopic(a){draft.topic=a;draft.edited.add('topic');if(draftLock().any)draft.regions=draft.regions.filter(r=>r!=='cn');render()},
+  dregion(a){if(a==='cn'&&draftLock().any)return;const k=draft.regions.indexOf(a);k>=0?draft.regions.splice(k,1):draft.regions.push(a);draft.edited.add('regions');render()},
+  plat(a){if(P[a].region==='cn'&&draftLock().any)return;const s=draftPlats();s.has(a)?s.delete(a):s.add(a);draft.edited.add('plats');render()},
+  drevert(a){const s=SAMPLES[draft.sample];
+    if(a==='title')draft.title=s.titles[0];if(a==='type'){draft.type=s.type;draft.plats=null}if(a==='topic')draft.topic=s.topic;
+    if(a==='regions')draft.regions=(s.hits.length||topicOsOnly(draft.topic))?['os']:['cn','os'];if(a==='plats')draft.plats=null;
+    draft.edited.delete(a);render()},
+  dreset(){applySample(draft.sample);render();toast('已恢复 AI 预填')},
+  dstart(){
+    const lock=draftLock(),s=SAMPLES[draft.sample],plats=draftPlats(),jobs={};
+    availKeys().forEach(p=>{if(P[p].tbd)return;const on=plats.has(p);
+      if(P[p].region==='cn'){if(lock.any){if(on)jobs[p]='blocked';return}if(!draft.regions.includes('cn'))return}
+      if(P[p].region==='os'&&!draft.regions.includes('os'))return;if(on)jobs[p]='gen'});
+    if(!Object.values(jobs).includes('gen')){toast('至少选一个能发的平台');return}
+    const id=Math.max(...items.map(i=>i.id))+1;
+    items.unshift({id,src:`SRC-1126-${String(id).padStart(2,'0')}`,file:s.file,title:draft.title||'未命名',type:draft.type,orient:draft.orient,dur:draft.kind==='text'?s.size:fmt(cutFinal('draft',s)),rawS:s.rawS,finalS:s.finalS,
+      topic:draft.topic,regions:lock.any?['os']:draft.regions.slice(),status:'gen',date:'11-26',titles:s.titles,jobs,sched:{},
+      hitSum:lock.hits.map(h=>`${h.w} ×${h.n}`).join(' · '),hits:lock.hits.map(h=>({w:h.w,where:'转录稿',at:h.at,ref:'',tab:'transcript'}))});
+    draft.stage='empty';libStatus='all';libFilter='all';libQ='';toast('已开始生成，大约 3 分钟后可以审核');go('library');
+  },
+  // 模板
+  tpl(a){if(a===tplPick){tplOpen=true;render();return}if(tplDirty)return dirtyModal(a);tplPick=a;tplText=null;tplCompare=null;tplRun=false;tplOpen=true;render()},
+  tplback(){if(tplDirty)return dirtyModal('');tplOpen=false;render()},
+  tplsave(){const n=latest(tplPick).v+1;TB[tplPick].push({v:n,t:'11-26',note:'你改的',body:tplText});tplDirty=false;toast(`已保存为 v${n}，已经生成的内容不受影响`);render()},
+  tplrun(){tplRun=true;render()},
+  tplcmp(a){tplCompare=tplCompare===+a?null:+a;render()},
+  tpluse(a){const old=TB[tplPick].find(x=>x.v===+a),n=latest(tplPick).v+1;TB[tplPick].push({v:n,t:'11-26',note:`回到 v${a} 的内容`,body:old.body});tplText=old.body;tplDirty=false;toast(`已用 v${a} 的内容存成 v${n}`);render()},
+  tplvar(a){const ta=$('#tpl-body');ta.setRangeText(a,ta.selectionStart,ta.selectionEnd,'end');tplText=ta.value;tplDirty=true;$('#tpl-dirty').hidden=false;ta.focus()},
+  tpldiscard(a){tplDirty=false;closeModal();if(a){tplPick=a;tplOpen=true}else tplOpen=false;tplText=null;tplCompare=null;tplRun=false;render()},
+  tplsaveswitch(a){A.tplsave();closeModal();if(a){tplPick=a;tplOpen=true}else tplOpen=false;tplText=null;tplCompare=null;tplRun=false;render()},
+  // 词库
+  delword(a){const k=+a,w=WORDS[k];WORDS.splice(k,1);wordMsg='';render();toast(`已删除「${w}」`,'撤销',()=>{if(!WORDS.includes(w))WORDS.splice(k,0,w);wordMsg=`已恢复「${w}」`;render()})},
+};
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const fn=A[t.dataset.act];if(!fn)return;
+  if(t.tagName==='A'&&!(t.dataset.act==='libstatus'&&false))e.preventDefault();
+  fn(t.dataset.a,t.dataset.b,t,e);
+});
+document.addEventListener('submit',e=>{if(e.target.id!=='wordform')return;e.preventDefault();const v=$('#wordinput').value.trim();
+  if(!v){wordMsg='先输入一个词';}else if(WORDS.includes(v)){wordMsg=`「${v}」已经在词库里了`}else{WORDS.push(v);wordMsg=`已加入词库：${v}`}
+  render();$('#wordinput').focus()});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.ef){E[t.dataset.ef]=t.value;refreshEf(t.dataset.ef);return}
+  if(t.id==='draft-title'){draft.title=t.value;draft.edited.add('title');return}
+  if(t.id==='libq'){libQ=t.value;render();return}
+  if(t.id==='tpl-body'){tplText=t.value;if(!tplDirty){tplDirty=true;$('#tpl-dirty').hidden=false}return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='draft-title'){render();return}
+  if(t.id==='demo-sel'){const v=t.value;if(!v)return;if(v.startsWith('err:'))runProc(0,v.slice(4));else runProc(+v);return}
+  if(t.id==='filepick'){pickFiles(t.files);return}
+  if(t.name==='when'||t.id==='when-day'||t.id==='when-time'){if(t.id){const c=document.querySelector('input[name=when][value=custom]');if(c)c.checked=true}const [, ,label,v]=whenChoice();$('#doapprove').innerHTML=`${ic('check')}批准，${label==='马上'?'马上发':label+' 发'}`}
+});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('#dropzone');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#dropzone');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('#dropzone');if(z){e.preventDefault();pickFiles(e.dataTransfer.files)}});
+document.addEventListener('keydown',e=>{
+  const open=!!$('#layer').innerHTML;
+  if(e.key==='Escape'&&open){e.preventDefault();closeModal();return}
+  if(e.key==='Tab'&&open){const f=$$('#layer '+FOCUSABLE.split(',').join(',#layer ')).filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===a||!$('#layer').contains(document.activeElement))){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}return}
+  const t=e.target;
+  if(t.getAttribute&&t.getAttribute('role')==='tab'&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){
+    const tabs=[...t.parentElement.querySelectorAll('[role=tab]')],k=tabs.indexOf(t);
+    const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(k+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;e.preventDefault();A.tab(tabs[n].dataset.a)}
+  if(t.getAttribute&&t.getAttribute('role')==='radio'&&t.tagName==='BUTTON'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){
+    const rs=[...t.closest('[role=radiogroup]').querySelectorAll('[role=radio]:not(:disabled)')],k=rs.indexOf(t),n=(k+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+rs.length)%rs.length;e.preventDefault();const sel=focusSel(rs[n]);rs[n].click();document.querySelector(sel)?.focus();}
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',paintThemeBtns);
+
+/* ---------- 启动 ---------- */
+try{const t=localStorage.getItem('qq-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}
+applySample(0);
+render(true);
+</script>
+</body>
+</html>
