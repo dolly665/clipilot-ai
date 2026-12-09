@@ -37,19 +37,42 @@ const info = { id: source.id, kind: source.kind, title: source.title };
 
 ## 回调
 
-两个回调都**只收 derivativeId**（和内容），返回 `{ error?: string }`，和 `ActionResult` 一样。在服务端组件里用闭包包一层，把源头 ID 等额外参数带进去：
+两个回调都**只收 derivativeId**（和内容），返回 `{ error?: string }`，和 `ActionResult` 一样。在服务端组件里用 `"use server"` 闭包包一层，把源头 ID 等额外参数带进去。两个 action 都在 `@/app/actions`：
 
 ```tsx
+import { regenerate, updateDerivative } from "@/app/actions";
+import type { DerivativeContent } from "@/domain/derivatives";
+
 async function regen(derivativeId: string) {
   "use server";
-  return regenerate(derivativeId, source.id); // 已有的 action，只 revalidate /library/[id]
+  return regenerate(derivativeId, source.id); // revalidate /library/[id] 和 /review
 }
+async function save(derivativeId: string, content: DerivativeContent) {
+  "use server";
+  return updateDerivative(derivativeId, content); // 源头 ID 后端自己查，不用传
+}
+
+<DerivativeSection … onSave={editable ? save : undefined} onRegenerate={editable ? regen : undefined} locked={approved} />
 ```
 
+`editable` 建议和详情页一样用 `source.status === "review"`。即使前端传了，后端也会再判一次锁定。
+
 - `onRegenerate`：给了才出现「重新生成」（有加载和出错状态）。
-- `onSave`：给了，可改的字段才变成输入框，并出现「撤销修改 / 保存修改」。不给就是只读，详情页现在就是只读。
+- `onSave`：给了，可改的字段才变成输入框，并出现「撤销修改 / 保存修改」。不给就是只读。内容库详情页在「待审核」时已经传了。
 - `locked`：已批准的内容传 `true`，封面不能再换。
 - `words`：敏感词库。传了之后，只读文字里会标出命中的词，改的时候也会实时标出。
+
+### `updateDerivative` 做了什么
+
+```ts
+updateDerivative(derivativeId: string, content: DerivativeContent): Promise<ActionResult>
+```
+
+- **只改文字**：按 kind 用 zod 校验（`src/domain/derivative-edit.ts`）。种类、源头 ID、文件路径、模板版本、播客时长不变；长文/知乎文章的段落数和每段类型不变，只换文字；短帖图卡张数不变。成片、字幕、封面不能这样改（封面走「设为发布封面」）。
+- **锁定**：和重新生成一致，只有「待审核」的内容能改。已批准返回「已批准的内容不能再改」；有任务在发布或已发布返回「这条内容已经在发布了，不能再改」；其他状态返回「只有待审核的内容可以修改」。
+- **合规**：重扫这件成品的敏感词（更新 `hits`），再按全部成品重算发布任务（和生成时同一套逻辑）：加了敏感词 → 国内平台全部拦截；去掉 → 恢复待审。修行、玄学主题照旧只发海外，改文字解不了锁。
+- **刷新**：revalidate `/library/{sourceId}`、`/library`、`/review`、`/`。
+- 出错时返回 `{ error: "中文说明" }`（例如「想法正文不能为空」「段落数量变了…」），卡片会显示在保存按钮旁。
 
 ## 审核页「一条一屏」示例
 
@@ -68,18 +91,3 @@ async function regen(derivativeId: string) {
 ```
 
 `DerivativeSection` 输出一个 `.ders` 容器，文案类和短帖类两列（`.ders.g2`，窄屏一列）。
-
-## 还缺的后端接口
-
-后端现在还没有「改成品内容」的 action，所以 `onSave` 暂时没人传。建议后端提供：
-
-```ts
-updateDerivative(derivativeId: string, content: DerivativeContent): Promise<ActionResult>
-```
-
-这个 action 要做三件事：
-- 只允许改文字字段，结构和 kind 不变，源头 ID 不变。
-- 重新跑国内合规检查，更新 `hits` 和对应发布任务的拦截状态。
-- revalidate `/library/[id]` 和 `/review`。
-
-`regenerate` 现在只 revalidate `/library/{sourceId}`。审核页要用的话，需要自己包一层，再 revalidate `/review`。

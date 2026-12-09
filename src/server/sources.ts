@@ -1,5 +1,6 @@
 import { decidePlatforms, defaultRegions, isOverseasOnlyTopic, scanSensitive, type PlatformDecision, type SensitiveHit } from "@/domain/compliance";
 import { availablePlatforms, defaultPlatforms } from "@/domain/defaults";
+import { applyDerivativeEdit } from "@/domain/derivative-edit";
 import { derivativeText, isPerPlatform, JOB_DERIVATIVE, type DerivativeContent } from "@/domain/derivatives";
 import { isPlatformKey, PLATFORMS, type PlatformKey } from "@/domain/platforms";
 import { CONTENT_TYPES, isTopic, REGIONS, type ContentType, type Orient, type Region, type SourceKind, type Topic } from "@/domain/types";
@@ -85,6 +86,9 @@ export function readTranscript(s: Source): Transcript | null {
   return (s.transcript as unknown as Transcript | null) ?? null;
 }
 
+/** 已经进入发布流程的任务状态：有这些任务的内容不能再取消、不能再改成品 */
+export const LIVE_JOB_STATUSES = ["approved", "queued", "uploading", "awaiting_click", "published"] as const;
+
 export const AUDIO_EXTS = /\.(mp3|m4a|aac|wav|flac|ogg|opus|wma)$/i;
 export const VIDEO_EXTS = /\.(mp4|mov|m4v|mkv|webm|avi)$/i;
 
@@ -126,7 +130,7 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
     const s = await db.source.findUnique({ where: { id } });
     if (!s) return;
     if (s.status === "approved") throw new Error("已批准的内容不能取消");
-    const live = await db.publishJob.count({ where: { sourceId: id, status: { in: ["approved", "queued", "uploading", "awaiting_click", "published"] } } });
+    const live = await db.publishJob.count({ where: { sourceId: id, status: { in: [...LIVE_JOB_STATUSES] } } });
     if (live > 0) throw new Error("这条内容已经在发布了，不能取消");
     await db.source.delete({ where: { id } });
     await removeSourceFiles(id, root);
@@ -347,6 +351,33 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
         templateVersion: prompt.version,
         hits: json(scanSensitive(derivativeText(content), await words())),
       },
+    });
+    await syncJobs(s.id);
+    return updated;
+  }
+
+  /**
+   * 就地改一件成品的文字（审核页、详情页用）。
+   * - 只改文字字段：种类、结构、源头 ID、文件路径不变；原始素材不碰。
+   * - 锁定规则和重新生成一致：只有待审核的内容能改；已批准、已有任务在发布或已发布的不能改。
+   * - 改完重扫这件成品的敏感词，再按全部成品重算发布任务（和生成时同一套 syncJobs）：
+   *   加了敏感词 → 国内拦截；去掉 → 恢复；修行、玄学主题照旧只发海外。
+   */
+  async function updateDerivative(derivativeId: string, input: unknown) {
+    const der = await db.derivative.findUnique({ where: { id: derivativeId } });
+    if (!der || der.content == null) throw new Error("没有这件成品");
+    const s = await get(der.sourceId);
+    if (s.status === "approved") throw new Error("已批准的内容不能再改");
+    const live = await db.publishJob.count({ where: { sourceId: s.id, status: { in: [...LIVE_JOB_STATUSES] } } });
+    if (live > 0) throw new Error("这条内容已经在发布了，不能再改");
+    if (s.status !== "review") throw new Error("只有待审核的内容可以修改");
+
+    const r = applyDerivativeEdit(der.content as unknown as DerivativeContent, input);
+    if (!r.ok) throw new Error(r.error);
+
+    const updated = await db.derivative.update({
+      where: { id: derivativeId },
+      data: { content: json(r.content), hits: json(scanSensitive(derivativeText(r.content), await words())) },
     });
     await syncJobs(s.id);
     return updated;
@@ -687,7 +718,7 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
   }
 
   return {
-    remove, createText, prefill, updateDraft, restorePrefill, startGenerate, generate, regenerate, approve, syncJobs,
+    remove, createText, prefill, updateDraft, restorePrefill, startGenerate, generate, regenerate, updateDerivative, approve, syncJobs,
     createMedia, processAudio, renderRoughCut, setCutLevel, toggleCut,
     processText, requestRedraft, runRedraft, saveManuscript, restoreManuscript, confirmManuscript, latestManuscript,
   };

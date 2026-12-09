@@ -8,7 +8,8 @@ import { CopyButton } from "@/components/CopyButton";
 import { DerivativeSection, SECTION_META, TextDoc, toDerivativeList, type SectionKey, type SourceInfo } from "@/components/derivatives";
 import { Icon, RegionMark, ResultPill, StatusDot } from "@/components/ui/index";
 import { DecisionChip } from "@/components/ui/DecisionChip";
-import { regenerate } from "@/app/actions";
+import { regenerate, updateDerivative } from "@/app/actions";
+import type { DerivativeContent } from "@/domain/derivatives";
 import { isPlatformKey, METHOD_LABEL, PLATFORMS, type PlatformKey } from "@/domain/platforms";
 import { cutStats } from "@/domain/roughcut";
 import { formatTime } from "@/domain/transcript";
@@ -67,6 +68,11 @@ export default async function SourceDetailPage({ params, searchParams }: { param
     "use server";
     return regenerate(derivativeId, id);
   }
+  /** 就地改文字：只在待审核时能改（已批准、在发布的由后端拒绝） */
+  async function save(derivativeId: string, content: DerivativeContent) {
+    "use server";
+    return updateDerivative(derivativeId, content);
+  }
 
   let body: ReactNode = null;
   if (s.status === "generating")
@@ -108,7 +114,7 @@ export default async function SourceDetailPage({ params, searchParams }: { param
       <p className="muted">这条内容没有底稿。</p>
     );
   else if (tab === "original") body = <TextDoc text={s.text ?? ""} words={words} />;
-  else body = <DerivativeSection section={tab} list={ders} source={source} words={words} locked={s.status === "approved"} onRegenerate={editable ? regen : undefined} />;
+  else body = <DerivativeSection section={tab} list={ders} source={source} words={words} locked={s.status === "approved"} onSave={editable ? save : undefined} onRegenerate={editable ? regen : undefined} />;
 
   const rc = readRoughCut(s);
   const cut = rc && s.durationSec ? cutStats(rc.cuts, rc.restored, s.durationSec) : null;

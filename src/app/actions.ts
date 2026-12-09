@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { DerivativeContent } from "@/domain/derivatives";
 import type { RoughCutLevel } from "@/domain/types";
 import type { DraftFields, TextMode } from "@/server/sources";
 import { prisma, runInBackground, sources } from "@/server/app";
@@ -86,6 +87,25 @@ export async function regenerate(derivativeId: string, sourceId: string): Promis
     return { error: message(e) };
   }
   revalidatePath(`/library/${sourceId}`);
+  revalidatePath("/review");
+  return {};
+}
+
+/**
+ * 就地改一件成品的文字。只收 derivativeId 和内容；源头 ID 从库里查，不信页面传的。
+ * 改完重跑国内合规检查，同步发布任务的拦截状态。
+ */
+export async function updateDerivative(derivativeId: string, content: DerivativeContent): Promise<ActionResult> {
+  let sourceId: string;
+  try {
+    ({ sourceId } = await sources.updateDerivative(derivativeId, content));
+  } catch (e) {
+    return { error: message(e) };
+  }
+  revalidatePath(`/library/${sourceId}`);
+  revalidatePath("/library");
+  revalidatePath("/review");
+  revalidatePath("/");
   return {};
 }
 
