@@ -1,12 +1,12 @@
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
-import { regenerate } from "@/app/actions";
+import { regenerate, updateDerivative } from "@/app/actions";
 import { ApproveButton } from "@/components/ApproveButton";
 import { PageHead } from "@/components/PageHead";
 import { DerivativeSection, SECTION_META, sectionsFor, toDerivativeList, type SourceInfo } from "@/components/derivatives";
 import { Icon, RegionMark, ResultPill, StatusDot, buttonClass } from "@/components/ui/index";
 import { blockReasonText } from "@/domain/compliance";
 import { isPlatformKey, METHOD_LABEL, PLATFORMS, type PlatformKey } from "@/domain/platforms";
+import type { DerivativeContent } from "@/domain/derivatives";
 import { CONTENT_TYPES, type SourceKind } from "@/domain/types";
 import { prisma } from "@/server/app";
 import { defaultScheduleTime, readDraft } from "@/server/sources";
@@ -63,9 +63,12 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
 
   async function regen(derivativeId: string) {
     "use server";
-    const r = await regenerate(derivativeId, sourceId);
-    revalidatePath("/review");
-    return r;
+    return regenerate(derivativeId, sourceId);
+  }
+
+  async function save(derivativeId: string, content: DerivativeContent) {
+    "use server";
+    return updateDerivative(derivativeId, content);
   }
 
   const compliance =
@@ -183,7 +186,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               {sections.map((k) => (
                 <section key={k} id={`sec-${k}`} className="wsec" aria-label={SECTION_META[k].label}>
                   <h2 className="h-sec">{SECTION_META[k].label}</h2>
-                  <DerivativeSection section={k} list={ders} source={info} words={words} onRegenerate={regen} />
+                  <DerivativeSection section={k} list={ders} source={info} words={words} onRegenerate={regen} onSave={s.status === "review" ? save : undefined} />
                 </section>
               ))}
             </>
