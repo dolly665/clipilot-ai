@@ -98,4 +98,17 @@ describe("发布执行器", () => {
     const pending = await job("bili", "pending_review");
     await expect(r.markManual(pending.id)).rejects.toThrow();
   });
+
+  it("浏览器半自动的平台填好后停在 awaiting_click，用户确认后才算已发布", async () => {
+    const j = await job("dy", "approved", NOW);
+    const half: PublishConnector = { platform: "dy" as never, async publish() { return { url: null, warnings: ["封面没传上，用了默认帧"], awaitingClick: true }; } };
+    const r = publishRunner(db.prisma, [half]);
+    expect((await r.runJob(j.id)).status).toBe("awaiting_click");
+    const mid = await db.prisma.publishJob.findUnique({ where: { id: j.id } });
+    expect(mid!.status).toBe("awaiting_click");
+    expect(mid!.error).toContain("封面没传上");
+    expect((await r.runDue(NOW)).length).toBe(0);
+    await r.markManual(j.id, "https://www.douyin.com/video/1");
+    expect(await db.prisma.publishJob.findUnique({ where: { id: j.id } })).toMatchObject({ status: "published", url: "https://www.douyin.com/video/1", error: null });
+  });
 });

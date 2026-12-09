@@ -13,9 +13,10 @@ import type { PublishConnector } from "./types";
  * - 失败时写清原因，文案和文件都还在，用户可以手动发或者点重试。
  */
 
+export const AWAITING_CLICK = "已经在浏览器里填好了，等你在平台上点「发布」，点完回这里确认";
 export const MANUAL_FALLBACK = "文案和文件都已备好，可以在审核页复制、下载后手动发布。";
 
-export type RunResult = { jobId: string; platform: string; status: "published" | "failed" | "skipped"; url?: string | null; error?: string; warnings?: string[] };
+export type RunResult = { jobId: string; platform: string; status: "published" | "awaiting_click" | "failed" | "skipped"; url?: string | null; error?: string; warnings?: string[] };
 
 export function publishRunner(db: PrismaClient, connectors: PublishConnector[] = CONNECTORS) {
   const byPlatform = new Map(connectors.map((c) => [c.platform as string, c]));
@@ -58,6 +59,11 @@ export function publishRunner(db: PrismaClient, connectors: PublishConnector[] =
     await db.publishJob.update({ where: { id: jobId }, data: { status: "uploading" } });
     try {
       const r = await connector.publish(db, jobId, { now });
+      if (r.awaitingClick) {
+        const error = [AWAITING_CLICK, ...r.warnings].join("；");
+        await db.publishJob.update({ where: { id: jobId }, data: { status: "awaiting_click", url: r.url, error } });
+        return { jobId, platform: job.platform, status: "awaiting_click", url: r.url, warnings: r.warnings };
+      }
       await db.publishJob.update({ where: { id: jobId }, data: { status: "published", url: r.url, error: r.warnings.length ? r.warnings.join("；") : null } });
       return { jobId, platform: job.platform, status: "published", url: r.url, warnings: r.warnings };
     } catch (e) {
