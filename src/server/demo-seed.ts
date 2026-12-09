@@ -598,7 +598,7 @@ export async function seedDemo(db: PrismaClient, { root = dataDir(), now = new D
     await db.publishJob.updateMany({ where: { sourceId: id }, data: { approvedAt: at(30) } });
     await setJob(id, "yt", { status: "published", error: null });
     await setJob(id, "bili", { status: "awaiting_click", error: AWAITING_CLICK });
-    await setJob(id, "gzh", { status: "awaiting_click", error: `${AWAITING_CLICK}（公众号草稿已进草稿箱，个人订阅号要你在手机上点群发）` });
+    await setJob(id, "gzh", { status: "awaiting_click", error: "公众号草稿已进草稿箱：个人订阅号要你在手机上点群发，发完回这里确认" });
     await setJob(id, "sph", { status: "failed", error: `视频号登录已过期，请在打开的浏览器里重新扫码登录后点「重试」。${MANUAL_FALLBACK}` });
     await setJob(id, "xyz", { status: "queued", scheduledAt: eveningOf(now, 0) });
     await setJob(id, "xmly", { scheduledAt: eveningOf(now, 0) }); // 保持「已批准」：还没接自动发布，等你手动发

@@ -3,6 +3,7 @@
  *
  *   npm run demo         没有 .env 就从 .env.example 复制 → 建数据目录 → 建库 → 默认数据 → 演示内容 → 启动 http://localhost:3000
  *   npm run demo:reset   只删演示内容（ID 以 demo- 开头），再重新写入；你自己的内容不动
+ *   npm run demo:reset -- --clear   只删演示内容，不再写入
  *
  * 选项：--no-start 只准备数据、不启动；--port=3001 换端口。
  */
@@ -13,7 +14,8 @@ import { config } from "dotenv";
 
 const root = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
-const reset = args.includes("--reset");
+const clear = args.includes("--clear");
+const reset = clear || args.includes("--reset");
 const start = !reset && !args.includes("--no-start");
 const port = /^--port=(\d+)$/.exec(args.find((a) => a.startsWith("--port=")) ?? "")?.[1] ?? process.env.PORT ?? "3000";
 
@@ -63,8 +65,10 @@ try {
   const s = await seed(prisma);
   say(`默认敏感词：新补 ${s.words} 个`);
   if (reset) say(`删掉了 ${await removeDemo(prisma)} 条旧演示内容（只删 demo- 开头的）`);
-  const r = await seedDemo(prisma);
-  say(r.created ? `写入了 ${r.sources} 条演示内容` : "已经有演示内容，跳过（想重来：npm run demo:reset）");
+  if (!clear) {
+    const r = await seedDemo(prisma);
+    say(r.created ? `写入了 ${r.sources} 条演示内容` : "已经有演示内容，跳过（想重来：npm run demo:reset）");
+  }
 } catch (e) {
   die(`写入数据失败：${e instanceof Error ? e.stack : e}`);
 } finally {
@@ -76,7 +80,7 @@ const ff = spawnSync(process.env.FFMPEG_PATH || "ffmpeg", ["-version"], { stdio:
 if (ff.status !== 0) say("提醒：没找到 ffmpeg。演示不受影响；以后要上传视频、音频再装（PowerShell：winget install Gyan.FFmpeg）。");
 
 if (!start) {
-  say(reset ? "演示内容已重置。运行 npm run demo 或 npm run dev 打开清清。" : "数据准备好了。运行 npm run dev 打开清清。");
+  say(clear ? "演示内容已删除。运行 npm run dev 打开清清。" : reset ? "演示内容已重置。运行 npm run demo 或 npm run dev 打开清清。" : "数据准备好了。运行 npm run dev 打开清清。");
   process.exit(0);
 }
 
