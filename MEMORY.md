@@ -7,9 +7,9 @@
 
 | 代号 | 会话标题 | 分支 | 负责范围 |
 |---|---|---|---|
-| A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 视频线（上传、粗剪、ASR、音频、音频配画面）、设置页（平台与规则、模板）、第二阶段起的平台连接器（`src/server/publish/<平台>.ts`、`credentials.ts`、`registry.ts`）；共用的底层（`src/server/ai/`、`prisma/` 结构）改动前先在 TASKS.md 打招呼 |
-| B · 文字与发布 | 公众号排版模板 | `ccr-64e9f40c-r2a7v6` | 文字输入线：底稿、润色、长文排版、图文成品（`prompts/polish/`、`src/domain/polish/`、`src/domain/wechat/`、`templates/`、`.claude/skills/wechat-layout/`，以及底稿和文本流水线相关代码）；发布流程：审核、批准、发布中心、PublishJob。A 不再改这些 |
-| C · 视频自动发布 | 视频自动发布C | `claude/gallant-noether-96cxxq` | 国内视频平台的浏览器半自动发布（抖音 → B站 → 视频号 → 小红书）：连接器 `src/server/publish/<平台>.ts`，在 `registry.ts` 里只加视频平台的行；以后 YouTube 连接器的维护。执行器 `runner.ts`、`types.ts`、发布中心仍归 B；界面以 A 的原型和评审为准 |
+| A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 应用开发和共用底层：视频/音频处理线（上传、粗剪、ASR、字幕、封面、音频配画面）、设置页（平台与规则、模板）、内容库、总览、上传页；**设计系统和应用外壳**（选定风格后的 `@theme` 变量、`src/app/globals.css`、`layout.tsx`、导航、`src/components/ui/` 通用组件）；共用底层 `src/server/ai/`、`prisma/`、`src/domain/types.ts`、`platforms.ts`；本机环境（`.env.example`、体检脚本）；国内播客 RSS；`registry.ts` 的结构；`design/` 原型和评审；`.claude/agents/`、`/pm` |
+| B · 文字与发布 | 公众号排版模板 | `ccr-64e9f40c-r2a7v6` | 文字输入线：底稿、润色、成文、长文排版、图文成品（`prompts/polish/`、`prompts/essay/`、`src/domain/polish/`、`src/domain/wechat/`、`templates/`、`.claude/skills/wechat-layout/`，以及底稿和文本流水线相关代码）；发布流程：审核页、底稿库、批准、发布中心、执行器（`runner.ts`、`types.ts`、`instrumentation.ts`）、PublishJob；**图文平台连接器**：公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖（复用 C 的浏览器框架），在 `registry.ts` 只加这些行 |
+| C · 视频自动发布 | 视频自动发布C | `claude/gallant-noether-96cxxq` | 视频平台发布：抖音 → B站 → 视频号 → 小红书视频的浏览器半自动连接器，YouTube / Shorts 连接器（含真频道接入）；**浏览器半自动通用框架**（`src/server/publish/browser/`：打开已登录浏览器、填表、停在发布前、退回手动），B 的图文平台也用它；在 `registry.ts` 只加视频平台的行。执行器、发布中心归 B；界面以 A 的设计系统为准 |
 
 - 只改自己范围里的文件。要动对方的文件，先在 `TASKS.md` 里写一条请求，交给对方做，或者等用户指派。
 - 范围变了（比如用户把一件事改派给另一个会话），由接手的会话改上面这张表。
@@ -72,3 +72,4 @@
 - 2026-12-09 A：用户要一支 agent 团队。PM 做成 skill `/pm`（`.claude/skills/pm/SKILL.md`），在主会话里拆任务、并行派活、合并、验收；其余 11 个角色在 `.claude/agents/`（architect、product-designer、frontend/backend/ai/media/automation/devops-engineer、qa-engineer、compliance-reviewer、code-reviewer）。子 agent 不能再派子 agent，所以 PM 不能做成 agent。团队同样只能改本会话范围内的文件。
 - 2026-12-09 C：新会话 C 专做视频自动发布（用户原话「这个窗口专门搞视频自动发布的功能模块」；A 做前后端开发，B 做图文）。界面和流程已有原型和评审，C 直接照着实现。注意：旧版 clipilot（`main` 上的 `index.html`）已冻结，不要动；所有工作都在清清代码上。
 - 2026-12-09 C：用户定国内视频平台**先做抖音**（HANDOFF 原顺序是 B站 先）。做法照 HANDOFF §4/§6 和评审 round1 §2.6、§5.7：清清在用户 Windows 本机用 Playwright 打开已登录抖音的浏览器，填好视频、描述、话题、封面，停在发布前，任务进 `awaiting_click`；用户点完后确认成「已发布」；失败退回手动发。不另做原型、不另做小助手。
+- 2026-12-09 A：用户确认 C 专做视频自动发布，并让 A 重新分配三个会话的工作。分工见上表，要点：A = 应用开发和共用底层（含选定风格后的设计系统与应用外壳、播客 RSS、本机体检）；B = 文字线 + 发布流程 + 图文平台连接器；C = 视频平台连接器 + YouTube + 浏览器半自动通用框架。`registry.ts`：结构归 A，B、C 各自只追加自己平台的行，改之前先合并另外两个分支。界面改版：用户选定风格后，A 先出设计系统（变量、外壳、`src/components/ui/`），B、C 再把各自页面套上，不各做各的样式。

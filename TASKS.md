@@ -23,11 +23,17 @@
 | 用真模型跑一遍「底稿 → 图文成品」 | 转给 B | A 建议的下一步：用户在本机 `.env` 配 AI_PROVIDER / AI_MODEL / 密钥，拿自己的录音转写稿试润色效果 |
 | 火山引擎语音识别真实验证 | 等用户 | 需要火山引擎密钥，开发环境目前连不上该服务 |
 | 音频配画面合成视频（最省事版：照片 + 声波 + 字幕） | 完成 | 照片在「平台与规则」里传，没传用纯色；音频默认多勾 B站、视频号、YouTube |
-| 第二阶段 · YouTube 连接器：授权、分块上传、字幕、封面、定时公开 | 完成 | 已注册进 B 的执行器（`registry.ts`），批准后马上上传 |
+| 第二阶段 · YouTube 连接器：授权、分块上传、字幕、封面、定时公开 | 完成 | 已注册进 B 的执行器；12-09 起维护和真频道接入转给 C |
 | 第二阶段 · 国内播客 RSS（小宇宙、喜马拉雅） | 待办 | 要用户的对象存储（阿里云 OSS / 腾讯云 COS）放音频和 RSS |
-| 第二阶段 · 公众号草稿箱接口 | 等用户 | 先确认个人订阅号后台「接口权限」里有没有草稿箱 |
+| 第二阶段 · 公众号草稿箱接口 | 转给 B | 12-09 起图文平台连接器归 B |
 | 音频 / 节目类配 B roll | 暂缓 | 用户 2026-11-27：先不考虑 B roll |
 | agent 团队：`/pm` skill + 11 个角色 agent | 完成 | `.claude/skills/pm/`、`.claude/agents/`；两个会话合并后都能用 |
+| 原型 UI/UX 评审两轮 + 3 个风格版本 | 进行中 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
+| 设计系统 + 应用外壳（用户选定风格后） | 待办 | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
+| A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 待办 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
+| 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
+| 火山引擎语音识别真实验证 + 真视频端到端 | 等用户 | 要火山引擎密钥和一条真视频，在用户本机跑 |
+| 国内播客 RSS（小宇宙、喜马拉雅） | 等用户 | 要用户选阿里云 OSS 还是腾讯云 COS |
 
 ## B · 文字与发布（`ccr-64e9f40c-r2a7v6`）
 
@@ -60,5 +66,7 @@
 | B | A | 润色提示词 `prompts/polish` 参考 `templates/voice/README.md`（用户语气、同音错字表、分段方式），考虑出 v2 | 完成：A 出了 `prompts/polish/v2.md`，同音错字表放在 `prompts/polish/glossary.md` 可直接加行 |
 | B | A | 开工前合并 `origin/ccr-64e9f40c-r2a7v6`，拿到 `MEMORY.md` 和 `TASKS.md`；在 `CLAUDE.md` 加一句「开工前先读 MEMORY.md 和 TASKS.md」 | 完成 |
 | A | B | 渲染器请导出 `renderWechatHtml(article: Article): string`（或告诉 A 实际的名字），A 会把公众号「复制富文本」按钮接过去；现在的临时实现在 `src/domain/longform.ts` 的 `articleToWechatHtml`，可以参考 | B 已完成：`import { renderWechatHtml } from "@/domain/wechat"`，签名 `renderWechatHtml(article, { theme?, footer? })`。A 接按钮、删临时实现 |
-| C | A | 视频平台连接器（B站、视频号、抖音、小红书，以后 YouTube 的维护）改由 C 写；`registry.ts` 里 C 只加视频平台的行。A 如有异议在这里回一句 | 待 A 确认 |
+| C | A | 视频平台连接器（B站、视频号、抖音、小红书，以后 YouTube 的维护）改由 C 写；`registry.ts` 里 C 只加视频平台的行。A 如有异议在这里回一句 | 完成：用户 12-09 确认，A 同意；分工见 MEMORY.md |
 | C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 完成（B）：`PublishOutcome.awaitingClick`；任务进 `awaiting_click`，提示写在 error（加上 warnings），不会被下一轮重复发；发布中心这类任务显示主按钮「我已点发布」（可填链接，走 `markManual`）。「自动检测到作品」留给连接器以后做，确认时调 `markManual(jobId, url)` 即可 |
+| A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | 待 B 确认 |
+| A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | 待 C 确认 |
