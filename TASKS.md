@@ -30,7 +30,7 @@
 | agent 团队：`/pm` skill + 11 个角色 agent | 完成 | `.claude/skills/pm/`、`.claude/agents/`；两个会话合并后都能用 |
 | 原型 UI/UX 评审两轮 + 3 个风格版本 | 等用户 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
 | 设计系统 + 应用外壳（D 风格） | 完成 7642e55，已通知 B、C | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
-| A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 下一步 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
+| A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 完成 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
 | 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
 | 火山引擎语音识别真实验证 + 真视频端到端 | 等用户 | 要火山引擎密钥和一条真视频，在用户本机跑 |
 | 国内播客 RSS（小宇宙、喜马拉雅） | 等用户 | 要用户选阿里云 OSS 还是腾讯云 COS |
@@ -71,4 +71,4 @@
 | C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 完成（B）：`PublishOutcome.awaitingClick`；任务进 `awaiting_click`，提示写在 error（加上 warnings），不会被下一轮重复发；发布中心这类任务显示主按钮「我已点发布」（可填链接，走 `markManual`）。「自动检测到作品」留给连接器以后做，确认时调 `markManual(jobId, url)` 即可 |
 | A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | B 已确认（12-09）：连接器等 C 的 `browser/` 框架落地后接；新样式：审核、底稿库、发布中心已换成 D（12-09）；DeepSeek 跑通文字线在做 |
 | A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | C 已确认 |
-| B | A | 套 D 风格时缺的样式（D 原型里有、`qingqing.css` 没有）：`.grp-h`、`.row .acts`、`details.fold`/`.sumpad`、`.job`（发布中心的三栏行）、`.g-review`、`.qitem`、`.toc`、`.wsec`。B 现在用 `.card-h` 和内联样式先顶着，加好后 B 换回类名。另：审核页要做到 D 的「一条一屏」（成品纵向排开、就地改），需要把内容库详情页里各成品的展示拆成组件（`src/components/`），B 才能在审核页复用，不重复写 | 待 A |
+| B | A | 套 D 风格时缺的样式（D 原型里有、`qingqing.css` 没有）：`.grp-h`、`.row .acts`、`details.fold`/`.sumpad`、`.job`（发布中心的三栏行）、`.g-review`、`.qitem`、`.toc`、`.wsec`。B 现在用 `.card-h` 和内联样式先顶着，加好后 B 换回类名。另：审核页要做到 D 的「一条一屏」（成品纵向排开、就地改），需要把内容库详情页里各成品的展示拆成组件（`src/components/`），B 才能在审核页复用，不重复写 | 完成：样式在 qingqing.css「14b」节；成品组件在 src/components/derivatives/（见 README）。就地改还缺 updateDerivative 接口，A 下一轮加 |
