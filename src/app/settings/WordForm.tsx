@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { Button } from "@/components/ui/Button";
 import { addWord, type FormResult } from "./actions";
 
 export function WordForm() {
@@ -12,11 +13,14 @@ export function WordForm() {
   return (
     <form action={action}>
       <div className="inline">
-        <input ref={input} name="word" placeholder="加一个词，比如：因果" aria-label="新增敏感词" />
-        <button className="btn" disabled={pending}>添加</button>
+        <input ref={input} name="word" className="input" placeholder="加一个词，比如：因果" aria-label="新增敏感词" aria-describedby="wordmsg" />
+        <Button type="submit" loading={pending}>
+          {pending ? "正在添加…" : "添加"}
+        </Button>
       </div>
-      {state.error && <p style={{ fontSize: 12, color: "var(--bad)", margin: "6px 0 0" }}>{state.error}</p>}
-      {state.ok && <p style={{ fontSize: 12, color: "var(--ok)", margin: "6px 0 0" }}>{state.ok}</p>}
+      <div id="wordmsg" className={`formmsg${state.error ? " bad" : state.ok ? " ok" : ""}`} aria-live="polite">
+        {state.error ?? state.ok ?? ""}
+      </div>
     </form>
   );
 }
