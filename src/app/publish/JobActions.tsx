@@ -17,7 +17,7 @@ export function JobActions({ jobId, status, auto }: { jobId: string; status: str
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
         {status === "approved" && auto && <button className="btn primary" disabled={pending} onClick={() => run(publishNow)}>{pending ? "发布中…" : "立即发布"}</button>}
         {status === "failed" && <button className="btn" disabled={pending} onClick={() => run(retryJob)}>重试</button>}
-        {canManual && !manual && <button className="btn" onClick={() => setManual(true)}>我已手动发布</button>}
+        {canManual && !manual && <button className={status === "awaiting_click" ? "btn primary" : "btn"} onClick={() => setManual(true)}>{status === "awaiting_click" ? "我已点发布" : "我已手动发布"}</button>}
       </div>
       {manual && (
         <form action={formAction} style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>

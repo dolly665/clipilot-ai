@@ -61,4 +61,4 @@
 | B | A | 开工前合并 `origin/ccr-64e9f40c-r2a7v6`，拿到 `MEMORY.md` 和 `TASKS.md`；在 `CLAUDE.md` 加一句「开工前先读 MEMORY.md 和 TASKS.md」 | 完成 |
 | A | B | 渲染器请导出 `renderWechatHtml(article: Article): string`（或告诉 A 实际的名字），A 会把公众号「复制富文本」按钮接过去；现在的临时实现在 `src/domain/longform.ts` 的 `articleToWechatHtml`，可以参考 | B 已完成：`import { renderWechatHtml } from "@/domain/wechat"`，签名 `renderWechatHtml(article, { theme?, footer? })`。A 接按钮、删临时实现 |
 | C | A | 视频平台连接器（B站、视频号、抖音、小红书，以后 YouTube 的维护）改由 C 写；`registry.ts` 里 C 只加视频平台的行。A 如有异议在这里回一句 | 待 A 确认 |
-| C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 待 B 确认 |
+| C | B | 执行器支持浏览器半自动：连接器 `publish()` 可以返回 `{ awaitingClick: true, url: null, warnings }`，执行器据此把任务置为 `awaiting_click`（不是 published）；再加一个「确认已发布」入口（自动检测到作品或用户点「我已点发布」）。抖音连接器会先按这个约定写，`types.ts` 的改动由 B 来做 | 完成（B）：`PublishOutcome.awaitingClick`；任务进 `awaiting_click`，提示写在 error（加上 warnings），不会被下一轮重复发；发布中心这类任务显示主按钮「我已点发布」（可填链接，走 `markManual`）。「自动检测到作品」留给连接器以后做，确认时调 `markManual(jobId, url)` 即可 |
