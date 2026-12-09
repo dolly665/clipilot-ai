@@ -310,9 +310,7 @@ details.fold>summary.sumpad{padding:0 24px;min-height:56px}
 .strip .l{font-size:var(--text-sm);color:var(--color-muted);display:flex;align-items:center;gap:6px;order:-1}
 .strip .l .ic{width:16px;height:16px}
 .strip .v.bad{color:var(--color-bad)}
-.strip a:nth-child(1) .l .ic{color:var(--color-bad)}
-.strip a:nth-child(2) .l .ic,.strip a:nth-child(3) .l .ic{color:var(--color-warn)}
-.strip a:nth-child(4) .l .ic{color:var(--color-accent-solid)}
+.strip .l .ic{color:var(--color-muted)}
 .flowline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .flowstep{border-radius:var(--radius-md);padding:14px 16px;background:var(--color-surface-2);min-width:0;position:relative}
 .flowstep .who{font-size:var(--text-xs);font-weight:600;display:flex;align-items:center;gap:6px;color:var(--color-muted)}
@@ -796,6 +794,36 @@ select.input{appearance:none;-webkit-appearance:none;padding-right:32px;backgrou
   .wchip button{width:44px;height:44px}
 }
 
+
+/* ---------- 复审精修（round2）：一个强调色；正常状态安静，只有异常才上色；能省的底色都省掉 ---------- */
+.nav .count{background:transparent;color:var(--color-muted);font-weight:500;padding:0 2px;min-width:0}
+.nav .count.bad{color:var(--color-bad);font-weight:600}
+.grp-h .count.warn{background:var(--color-fill-2);color:var(--color-muted)}
+.row.bar::before{display:none}
+.st.ok{--s:transparent}
+.chip.rg{background:transparent;padding:0 2px}
+.pill{background:transparent;padding:0;height:22px}
+.pill.blocked{background:transparent}
+.chips.plats{column-gap:14px;row-gap:2px}
+.wchip{background:var(--color-fill-2);color:var(--color-fg)}
+.wchip button{color:var(--color-muted)}
+.wchip button:hover{background:var(--color-fill);color:var(--color-fg)}
+.vars button{background:var(--color-fill-2)}
+.vars button:hover{background:var(--color-fill)}
+.pend{border:0;background:var(--color-surface-2)}
+/* 有底部操作条时，提示条让到它上面，不压住「批准 / 确认」按钮 */
+:root:has(main .actionbar):not(:has(#layer .scrim)) .toasts{bottom:calc(104px + var(--tabbar-h) + env(safe-area-inset-bottom,0px))}
+.flow8 .chip.st{background:transparent;padding:0 2px}
+@media (max-width:760px){
+  .strip{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .strip a{padding:12px 10px;border-radius:var(--radius-md)}
+  .strip .v{font-size:24px}
+  .strip .l{font-size:var(--text-xs);white-space:nowrap}
+  .strip .l .ic{display:none}
+  .libsearch{max-width:none!important;flex-basis:100%!important}
+  :root:has(main .actionbar):not(:has(#layer .scrim)) .toasts{bottom:calc(150px + var(--tabbar-h))}
+}
+
 /* ---------- motion：少而顺滑，只在允许动效时 ---------- */
 @media (prefers-reduced-motion:no-preference){
   .btn,.opt,.plat,.seg button,.nav a,.row.click,.qitem,.cover .img,.pend,.tabs [role=tab],.toc a,.tpl-list button,.rcard,.strip a{transition:background-color var(--dur) var(--ease-out),color var(--dur) var(--ease-out),box-shadow var(--dur) var(--ease-out),opacity var(--dur) var(--ease-out)}
@@ -1170,7 +1198,7 @@ function navOn(v){return v==='detail'?from:v}
 function badges(k){
   if(k==='review'){const n=countReview();return n?`<span class="count warn" aria-label="${n} 条待审核">${n}</span>`:''}
   if(k==='publish'){const j=allJobs(),f=j.filter(x=>x.s==='fail').length,c=j.filter(x=>x.s==='confirm').length;
-    return (f?`<span class="count bad" aria-label="${f} 个失败">${f}</span>`:'')+(c?`<span class="count warn" aria-label="${c} 个待你点发布">${c}</span>`:'')}
+    return f+c?`<span class="count ${f?'bad':'warn'}" aria-label="${f} 个失败，${c} 个待你点发布">${f+c}</span>`:''}
   return '';
 }
 function renderNav(v){
@@ -1205,8 +1233,8 @@ function vDashboard(){
   <section class="hero">
     <div class="ph">
       <div><div class="eyebrow">11 月 26 日 · 周四</div><h1>早上好，时予清</h1>
-      <p>今天有 <b class="num">${reviews.length}</b> 条等你审核，<b class="num">${confirms.length}</b> 个平台等你点发布${fails.length?`，<b style="color:var(--color-bad)">${fails.length} 个出错</b>`:''}。</p></div>
-      <div class="hstack"><span class="xs muted hide-m">随时按 <kbd>⌘</kbd> <kbd>K</kbd> 跳转</span><a class="btn primary" href="#new">${I('plus')}上传新内容</a></div>
+      <p>今天有 <b class="num">${reviews.length}</b> 条等你审核，<b class="num">${confirms.length}</b> 个平台等你点发布${fails.length?`，<b style="color:var(--color-bad);white-space:nowrap">${fails.length} 个出错</b>`:''}。</p></div>
+      <div class="hstack"><a class="btn primary" href="#new">${I('plus')}上传新内容</a></div>
     </div>
     <nav class="strip" aria-label="进度摘要">
       <a href="#publish"><span class="v bad"><span data-tick="${fails.length}">${fails.length}</span></span><span class="l">${I('alert','sm')}出错</span></a>
@@ -1219,7 +1247,7 @@ function vDashboard(){
   <div class="grid g-side">
     <div class="grid">
       <section class="card" aria-labelledby="todo-h">
-        <div class="card-h"><h2 id="todo-h">需要你处理</h2><span class="meta">按紧急程度排</span></div>
+        <div class="card-h"><h2 id="todo-h">需要你处理</h2></div>
         ${fails.length?`<div class="grp-h">${I('alert','sm')}出错<span class="count bad">${fails.length}</span></div>
         <div class="rows">${fails.map(j=>`<div class="row bar bad"><div class="t"><b>${P[j.p].name} 登录已过期</b><span>「${esc(j.item.title)}」上传失败。重新登录后自动重试；也可以先手动发。</span></div>
           <div class="acts"><a class="btn sm" href="#accounts">${I('qr','sm')}重新登录</a><button class="btn sm" data-manual="${j.item.id}:${j.p}">${I('folder','sm')}我手动发</button></div></div>`).join('')}</div>`:''}
@@ -1495,7 +1523,8 @@ function treeHtml(i){return `<ul class="tree"><li class="root">${I('file','sm')}
 function libRows(){
   const list=libList();
   if(!list.length) return `<div class="empty"><div class="bigic" style="color:var(--color-muted)">${I('search')}</div><b>没有符合条件的内容</b><p>${libQuery?`标题里没有「${esc(libQuery)}」。`:'换个筛选试试。'}</p><button class="btn" data-libclear>清除筛选</button></div>`;
-  const pills=i=>`<div class="chips">${Object.entries(i.jobs).filter(([,s])=>s!=='off').map(([p])=>pill(p,effJob(i,p))).join('')}</div>`;
+  const pills=i=>{const on=Object.keys(i.jobs).filter(p=>i.jobs[p]!=='off'),bl=on.filter(p=>effJob(i,p)==='blocked'),ok=on.filter(p=>effJob(i,p)!=='blocked');
+    return `<div class="chips plats">${ok.map(p=>pill(p,effJob(i,p))).join('')}</div>${bl.length?`<div class="blockline xs" style="margin-top:4px">${I('lock','sm')}<span>国内拦截 ${bl.length} 个：${bl.map(p=>P[p].name).join('、')}</span></div>`:''}`};
   const act=i=>i.status==='review'?`<button class="btn sm" data-goreview="${i.id}">去审核</button>`:Object.values(i.jobs).includes('fail')?`<a class="btn sm" href="#publish">去处理</a>`:'';
   return `<div class="tblwrap"><table class="tbl">
     <thead><tr><th style="width:44px"><span class="sr">展开</span></th><th>内容</th><th>类型 · 画幅</th><th>主题</th><th>区域</th><th>各平台</th><th>状态</th><th><span class="sr">操作</span></th></tr></thead>
@@ -1519,10 +1548,9 @@ function vLibrary(){
   return `
   <div class="ph"><div><h1>内容库</h1><p>每条源素材是唯一源头，派生的成片、播客、长文和各平台发布都挂在下面。</p></div><a class="btn primary" href="#new">${I('plus')}上传新内容</a></div>
   <div class="hstack" style="margin-bottom:12px;gap:8px">
-    <div style="position:relative;flex:1;min-width:200px;max-width:320px"><input class="input" type="search" placeholder="搜标题" aria-label="搜标题" data-libq value="${esc(libQuery)}" style="padding-left:34px"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--color-muted);display:flex">${I('search')}</span></div>
+    <div class="libsearch" style="position:relative;flex:1;min-width:200px;max-width:320px"><input class="input" type="search" placeholder="搜标题" aria-label="搜标题" data-libq value="${esc(libQuery)}" style="padding-left:34px"><span style="position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--color-muted);display:flex">${I('search')}</span></div>
     <div class="seg" role="radiogroup" aria-label="按区域">${regionSeg.map(([k,l])=>`<button role="radio" aria-checked="${libFilter===k}" data-lib="${k}">${l}</button>`).join('')}</div>
     <select class="input" style="width:auto" aria-label="按状态" data-libst>${[['all','全部状态'],['review','待审核'],['publishing','发布中'],['fail','有失败'],['done','已发布'],['gen','生成中']].map(([k,l])=>`<option value="${k}" ${libStatus===k?'selected':''}>${l}</option>`).join('')}</select>
-    <span class="xs muted">示例数据</span>
   </div>
   <div class="card" data-liblist>${libRows()}</div>
   <p class="xs muted" style="margin-top:8px">平台标识：橙色实心点 = 国内，青色空心圈 = 海外；${I('check','sm')} 已发布 · ${I('hand','sm')} 待你点 · ${I('upload','sm')} 上传中 · ${I('alert','sm')} 失败 · ${I('lock','sm')} 合规拦截 · ${I('eye','sm')} 待审。</p>`;
@@ -1677,7 +1705,7 @@ function vDetail(){
     <a class="crumb" href="#${from}">${I('back','sm')}${backTo}</a>
     <h1 style="margin-top:4px">${esc(i.title)}</h1>
     <p>${TYPES[i.type]} · ${esc(i.topic)} · <span class="num">${i.date}</span></p>
-    <div class="chips" style="margin-top:8px">${rgChips(i.regions)}${i.type==='text'?'':`<span class="chip">${i.orient==='h'?'横屏 16:9':'竖屏 9:16'}</span>`}<span class="idtag" title="源头 ID">源头 ${i.src}</span><span class="chip st ok">${I('lock','sm')}原始素材未改动</span>${itemChip(i.status)}</div>
+    <div class="chips" style="margin-top:8px">${rgChips(i.regions)}${i.type==='text'?'':`<span class="chip">${i.orient==='h'?'横屏 16:9':'竖屏 9:16'}</span>`}${itemChip(i.status)}</div>
   </div></div>
   <details class="fold card card-b sumline" style="margin-bottom:16px;flex-direction:column">
     <summary>${I('chev','chev')}<span>${n} 个平台 · ${c.state==='ok'?'合规通过':c.state==='bad'?'国内已拦截':'仅海外'}</span>${c.state==='bad'?I('lock','sm'):''}</summary>
@@ -1795,7 +1823,7 @@ function vPublish(){
   return `
   <div class="ph"><div><h1>发布中心</h1><p>批准之后的每一个平台任务。自动的不用管，标橙色的要你点一下；任何一个卡住，都可以「我手动发」。</p></div>
     <div class="seg" role="radiogroup" aria-label="视图"><button role="radio" aria-checked="${pubView==='list'}" data-pubview="list">${I('list','sm')} 列表</button><button role="radio" aria-checked="${pubView==='cal'}" data-pubview="cal">${I('cal','sm')} 周日历</button></div></div>
-  <div class="card card-b" style="margin-bottom:16px;padding:12px 16px"><div class="flow8" aria-label="任务状态流">${FLOW8.slice(0,6).map((s,k)=>`${k?'<span class="arrow" aria-hidden="true">→</span>':''}${stChip(s)}`).join('')}<span class="arrow" aria-hidden="true">/</span>${stChip('fail')}${stChip('blocked')}</div></div>
+  <div class="flow8 hide-m" aria-label="任务状态流" style="margin:-8px 0 20px">${FLOW8.slice(0,6).map((s,k)=>`${k?'<span class="arrow" aria-hidden="true">→</span>':''}${stChip(s)}`).join('')}<span class="arrow" aria-hidden="true">·</span>${stChip('fail')}${stChip('blocked')}</div>
   <div class="grid g-side">
     <div style="min-width:0">
       ${pubView==='list'?list+(blocked.length?`<details class="fold card" style="margin-bottom:12px"><summary class="sumpad">${I('chev','chev')}${I('lock','sm')}合规拦截 · 不会发布（${blocked.length}）</summary>${blocked.map(j=>`<div class="job"><div class="pname">${P[j.p].name}${rgChip(P[j.p].region)}</div><div class="what"><a href="#detail" data-open="${j.item.id}" style="text-decoration:none;font-weight:500">${esc(j.item.title)}</a><span>${esc(comp(j.item).reasons.join('；'))}</span></div><div class="acts">${stChip('blocked')}</div></div>`).join('')}</details>`:'')
@@ -1883,8 +1911,8 @@ function vAccounts(){
         <div class="rows">${need.map(([k,s,c,d])=>`<div class="row bar ${c}"><div class="t"><b>${P[k].name} ${rgChip(P[k].region)}</b><span>${esc(d)}</span></div><span class="chip st ${c}">${I('alert','sm')}${s}</span>
           <div class="acts">${c==='bad'?`<button class="btn sm primary" data-toast="已打开扫码登录（示例）">${I('qr','sm')}扫码登录</button>`:`<button class="btn sm" data-guide="${k}">去确认${I('chev','sm')}</button><button class="btn sm" data-toast="已切到「复制排版」：生成后一键复制，粘进公众号编辑器">先用复制排版</button>`}</div></div>`).join('')}</div></section>
       <div class="grid g2">
-        <section class="card"><div class="card-h"><h2>${rgChip('cn')} 国内平台</h2><span class="meta">${okList('cn').length} 个正常</span></div><div class="rows">${okList('cn').map(crow).join('')}</div></section>
-        <section class="card"><div class="card-h"><h2>${rgChip('os')} 海外平台</h2><span class="meta">${okList('os').filter(a=>a[2]==='ok').length} 个正常</span></div><div class="rows">${okList('os').map(crow).join('')}</div></section>
+        <section class="card"><div class="card-h"><h2><span class="dot cn" aria-hidden="true"></span>国内平台</h2><span class="meta">${okList('cn').length} 个正常</span></div><div class="rows">${okList('cn').map(crow).join('')}</div></section>
+        <section class="card"><div class="card-h"><h2><span class="dot os" aria-hidden="true"></span>海外平台</h2><span class="meta">${okList('os').filter(a=>a[2]==='ok').length} 个正常</span></div><div class="rows">${okList('os').map(crow).join('')}</div></section>
       </div>
     </div>
     <div class="grid">
