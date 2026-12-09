@@ -604,6 +604,7 @@ body:has(#layer .scrim) .toasts{top:24px;bottom:auto}
   .tpl-wrap:not([data-open="true"]) .tpl-ed{display:none}
   .tpl-wrap[data-open="true"] .tpl-listcol{display:none}
   .tpl-back{display:inline-flex}
+  .hide-phone{display:none!important}
   .acct-row{grid-template-columns:minmax(0,1fr) auto}
   .acct-row .c-note{grid-column:1/-1;order:3}
   .scrim{place-items:end stretch;padding:0}
@@ -1047,7 +1048,7 @@ function vDashboard(){
   let k=0;
   return `
   <div class="head bf"><div><div class="eyebrow">11 月 26 日 · 周四</div><h1>早上好，时予清</h1><p>今天有 ${reviews.length} 条等你审核，${confirms.length} 个平台等你点发布${fails.length?`，${fails.length} 个出错`:''}。</p></div>
-    <a class="btn primary lg" href="#new">${ic('plus')}上传新内容</a></div>
+    <a class="btn primary lg hide-phone" href="#new">${ic('plus')}上传新内容</a></div>
   <nav class="pulse bf" style="--i:1" aria-label="进度摘要">
     <a href="#publish" class="${fails.length?'p-alert':''}"><span class="v num" data-tick="${fails.length}" data-tick-key="d-fail">${fails.length}</span><span class="l">${ic('alert')}出错</span></a>
     <a href="#review" class="p-pending"><span class="v num" data-tick="${reviews.length}" data-tick-key="d-rev">${reviews.length}</span><span class="l">${ic('eye')}待审核</span></a>
