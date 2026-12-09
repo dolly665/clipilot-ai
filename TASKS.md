@@ -28,7 +28,7 @@
 | 第二阶段 · 公众号草稿箱接口 | 转给 B | 12-09 起图文平台连接器归 B |
 | 音频 / 节目类配 B roll | 暂缓 | 用户 2026-11-27：先不考虑 B roll |
 | agent 团队：`/pm` skill + 11 个角色 agent | 完成 | `.claude/skills/pm/`、`.claude/agents/`；两个会话合并后都能用 |
-| 原型 UI/UX 评审两轮 + 3 个风格版本 | 进行中 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
+| 原型 UI/UX 评审两轮 + 3 个风格版本 | 等用户 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
 | 设计系统 + 应用外壳（用户选定风格后） | 待办 | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
 | A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 待办 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
 | 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
