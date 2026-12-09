@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHead } from "@/components/PageHead";
 import { Icon, RegionMark, StatusDot, buttonClass, type IconName } from "@/components/ui/index";
+import { blockReasonText } from "@/domain/compliance";
 import { isPlatformKey, METHOD_LABEL, PLATFORMS } from "@/domain/platforms";
 import { prisma } from "@/server/app";
 import { publishRunner } from "@/server/publish/runner";
@@ -57,65 +58,59 @@ export default async function PublishPage() {
           const auto = ready.has(j.platform);
           const manualOnly = j.status === "approved" && !auto;
           const sub = [p ? METHOD_LABEL[p.method] : null, j.status === "compliance_blocked" ? null : `排期 ${fmt(j.scheduledAt)}`].filter(Boolean).join(" · ");
-          const reason = j.status === "compliance_blocked" ? j.blockReason : j.error;
+          const reason = j.status === "compliance_blocked" ? blockReasonText(j.blockReason, readDraft(j.source).topic) : j.error;
           return (
-            <div className="row" key={j.id} style={{ alignItems: "flex-start", flexWrap: "wrap" }}>
-              <div style={{ width: 168, flex: "none", display: "flex", flexDirection: "column", gap: 4 }}>
-                <span className="hstack" style={{ gap: 8 }}>
-                  <b>{p?.name ?? j.platform}</b>
+            <div className="job" key={j.id}>
+              <div className="pname">
+                <span className="hstack">
+                  <span>{p?.name ?? j.platform}</span>
                   {p && <RegionMark region={p.region} />}
                 </span>
                 {manualOnly ? <StatusDot tone="wait">{runner.hasConnector(j.platform) ? "账号未连接，等你手动发" : "等你手动发"}</StatusDot> : <StatusDot entity="job" status={j.status} />}
               </div>
-              <div className="t" style={{ flex: "1 1 220px" }}>
-                <Link href={`/library/${j.sourceId}`} style={{ color: "inherit", textDecoration: "none", fontWeight: 500 }}>{readDraft(j.source).title || j.source.originalName}</Link>
+              <div className="what">
+                <Link href={`/library/${j.sourceId}`}>{readDraft(j.source).title || j.source.originalName}</Link>
                 <span>{sub}</span>
                 {j.url && (
-                  <a href={j.url} target="_blank" rel="noreferrer" className="xs" style={{ display: "block", wordBreak: "break-all" }}>
+                  <a href={j.url} target="_blank" rel="noreferrer" className="xs" style={{ wordBreak: "break-all" }}>
                     {j.url}
                   </a>
                 )}
-                {reason && (
-                  <span style={{ color: j.status === "failed" ? "var(--fail)" : undefined, display: "flex", gap: 6, alignItems: "flex-start" }}>
-                    {j.status === "failed" && <Icon name="alert" />}
-                    {reason}
-                  </span>
-                )}
+                {reason &&
+                  (j.status === "failed" ? (
+                    <div className="reason">
+                      <Icon name="alert" size="sm" />
+                      {reason}
+                    </div>
+                  ) : (
+                    <span>{reason}</span>
+                  ))}
               </div>
-              {j.status !== "compliance_blocked" && (
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center" }}>
-                  <JobActions jobId={j.id} status={j.status} auto={auto} />
-                </div>
-              )}
+              <div className="acts">{j.status !== "compliance_blocked" && <JobActions jobId={j.id} status={j.status} auto={auto} />}</div>
             </div>
           );
         });
         if (g.fold)
           return (
-            <details className="card" key={g.key} style={{ marginBottom: 12, overflow: "hidden" }}>
-              <summary className="card-h" style={{ listStyle: "none", cursor: "pointer" }}>
-                <h2>
-                  <Icon name={g.icon} />
-                  {g.title}
-                </h2>
-                <span className="hstack">
-                  {count}
-                  <Icon name="chevd" size="sm" />
-                </span>
+            <details className="fold card" key={g.key} style={{ marginBottom: 12, overflow: "hidden" }}>
+              <summary className="sumpad">
+                <Icon name="chev" className="chev" />
+                <Icon name={g.icon} size="sm" />
+                {g.title}
+                <span className="spacer" />
+                {count}
               </summary>
-              <div className="rows">{rows}</div>
+              {rows}
             </details>
           );
         return (
           <section className="card" key={g.key} style={{ marginBottom: 12, overflow: "hidden" }}>
-            <div className="card-h">
-              <h2>
-                <Icon name={g.icon} />
-                {g.title}
-              </h2>
+            <div className="grp-h">
+              <Icon name={g.icon} size="sm" />
+              {g.title}
               {count}
             </div>
-            <div className="rows">{rows}</div>
+            {rows}
           </section>
         );
       })}

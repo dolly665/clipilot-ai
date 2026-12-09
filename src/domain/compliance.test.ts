@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decidePlatforms, defaultRegions, DEFAULT_SENSITIVE_WORDS, scanSensitive } from "./compliance";
+import { decidePlatforms, defaultRegions, DEFAULT_SENSITIVE_WORDS, scanSensitive, blockReasonText } from "./compliance";
 import { availablePlatforms, defaultPlatforms } from "./defaults";
 import { PLATFORMS } from "./platforms";
 import type { Topic } from "./types";
@@ -79,5 +79,10 @@ describe("defaultRegions", () => {
     expect(defaultRegions("修行", [])).toEqual(["os"]);
     expect(defaultRegions("生活", [{ word: "鬼", start: 0, end: 1 }])).toEqual(["os"]);
     expect(defaultRegions("生活", [])).toEqual(["cn", "os"]);
+  });
+  it("拦截原因的中文说法", () => {
+    expect(blockReasonText("topic", "修行")).toBe("主题「修行」只发海外");
+    expect(blockReasonText("sensitive")).toContain("敏感词");
+    expect(blockReasonText(null)).toBe("国内合规检查没过");
   });
 });

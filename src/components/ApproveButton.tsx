@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { approve } from "@/app/actions";
+import { Icon } from "@/components/ui/icons";
 import { METHOD_LABEL, PLATFORMS, type PlatformKey } from "@/domain/platforms";
 
 function toLocalInput(d: Date) {
@@ -18,12 +19,15 @@ export function ApproveButton({ id, title, platforms, defaultAt }: { id: string;
 
   return (
     <>
-      <button className="btn primary" disabled={platforms.length === 0} onClick={() => setOpen(true)}>一键批准</button>
+      <button className="btn primary" disabled={platforms.length === 0} onClick={() => setOpen(true)}>
+        <Icon name="check" />
+        一键批准
+      </button>
       {open && (
         <div className="scrim" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="approve-title">
             <h3 id="approve-title">批准「{title}」</h3>
-            <p style={{ color: "var(--muted)", margin: "0 0 12px" }}>会生成 {platforms.length} 个发布任务：</p>
+            <p className="muted">会生成 {platforms.length} 个发布任务：</p>
             <div className="row-list">
               {platforms.map((k) => (
                 <div key={k}>
@@ -31,12 +35,12 @@ export function ApproveButton({ id, title, platforms, defaultAt }: { id: string;
                 </div>
               ))}
             </div>
-            <div className="field" style={{ margin: "14px 0 0" }}>
+            <div className="field">
               <label htmlFor="when">发布时间</label>
-              <input id="when" type="datetime-local" className="textin" style={{ fontSize: 14 }} value={when} onChange={(e) => setWhen(e.target.value)} />
+              <input id="when" type="datetime-local" className="input" value={when} onChange={(e) => setWhen(e.target.value)} />
               <span className="hint">接好自动发布的平台到点自动发；其他平台会在发布中心提醒你手动发。</span>
             </div>
-            {error && <p style={{ color: "var(--bad)" }}>{error}</p>}
+            {error && <p className="reason" role="alert">{error}</p>}
             <div className="actions">
               <button className="btn" onClick={() => setOpen(false)}>再看看</button>
               <button

@@ -35,6 +35,13 @@ export function scanSensitive(text: string, words: readonly string[]): Sensitive
 }
 
 export type BlockReason = "topic" | "sensitive";
+
+/** 发布任务 blockReason 的中文说法（库里存的是代码） */
+export function blockReasonText(reason: string | null | undefined, topic?: string): string {
+  if (reason === "topic") return topic ? `主题「${topic}」只发海外` : "主题只发海外";
+  if (reason === "sensitive") return "命中敏感词，国内不发";
+  return reason || "国内合规检查没过";
+}
 export type PlatformDecision =
   | { key: PlatformKey; state: "on" }
   | { key: PlatformKey; state: "off"; why: "not_selected" | "region_off" | "tbd" }

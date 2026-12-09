@@ -52,11 +52,9 @@ export default async function ManuscriptsPage({ searchParams }: { searchParams: 
           </div>
         ) : (
           <>
-            <div className="card-h">
-              <h2>
-                <Icon name="draft" />
-                {q ? `搜「${q}」` : "最近改过的在最上面"}
-              </h2>
+            <div className="grp-h">
+              <Icon name="draft" size="sm" />
+              {q ? `搜「${q}」` : "最近改过的在最上面"}
               <span className="count">{rows.length}</span>
             </div>
             <div className="rows">
@@ -73,7 +71,7 @@ export default async function ManuscriptsPage({ searchParams }: { searchParams: 
                         {charCount(m.body)} 字 · v{m.version} · {s.textMode === "polish" ? "已润色" : "原样"} · {m.createdAt.toLocaleDateString("zh-CN")}
                       </span>
                     </div>
-                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end", alignItems: "center" }}>
+                    <div className="acts" style={{ alignItems: "center" }}>
                       <StatusDot entity="source" status={s.status} />
                       <CopyButton text={m.body} label="复制底稿" />
                       <Link className={buttonClass("secondary", "sm")} href={href}>
