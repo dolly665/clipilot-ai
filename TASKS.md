@@ -29,8 +29,8 @@
 | 音频 / 节目类配 B roll | 暂缓 | 用户 2026-11-27：先不考虑 B roll |
 | agent 团队：`/pm` skill + 11 个角色 agent | 完成 | `.claude/skills/pm/`、`.claude/agents/`；两个会话合并后都能用 |
 | 原型 UI/UX 评审两轮 + 3 个风格版本 | 等用户 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
-| 设计系统 + 应用外壳（用户选定风格后） | 待办 | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
-| A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 待办 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
+| 设计系统 + 应用外壳（D 风格） | 完成 7642e55，已通知 B、C | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
+| A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 下一步 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
 | 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
 | 火山引擎语音识别真实验证 + 真视频端到端 | 等用户 | 要火山引擎密钥和一条真视频，在用户本机跑 |
 | 国内播客 RSS（小宇宙、喜马拉雅） | 等用户 | 要用户选阿里云 OSS 还是腾讯云 COS |
