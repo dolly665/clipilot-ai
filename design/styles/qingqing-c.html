@@ -74,7 +74,7 @@
   --color-ring:#CDB8FF;
   --shadow-soft:0 1px 2px rgb(0 0 0 / .3),0 8px 24px rgb(0 0 0 / .25);
   --shadow-lift:0 2px 4px rgb(0 0 0 / .35),0 16px 40px rgb(0 0 0 / .35);
-  --grad-warm:linear-gradient(120deg,#4A2A2C 0%,#46352A 35%,#3A2F55 70%,#21413A 100%);
+  --grad-warm:linear-gradient(120deg,#4A2A2E 0%,#44302E 35%,#3A2E52 75%,#30283F 100%);
   --grad-text:linear-gradient(90deg,#FF977A,#FFB08A,#CDB8FF,#FFBE7A,#FF977A);
   --scrim:rgb(10 4 10 / .6);
   color-scheme:dark}}
@@ -89,7 +89,7 @@
   --color-ring:#CDB8FF;
   --shadow-soft:0 1px 2px rgb(0 0 0 / .3),0 8px 24px rgb(0 0 0 / .25);
   --shadow-lift:0 2px 4px rgb(0 0 0 / .35),0 16px 40px rgb(0 0 0 / .35);
-  --grad-warm:linear-gradient(120deg,#4A2A2C 0%,#46352A 35%,#3A2F55 70%,#21413A 100%);
+  --grad-warm:linear-gradient(120deg,#4A2A2E 0%,#44302E 35%,#3A2E52 75%,#30283F 100%);
   --grad-text:linear-gradient(90deg,#FF977A,#FFB08A,#CDB8FF,#FFBE7A,#FF977A);
   --scrim:rgb(10 4 10 / .6);
   color-scheme:dark}
@@ -172,8 +172,8 @@ main{min-width:0;padding:32px max(32px,env(safe-area-inset-right,0px)) 64px max(
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .g-side{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
-.bento{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"hero hero todo todo" "bal type todo todo" "recent recent pod pod" "recent recent plat plat" "flow flow flow flow"}
-.b-hero{grid-area:hero}.b-todo{grid-area:todo}.b-bal{grid-area:bal}.b-type{grid-area:type}.b-recent{grid-area:recent}.b-pod{grid-area:pod}.b-plat{grid-area:plat}.b-flow{grid-area:flow}
+.bento{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"hero hero todo todo" "recent recent todo todo" "bal type pod plat" "flow flow flow flow"}
+.b-hero{grid-area:hero;align-self:start}.b-recent{align-self:start}.b-todo{grid-area:todo}.b-bal{grid-area:bal}.b-type{grid-area:type}.b-recent{grid-area:recent}.b-pod{grid-area:pod}.b-plat{grid-area:plat}.b-flow{grid-area:flow}
 
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--color-line-strong);background:var(--color-surface);color:var(--color-ink);font-weight:600;text-decoration:none;white-space:nowrap;line-height:1.2}
@@ -264,10 +264,11 @@ mark{background:var(--color-bad-soft);color:var(--color-bad);border-radius:4px;p
 .titem .row{flex:0 1 auto}
 
 /* progress pills (hero) */
-.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--color-surface);text-decoration:none;color:var(--color-ink);font-weight:600;box-shadow:var(--shadow-soft)}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px;max-width:440px}
+.pill{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--color-surface);text-decoration:none;color:var(--color-ink);font-weight:600;box-shadow:var(--shadow-soft)}
 .pill .n{font-size:var(--text-lg);font-weight:800}
 .pill:hover{box-shadow:var(--shadow-lift)}
+.pill.zero{box-shadow:none;background:color-mix(in srgb,var(--color-surface) 55%,transparent)}.pill.zero .n{color:var(--color-muted)}
 
 /* stat */
 .stat .v{font-size:var(--text-2xl);font-weight:800;line-height:1.2}
@@ -317,7 +318,11 @@ textarea.ta{resize:vertical;font-size:var(--text-sm)}
 .plat[aria-pressed="true"] .box{background:var(--color-coral-ink);border-color:var(--color-coral-ink);color:var(--color-surface)}
 .plat b{display:flex;gap:6px;align-items:center;font-weight:700}
 .plat .s{display:block;font-size:var(--text-xs);color:var(--color-muted)}
-.plat[disabled]{cursor:not-allowed;background:var(--color-surface-2);border-style:dashed}
+.plat[disabled]{cursor:not-allowed;background:transparent;border-style:dashed;color:var(--color-muted)}
+.plat[disabled] .box{border-style:dashed;color:var(--color-bad)}
+.plat[disabled] b{color:var(--color-muted)}
+.plat .box.lk{border:0}
+.tags .btn{white-space:normal;text-align:left}
 .plat[disabled] .s.lockr{color:var(--color-bad);font-weight:600}
 
 /* drop zone */
@@ -348,7 +353,7 @@ textarea.ta{resize:vertical;font-size:var(--text-sm)}
 .bar-spacer{height:24px}
 
 /* ---------- library ---------- */
-.lib-head,.lib-row{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,2.4fr) minmax(0,1fr) 128px;gap:12px;align-items:center}
+.lib-head,.lib-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.6fr) minmax(0,3fr) minmax(0,.8fr) 120px;gap:12px;align-items:center}
 .lib-head{padding:8px 20px;font-size:var(--text-xs);color:var(--color-muted);font-weight:600}
 .lib-item{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);margin-bottom:8px;box-shadow:var(--shadow-soft)}
 .lib-row{padding:12px 20px}
@@ -356,6 +361,8 @@ textarea.ta{resize:vertical;font-size:var(--text-sm)}
 .lib-row .ttl a:hover{color:var(--color-coral-ink);text-decoration:underline}
 .lib-row .meta{font-size:var(--text-xs);color:var(--color-muted)}
 .lib-row .lbl-m{display:none}
+.plats-c .pb .rtx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.plats-c{gap:4px}
 .lib-acts{display:flex;flex-direction:column;gap:4px;align-items:stretch}
 .tree{border-top:1px dashed var(--color-line);padding:12px 20px 16px 20px;display:flex;flex-direction:column;gap:4px}
 .tree .node{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0 6px 24px;position:relative;font-size:var(--text-sm)}
@@ -381,6 +388,8 @@ textarea.ta{resize:vertical;font-size:var(--text-sm)}
 .tabs [role=tab]{border:0;background:transparent;min-height:40px;padding:8px 14px;border-radius:14px;font-weight:600;color:var(--color-muted);display:inline-flex;align-items:center;gap:6px}
 .tabs [role=tab][aria-selected="true"]{background:var(--color-surface);color:var(--color-ink);box-shadow:var(--shadow-soft)}
 .sum-m{display:none}
+.panel-card{padding:20px}
+.panel-card>.pcard:last-child{margin-bottom:0}
 .ef{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 .ef .cnt{font-size:var(--text-xs);color:var(--color-muted);font-weight:500;margin-left:auto}
 .ef .cnt.over{color:var(--color-bad);font-weight:700}
@@ -403,7 +412,7 @@ textarea.ta{resize:vertical;font-size:var(--text-sm)}
 .article .lead{color:var(--color-muted);font-size:var(--text-sm);border-bottom:1px solid var(--color-line);padding-bottom:12px}
 .article p{margin:8px 0}
 .article blockquote{margin:16px 0;padding:12px 16px;background:var(--color-coral-soft);border-radius:14px;font-weight:700}
-.article .shot{aspect-ratio:16/9;border-radius:12px;display:grid;place-items:center;font-size:var(--text-xs);color:var(--color-muted);background:repeating-linear-gradient(45deg,var(--color-surface-2) 0 12px,var(--color-cream) 12px 24px);margin:12px 0}
+.article .shot{aspect-ratio:16/9;max-height:168px;width:100%;border-radius:12px;display:grid;place-items:center;font-size:var(--text-xs);color:var(--color-muted);background:repeating-linear-gradient(45deg,var(--color-surface-2) 0 12px,var(--color-cream) 12px 24px);margin:12px 0}
 .article .foot{margin-top:24px;padding-top:12px;border-top:1px solid var(--color-line);font-size:var(--text-sm);color:var(--color-muted)}
 .wave{display:flex;align-items:center;gap:2px;height:64px;margin:12px 0}
 .wave i{flex:1;border-radius:2px;background:linear-gradient(180deg,var(--color-coral),var(--color-os));opacity:.8;min-width:1px}
@@ -522,13 +531,15 @@ textarea.tpl-ed{width:100%;min-height:340px;border:1.5px solid var(--color-line-
 .rc input{margin-top:4px;accent-color:var(--color-coral-ink);width:18px;height:18px;flex:none}
 .rc b{display:block}
 .rc span{font-size:var(--text-xs);color:var(--color-muted)}
-.mini{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-line)}
-.mini:last-child{border-bottom:0}
-.mini .mt{width:64px;aspect-ratio:16/9;border-radius:8px;flex:none;background:linear-gradient(135deg,#E07A5F,#8E6BD8)}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;border:1px solid var(--color-line);border-radius:var(--radius-md);padding:8px 12px}
+.mini{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.mini .ck{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--color-ok-soft);color:var(--color-ok);margin-top:1px}
+.mini .mt{width:36px;aspect-ratio:16/9;border-radius:5px;flex:none;margin-top:2px}
 .mini .t{flex:1;min-width:0}
 .mini .t b{display:block;font-size:var(--text-sm);overflow-wrap:anywhere}
-.mini .t span{font-size:var(--text-xs);color:var(--color-muted);overflow-wrap:anywhere}
-#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
+.mini .t span{font-size:var(--text-xs);color:var(--color-muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.modal .rows.tight>*{padding:8px 0}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px);pointer-events:none}
 .toast{pointer-events:auto;display:flex;gap:12px;align-items:center;background:var(--color-ink);color:var(--color-cream);padding:10px 12px 10px 18px;border-radius:999px;box-shadow:var(--shadow-lift);font-weight:600;max-width:100%}
 .toast button{border:0;background:var(--color-cream);color:var(--color-ink);border-radius:999px;min-height:36px;padding:4px 14px;font-weight:800}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
@@ -553,7 +564,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 @keyframes shine{0%{background-position:0 0}50%{background-position:100% 100%}100%{background-position:0 0}}
 @keyframes marquee{to{transform:translateX(calc(-100% - 12px))}}
 @keyframes blur-fade{from{opacity:0;filter:blur(6px);transform:translateY(8px)}to{opacity:1;filter:none;transform:none}}
-@keyframes toast-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes toast-in{from{opacity:0;transform:translateY(-8px)}}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}
 @keyframes flash{0%{outline-color:var(--color-bad)}100%{outline-color:transparent}}
 
@@ -561,7 +572,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 @media (max-width:1200px){
   .tpl{grid-template-columns:240px minmax(0,1fr)}
   .tpl .tpl-side{grid-column:2}
-  .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hero todo" "bal todo" "type pod" "recent recent" "plat plat" "flow flow"}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"hero todo" "recent todo" "bal type" "pod plat" "flow flow"}
   .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:1100px){
@@ -593,13 +604,19 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
   .tabbar .badge{min-width:20px;height:20px;font-size:11px}
   .b-recent .rows>*{flex-wrap:wrap}
   .b-recent .rows .tags{justify-content:flex-start!important}
+  .b-recent .rows .t{flex:1 1 100%}
+  .toolbar .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .toolbar .seg button{flex:none}
+  .b-hero{padding:20px}
+  .b-hero .btn.big{width:100%}
+  .pills{max-width:none}
   main{padding:20px max(16px,env(safe-area-inset-right,0px)) calc(var(--tab-h) + 40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .head{margin-bottom:16px}
   .head h1{font-size:var(--text-xl)}
   .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "todo" "recent" "bal" "type" "pod" "plat" "flow"}
   .g2,.g3,.cmp{grid-template-columns:minmax(0,1fr)}
   .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .card{padding:16px;border-radius:var(--radius-md)}
+  .card,.panel-card{padding:16px;border-radius:var(--radius-md)}
   .actbar{bottom:calc(var(--tab-h) + 8px + env(safe-area-inset-bottom,0px))}
   .actbar .btn{flex:1 1 auto}
   .btn,.btn.sm,.opt,.seg button,.tabs [role=tab],.var,.tpl-list button,.nav a,.hitbtn,.wchip button{min-height:44px}
@@ -621,7 +638,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
   .scrim{align-items:end;padding:0}
   .modal{border-radius:var(--radius-xl) var(--radius-xl) 0 0;max-height:88vh;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
   .modal .actions .btn{flex:1 1 auto}
-  #toasts{bottom:calc(var(--tab-h) + 16px + env(safe-area-inset-bottom,0px))}
+  .minis{grid-template-columns:minmax(0,1fr)}
+  #toasts{top:calc(64px + env(safe-area-inset-top,0px))}
   .drop{padding:32px 16px}
   .rvc .top .thumb{display:none}
 }
@@ -733,7 +751,7 @@ let items=[
 items.forEach(i=>{i.when??={};i.links??={};i.prog??={};i.why??={}});
 const kindOf=i=>i.type==='audio'?'audio':i.type==='text'?'text':'video';
 const srcId=i=>`SRC-${String(i.id).padStart(4,'0')}`;
-function itemStatus(i){const v=Object.values(i.jobs);if(v.includes('gen'))return 'gen';if(v.includes('review'))return 'review';if(v.every(s=>['done','off','blocked'].includes(s)))return 'done';return 'publishing'}
+function itemStatus(i){const v=Object.values(i.jobs);if(!v.length)return 'gen';if(v.includes('gen'))return 'gen';if(v.includes('review'))return 'review';if(v.every(s=>['done','off','blocked'].includes(s)))return 'done';return 'publishing'}
 
 /* ---------- 上传示例（6 个） ---------- */
 const SAMPLES=[
@@ -819,7 +837,7 @@ function srcTag(mine,k){return mine?`<span class="src mine"><span aria-hidden="t
 function toast(msg,undo){
   const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>`;
   if(undo){const b=document.createElement('button');b.type='button';b.textContent='撤销';b.onclick=()=>{undo();t.remove()};t.appendChild(b)}
-  $('#toasts').appendChild(t);setTimeout(()=>t.remove(),undo?6000:2800);
+  const box=$('#toasts');while(box.children.length>=2)box.firstElementChild.remove();box.appendChild(t);setTimeout(()=>t.remove(),undo?6000:2800);
 }
 function copyText(txt,label){try{navigator.clipboard?.writeText(txt).catch(()=>{})}catch(e){}toast(`已复制${label||''}`)}
 const countReview=()=>items.filter(i=>itemStatus(i)==='review').length;
@@ -867,13 +885,18 @@ function navBadges(k){
     return `${f?`<span class="badge bad" aria-label="${f} 个失败">${f}</span>`:''}${c?`<span class="badge warn" aria-label="${c} 个待你点发布">${c}</span>`:''}`}
   return '';
 }
+function tabBadge(k){
+  if(k==='review'){const n=countReview();return n?`<span class="bdg"><span class="badge warn" aria-label="${n} 条待审核">${n}</span></span>`:''}
+  if(k==='publish'){const j=allJobs(),c=j.filter(x=>x.s==='confirm').length,f=j.filter(x=>x.s==='fail').length;return c+f?`<span class="bdg"><span class="badge ${f?'bad':'warn'}" aria-label="${f?`${f} 个失败，`:''}${c} 个待你点发布">${c+f}</span></span>`:''}
+  return '';
+}
 function activeNav(){return view==='detail'?from:view}
 function renderNav(){
   const a=activeNav();
   $('#nav').innerHTML=NAVG.map(([g,list])=>`<div class="navgrp"><div class="gl" aria-hidden="true">${g}</div>${list.map(([k,l,ic])=>`<a href="#${k}" class="${a===k?'on':''}" ${a===k?'aria-current="page"':''}><span class="ni" aria-hidden="true">${ic}</span><span class="lb">${l}</span>${navBadges(k)}</a>`).join('')}</div>`).join('');
   const more=['library','templates','accounts'].includes(a);
   const tb=[['dashboard','总览','⌂'],['new','上传','＋'],['review','审核','✓'],['publish','发布','↗']];
-  $('#tabbar').innerHTML=tb.map(([k,l,ic])=>`<a href="#${k}" class="${k==='new'?'up ':''}${a===k?'on':''}" ${a===k?'aria-current="page"':''}><span class="ti" aria-hidden="true">${ic}</span>${l}${navBadges(k)?`<span class="bdg">${navBadges(k)}</span>`:''}</a>`).join('')
+  $('#tabbar').innerHTML=tb.map(([k,l,ic])=>`<a href="#${k}" class="${k==='new'?'up ':''}${a===k?'on':''}" ${a===k?'aria-current="page"':''}><span class="ti" aria-hidden="true">${ic}</span>${l}${tabBadge(k)}</a>`).join('')
     +`<button type="button" class="${more?'on':''}" data-more aria-haspopup="dialog"><span class="ti" aria-hidden="true">⋯</span>更多</button>`;
   $$('[data-theme-toggle]').forEach(b=>{const d=isDark();b.textContent=d?'☀ 浅色':'☾ 深色';b.setAttribute('aria-label',d?'切换到浅色模式':'切换到深色模式')});
   $$('[data-motion-toggle]').forEach(b=>{b.textContent=motionOn?'动效：开':'动效：少';b.setAttribute('aria-pressed',String(motionOn));b.setAttribute('aria-label','动效和庆祝动画')});
@@ -896,7 +919,7 @@ function vDashboard(){
       <div class="eyebrow">11 月 26 日 · 周四</div>
       <h1 id="hi" style="font-size:var(--text-2xl);font-weight:800;margin-top:4px">早上好，<span class="gtext">时予清</span></h1>
       <p style="margin-top:4px">今天有 <b>${revs.length}</b> 条等你审核，<b>${confirms.length}</b> 个平台等你点发布。</p>
-      <nav class="pills" aria-label="进度摘要">${pills.map(([k,l,n,h,c])=>`<a class="pill" href="${h}"><span class="tag t-${c}">${icon(ST[k]?.i||'◌')}${l}</span><span class="n num">${n}</span></a>`).join('')}</nav>
+      <nav class="pills" aria-label="进度摘要">${pills.map(([k,l,n,h,c])=>`<a class="pill${n?'':' zero'}" href="${h}"><span class="tag t-${c}">${icon(ST[k]?.i||'◌')}${l}</span><span class="n num">${n}</span></a>`).join('')}</nav>
       <div class="row" style="margin-top:16px"><a class="btn primary big" href="#new">＋ 上传新内容</a></div>
     </section>
 
@@ -910,7 +933,7 @@ function vDashboard(){
 
     <section class="card b-bal bf" aria-labelledby="bal-h">
       <h2 id="bal-h">本月国内 / 海外 <small>目标约 1 : 1</small></h2>
-      <div class="grid g2" style="gap:8px">
+      <div class="grid" style="gap:8px;grid-template-columns:1fr 1fr">
         <div class="stat"><span class="v num" style="color:var(--color-cn)">9</span><span class="l">${rg('cn')} 发布</span></div>
         <div class="stat"><span class="v num" style="color:var(--color-os)">8</span><span class="l">${rg('os')} 发布</span></div>
       </div>
@@ -937,7 +960,7 @@ function vDashboard(){
     <section class="card b-plat bf" aria-labelledby="plat-h">
       <h2 id="plat-h">15 个平台 <a class="btn text sm" href="#accounts">管理 →</a></h2>
       <div class="marquee" aria-label="已接入的平台：${Object.values(P).map(x=>x.name).join('、')}"><div class="mq" aria-hidden="true">${marq}</div><div class="mq" aria-hidden="true">${marq}</div></div>
-      <p class="xs muted" style="margin-top:8px">${rg('cn')} 国内 11 个 · ${rg('os')} 海外 4 个</p>
+      <p class="xs muted" style="margin-top:8px">${rg('cn')} 11 个 · ${rg('os')} 4 个</p>
     </section>
 
     <details class="card b-flow bf flow" ${store.get('qq-flow','closed')==='open'?'open':''} data-flowdetails>
@@ -966,6 +989,7 @@ function availKeys(){
 function draftPlats(){if(!draft.plats){const d=draft.kind==='video'?DEFAULTS.video[draft.orient]:DEFAULTS[draft.kind];draft.plats=new Set(d);
   if(draft.type==='screen'){draft.plats.delete('xyz');draft.plats.delete('xmly')}
   if(draft.type==='vlog'){['gzh','xyz','xmly'].forEach(p=>draft.plats.delete(p))}}return draft.plats}
+function cutCount(st){return Object.values(LEVELS[st.level].c).reduce((a,b)=>a+b,0)-st.restored.size}
 function cutFinal(sample,st){const s=SAMPLES[sample];let t=s.finalS*LEVELS[st.level].f;st.restored.forEach(i=>t+=CUTS[i][3]);return Math.min(t,s.rawS)}
 function dtag(field){return `<span id="tag-${field}" class="row" style="gap:6px">${draft.edited.has(field)?`<span class="src mine"><span aria-hidden="true">●</span>你改过</span><button class="btn text sm" type="button" data-refield="${field}">恢复这一项</button>`:'<span class="src ai"><span aria-hidden="true">✦</span>AI 预填</span>'}</span>`}
 function draftJobs(){const locked=draftLocked(), s=draftPlats();let n=0,b=0;
@@ -1033,7 +1057,7 @@ function vNew(){
     return `<div class="field"><span class="lblrow">${label}</span>${note?`<span class="hint">${note}</span>`:''}<div class="plats">${list.map(k=>{const p=P[k];
       const lockC=p.region==='cn'&&lockedNow, dis=lockC||(p.region==='cn'&&cnOff)||(p.region==='os'&&osOff)||p.tbd, on=!dis&&plats.has(k);
       const why=p.tbd?'以后再定':lockC?'合规拦截':dis?'没选这个区域':METHOD[p.method];
-      return `<button class="plat" type="button" aria-pressed="${on}" data-plat="${k}" ${dis?`disabled aria-describedby="pw-${k}"`:''}><span class="box" aria-hidden="true">${on?'✓':''}</span><span><b>${lockC?LOCK:''}${p.name} ${rg(p.region)}</b><span class="s ${lockC?'lockr':''}" id="pw-${k}">${p.kind} · ${why}</span></span></button>`}).join('')}</div></div>`};
+      return `<button class="plat" type="button" aria-pressed="${on}" data-plat="${k}" ${dis?`disabled aria-describedby="pw-${k}"`:''}><span class="box${lockC?' lk':''}" aria-hidden="true">${lockC?LOCK:on?'✓':''}</span><span><b>${p.name} ${rg(p.region)}</b><span class="s ${lockC?'lockr':''}" id="pw-${k}">${p.kind} · ${why}</span></span></button>`}).join('')}</div></div>`};
   const why=t=>`<span class="why"><span aria-hidden="true">✦</span> AI 判断：${esc(t)}</span>`;
   let groups='';
   if(s.kind==='video')groups=group(`视频平台 ${dtag('plats')}`,p=>p.kind==='视频')+group('从视频派生',p=>p.kind!=='视频',draft.orient==='v'?'竖屏短视频默认不出长文和播客。':'');
@@ -1080,8 +1104,8 @@ function vNew(){
       <div class="field" style="margin-bottom:8px"><span class="why"><span aria-hidden="true">✦</span> AI 判断：${esc(platWhy)}</span></div>
       ${groups}
     </section>
-    <div class="actbar" role="region" aria-label="确认"><div class="t"><b>将发到 <span class="num">${n}</span> 个平台${b?` · 国内 <span class="num">${b}</span> 个被拦截`:''}</b><span>确认后清清开始生成，好了会进「审核」。</span></div>
-      <div class="row"><button class="btn" type="button" data-reset>恢复 AI 预填</button><button class="btn primary" type="button" data-start>确认，开始生成</button></div></div>
+    <div class="actbar" role="region" aria-label="确认"><div class="t"><b>将发到 <span class="num">${n}</span> 个平台${b?` · 国内 <span class="num">${b}</span> 个被拦截`:''}</b><span>${n?'确认后清清开始生成，好了会进「审核」。':'还没有能发的平台：选一个区域和平台。'}</span></div>
+      <div class="row"><button class="btn" type="button" data-reset>恢复 AI 预填</button><button class="btn primary" type="button" data-start ${n?'':'aria-disabled="true" data-toast="至少选一个能发的平台"'}>确认，开始生成</button></div></div>
     </div>
     <aside class="stack">
       <details class="card bf" open><summary style="cursor:pointer;font-weight:800;font-size:var(--text-base);min-height:40px;display:flex;align-items:center">接下来会生成什么</summary>
@@ -1267,7 +1291,7 @@ function asideHtml(i){
   const k=kindOf(i);
   return `<section class="card"><div class="poster ${k==='text'?'txt':i.orient==='v'?'v':''}"><span class="ttl">${esc(i.title)}</span>${k==='text'?'':'<span class="play" aria-hidden="true">▶</span>'}<span class="tc num">${esc(i.dur)}</span></div>
       <dl class="kv"><dt>源头 ID</dt><dd><span class="idc">${srcId(i)}</span></dd><dt>源文件</dt><dd class="xs">2026-${i.date}_${i.id}.${k==='text'?'md':k==='audio'?'m4a':'mov'}<br><span class="tag t-ok">${LOCK}原始素材未改动</span></dd>
-      ${k==='text'?'<dt>排版</dt><dd>原文不改 · 加小标题和金句</dd>':`<dt>${k==='audio'?'去口误':'粗剪'}</dt><dd>清清自动 · 删 142 处</dd><dt>字幕</dt><dd>${TRANSCRIPT[cid(i)]?'312 句':'—'}</dd>`}<dt>处理</dt><dd>${itemStatus(i)==='gen'?'生成中…':'全部完成'}</dd></dl></section>
+      ${k==='text'?'<dt>排版</dt><dd>原文不改 · 加小标题和金句</dd>':`<dt>${k==='audio'?'去口误':'粗剪'}</dt><dd>清清自动 · 删 ${cutCount(cs(i.id))} 处</dd><dt>字幕</dt><dd>${TRANSCRIPT[cid(i)]?'312 句':'—'}</dd>`}<dt>处理</dt><dd>${itemStatus(i)==='gen'?'生成中…':'全部完成'}</dd></dl></section>
     <section class="card"><h2>发布去向</h2><div class="rows">${Object.entries(i.jobs).filter(([,s])=>s!=='off').map(([p,s])=>`<div><div class="t"><b>${P[p].name} ${rg(P[p].region)}</b><span>${METHOD[P[p].method]}${whenLabel(i,p)?` · ${whenLabel(i,p)}`:''}</span></div>${p&&s==='blocked'?`<span class="tag t-bad">${LOCK}合规拦截</span>`:stTag(s)}</div>`).join('')}</div></section>
     <section class="card"><h2>国内合规</h2>${compl(i,{recheck:itemStatus(i)==='review'})}</section>`;
 }
@@ -1284,7 +1308,7 @@ function vDetail(){
     <section style="min-width:0">
       ${kindOf(i)!=='text'?`<div class="card" style="margin-bottom:16px">${titleBlock(i)}</div>`:''}
       <div class="tabs" role="tablist" aria-label="成品">${secs.map(([k,l])=>`<button role="tab" type="button" id="tab-${k}" aria-controls="panel" aria-selected="${tab===k}" tabindex="${tab===k?0:-1}" data-tab="${k}">${l}${k==='transcript'&&hitsN?` <span class="tag t-bad">${LOCK}${hitsN} 处标记</span>`:''}${k==='article'&&!hasJob(i,'gzh')?' <span class="tag t-plain">不发</span>':''}${k==='podcast'&&!hasJob(i,'xyz')&&!hasJob(i,'xmly')?' <span class="tag t-plain">不发</span>':''}</button>`).join('')}</div>
-      <div role="tabpanel" id="panel" aria-labelledby="tab-${tab}" class="bf">${secHtml(i,tab)}</div>
+      <div role="tabpanel" id="panel" aria-labelledby="tab-${tab}" class="card panel-card bf">${secHtml(i,tab)}</div>
       ${will.length?`<div class="actbar shine" role="region" aria-label="批准"><div class="t"><b>批准后发布到 ${will.length} 个平台${bl.length?` · 国内 ${bl.length} 个已拦截`:''}</b><span>${will.map(p=>P[p].name).join('、')}</span></div><button class="btn primary" type="button" data-approve="${i.id}">一键批准</button></div>`:''}
     </section>
   </div>`;
@@ -1399,9 +1423,9 @@ function vAccounts(){
       <p class="xs muted">删词后可以撤销。删词不会自动解锁已拦截的内容。</p></section>
   </div>
   <div class="grid g2">
-    <section class="card bf" aria-labelledby="ok-h"><h2 id="ok-h">连接正常 <small>${fine.length} 个</small></h2>
-      <h3 style="margin-top:4px">${rg('cn')} 国内</h3><div class="rows">${list('cn')}</div>
-      <h3 style="margin-top:16px">${rg('os')} 海外</h3><div class="rows">${list('os')}</div></section>
+    <section class="card bf" aria-labelledby="ok-h"><h2 id="ok-h">其他平台 <small>${fine.filter(a=>a[2]==='ok').length} 个正常 · ${fine.filter(a=>a[2]!=='ok').length} 个以后再开</small></h2>
+      <h3 style="margin-top:4px">${rg('cn')}</h3><div class="rows">${list('cn')}</div>
+      <h3 style="margin-top:16px">${rg('os')}</h3><div class="rows">${list('os')}</div></section>
     <div class="stack">
       <section class="card bf" aria-labelledby="rule-h"><h2 id="rule-h">自动选平台的规则 <small>目前固定；上传时可以逐条改</small></h2>
         <div class="rows"><div><div class="t"><b>横屏</b><span>B站、视频号、YouTube + 公众号、小宇宙、喜马拉雅</span></div></div><div><div class="t"><b>竖屏</b><span>抖音、小红书、视频号、YouTube Shorts</span></div></div><div><div class="t"><b>录屏教学</b><span>默认不发播客</span></div></div><div><div class="t"><b>Vlog</b><span>只发视频</span></div></div></div></section>
@@ -1427,7 +1451,7 @@ function keyOf(el){
 function openLayer(inner,label){
   if(!$('#layer').innerHTML)openerKey=keyOf(document.activeElement);
   $('#layer').innerHTML=`<div class="scrim" data-scrim><div class="modal" role="dialog" aria-modal="true" aria-labelledby="${label}" tabindex="-1">${inner}</div></div>`;
-  $('.app').inert=true;
+  $('.app').inert=true;$('#toasts').innerHTML='';
   const m=$('#layer .modal');(m.querySelector('[autofocus]')||m).focus();
 }
 function closeLayer(){
@@ -1456,16 +1480,16 @@ function productMinis(i){
   if(i.jobs.gzh==='review')out.push([null,'公众号长文',ARTICLE[c]?'约 2,400 字 · 模板 v3':'按模板生成']);
   if(i.jobs.xyz==='review'||i.jobs.xmly==='review')out.push([null,'播客版',`${i.dur} · 播客标准音量`]);
   if(k==='text')out.push([null,'知乎 · 图卡 · 微博 · 社区帖','4 + 6 张图卡，各自改写']);
-  return out.map(([bg,a,b])=>`<div class="mini">${bg?`<span class="mt" style="background:${bg}" aria-hidden="true"></span>`:'<span class="mt" style="background:var(--color-surface-2);display:grid;place-items:center;font-size:12px" aria-hidden="true">✓</span>'}<div class="t"><b>${esc(a)}</b><span>${esc(b)}</span></div></div>`).join('');
+  return `<div class="minis" role="list">${out.map(([bg,a,b])=>`<div class="mini" role="listitem">${bg?`<span class="mt" style="background:${bg}" aria-hidden="true"></span>`:'<span class="ck" aria-hidden="true">✓</span>'}<div class="t"><b>${esc(a)}</b><span title="${esc(b)}">${esc(b)}</span></div></div>`).join('')}</div>`;
 }
 function approveModal(id){
   const i=items.find(x=>x.id===id),{will,bl}=rvSummary(i);
   const comp=bl.length?`<div class="notice bad" style="margin-top:12px"><span class="nic">${LOCK}</span><div><b>国内 ${bl.length} 个平台已拦截</b><p>${bl.map(p=>P[p].name).join('、')}。批准不会解锁它们。</p></div></div>`:i.regions.includes('cn')?`<div class="notice ok" style="margin-top:12px"><span class="nic" aria-hidden="true">✓</span><div><b>国内合规已通过</b></div></div>`:`<div class="notice neutral" style="margin-top:12px"><span class="nic" aria-hidden="true">◎</span><div><b>仅海外</b></div></div>`;
-  openLayer(`<h3 id="mt">批准「${esc(i.title)}」</h3><p class="muted">最后看一眼要发出去的东西：</p>
+  openLayer(`<h3 id="mt">批准「${esc(i.title)}」</h3><p class="muted">最后看一眼要发出去的成品：</p>
     <div style="margin:8px 0 12px">${productMinis(i)}</div>
-    <p class="lblrow" style="margin-bottom:4px">会生成 ${will.length} 个发布任务</p>
-    <div class="rows">${will.map(p=>`<div><div class="t"><b>${P[p].name} ${rg(P[p].region)}</b><span>${METHOD[P[p].method]}</span></div>${isAuto(p)?tag('自动','ok','✓'):tag('最后由你点','warn','☞')}</div>`).join('')}</div>
     ${comp}<div style="margin-top:16px">${whenRadios('when')}</div>
+    <details style="margin-top:16px"><summary class="lblrow" style="cursor:pointer;min-height:44px">会生成 ${will.length} 个发布任务 <span class="xs muted" style="font-weight:500">自动 ${will.filter(isAuto).length} · 最后由你点 ${will.filter(p=>!isAuto(p)).length}</span></summary>
+    <div class="rows tight">${will.map(p=>`<div><div class="t"><b>${P[p].name} ${rg(P[p].region)}</b><span>${METHOD[P[p].method]}</span></div>${isAuto(p)?tag('自动','ok','✓'):tag('最后由你点','warn','☞')}</div>`).join('')}</div></details>
     <div class="actions"><button class="btn" type="button" data-close>再看看</button><button class="btn primary" type="button" data-doapprove="${id}" id="approve-go">批准，今晚 20:00 发</button></div>`,'mt');
 }
 function doApprove(id){
