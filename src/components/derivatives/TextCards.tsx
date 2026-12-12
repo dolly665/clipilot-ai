@@ -57,7 +57,7 @@ export function PostCard({ d, source, words, onSave, onRegenerate }: DerivativeP
           <div className="lab">
             <span>图卡</span>
           </div>
-          <CardDeck deck={{ cover: c.cover!, cards: c.cards! }} platform={pk} name={`${source.title}-${PLATFORMS[pk].name}`} signature={accountName(PLATFORMS[pk].region)} />
+          <CardDeck deck={{ cover: c.cover!, cards: c.cards! }} platform={pk} name={`${source.title}-${PLATFORMS[pk].name}`} signature={accountName(PLATFORMS[pk].region)} saveTo={pk === "xhsn" && draft.editable && !draft.dirty ? d.id : undefined} />
         </div>
       )}
     </CardShell>
