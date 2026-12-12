@@ -10,7 +10,7 @@
 | A · 开发 | 清清项目第一阶段规划 | `claude/admiring-clarke-2azzvz` | 应用开发和共用底层：视频/音频处理线（上传、粗剪、ASR、字幕、封面、音频配画面）、设置页（平台与规则、模板）、内容库、总览、上传页；**设计系统和应用外壳**（选定风格后的 `@theme` 变量、`src/app/globals.css`、`layout.tsx`、导航、`src/components/ui/` 通用组件）；共用底层 `src/server/ai/`、`prisma/`、`src/domain/types.ts`、`platforms.ts`；本机环境（`.env.example`、体检脚本）；国内播客 RSS；`registry.ts` 的结构；`design/` 原型和评审；`.claude/agents/`、`/pm` |
 | B · 文字与发布 | 公众号排版模板 | `ccr-64e9f40c-r2a7v6` | 文字输入线：底稿、润色、成文、长文排版、图文成品（`prompts/polish/`、`prompts/essay/`、`src/domain/polish/`、`src/domain/wechat/`、`templates/`、`.claude/skills/wechat-layout/`，以及底稿和文本流水线相关代码）；发布流程：审核页、底稿库、批准、发布中心、执行器（`runner.ts`、`types.ts`、`instrumentation.ts`）、PublishJob；**图文平台连接器**：公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖（复用 C 的浏览器框架），在 `registry.ts` 只加这些行 |
 | C · 视频自动发布 | 视频自动发布C | `claude/gallant-noether-96cxxq` | 视频平台发布：抖音 → B站 → 视频号 → 小红书视频的浏览器半自动连接器，YouTube / Shorts 连接器（含真频道接入）；**浏览器半自动通用框架**（`src/server/publish/browser/`：打开已登录浏览器、填表、停在发布前、退回手动），B 的图文平台也用它；在 `registry.ts` 只加视频平台的行。执行器、发布中心归 B；界面以 A 的设计系统为准 |
-| D · Codex | Codex（OpenAI） | `codex/<任务名>` | 待用户指派；只改 `TASKS.md`「D · Codex」一节写明的文件。规则见 `AGENTS.md` |
+| D · Codex | Codex（OpenAI） | `codex/doctor-backup` | 本机体检命令 `npm run doctor`、一键备份和恢复；只改 `TASKS.md`「D · Codex」一节写明的文件。规则见 `AGENTS.md` |
 
 - 只改自己范围里的文件。要动对方的文件，先在 `TASKS.md` 里写一条请求，交给对方做，或者等用户指派。
 - 范围变了（比如用户把一件事改派给另一个会话），由接手的会话改上面这张表。

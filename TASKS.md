@@ -31,7 +31,7 @@
 | 原型 UI/UX 评审两轮 + 3 个风格版本 | 等用户 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
 | 设计系统 + 应用外壳（D 风格） | 完成 7642e55，已通知 B、C | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
 | A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 完成 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
-| 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
+| 第 0 步：本机环境体检命令 | 已转给 D · Codex（12-12） | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
 | 火山引擎语音识别真实验证 + 真视频端到端 | 等用户 | 要火山引擎密钥和一条真视频，在用户本机跑 |
 | 国内播客 RSS（小宇宙、喜马拉雅） | 等用户 | 要用户选阿里云 OSS 还是腾讯云 COS |
 
@@ -57,6 +57,16 @@
 | 熟悉现有发布代码（执行器、YouTube 连接器、平台表） | 完成 | |
 | 浏览器半自动通用框架 `src/server/publish/browser/` | 待办 | B 的图文平台复用 |
 | 抖音连接器（浏览器半自动，停在发布前） | 待办 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
+
+## D · Codex（`codex/doctor-backup`）
+
+| 任务 | 状态 | 说明 |
+|---|---|---|
+| 本机体检命令 `npm run doctor` | 待办 | 新建 `scripts/doctor.ts`（tsx，Windows PowerShell 友好，不用 bash 命令）。逐项检查并用中文给出「通过 / 缺什么 / 怎么补」：Node ≥ 22；`.env` 是否存在、和 `.env.example` 比缺哪些键（只报键名，绝不打印值）；`AI_PROVIDER`/`ASR_PROVIDER` 是 fake 还是真服务，真服务时对应密钥是否填了；ffmpeg/ffprobe（含 `FFMPEG_PATH`）；字幕字体 `SUBTITLE_FONT`（默认 Microsoft YaHei，Windows 上查 `C:\Windows\Fonts`）；`DATA_DIR` 可写；数据库能连、表已建（没建提示 `npm run db:push`）；YouTube 是否已授权（读现有凭据逻辑，只报有没有）。全部通过退出码 0，有缺项退出码 1。纯检查逻辑放 `src/server/doctor.ts` 并写单元测试。|
+| 一键备份 `npm run backup` / 恢复 `npm run restore` | 待办 | 新建 `scripts/backup.ts`、`scripts/restore.ts`（逻辑放 `src/server/backup.ts` + 测试）。备份：把 SQLite 库（用 better-sqlite3 的 `backup()` 拿一致快照，别直接拷正在写的文件）和 `DATA_DIR` 里的素材、成品打包到 `backups/qingqing-YYYYMMDD-HHmm/`（目录形式即可，不加压缩依赖），写一个 manifest（文件数、大小、时间）。`.env` 不备份。恢复：列出可用备份，指定一个后先把当前数据另存一份再覆盖，需要 `--yes` 才执行。`backups/` 加进 `.gitignore`。|
+| README 加两条命令的说明 | 待办 | 只在 README「本机运行」后加一小节，不动其他段落。|
+
+只改上面写到的文件，外加 `package.json` 的 scripts 和 `.gitignore`。不改 `src/app/`、`src/server/publish/`、`src/server/ai/`、`prisma/schema.prisma`。
 
 ## 跨会话请求
 
