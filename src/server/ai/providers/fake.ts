@@ -124,8 +124,15 @@ function fakeResult({ task, user }: CompleteRequest): unknown {
     case "video-copy": {
       const title = /预填标题：(.*)/.exec(user)?.[1]?.trim() ?? "无题";
       const keys = [...between(user, "要写文案的平台（只写这几个）：", "<<<视频逐句稿").matchAll(/^- (\w+)：/gm)].map((m) => m[1]!);
-      const text = clip(between(user, "<<<视频逐句稿", "视频逐句稿>>>").replace(/\n/g, ""), 60);
-      return { platforms: Object.fromEntries(keys.map((k) => [k, { title: clip(title, 20), desc: `【假数据】${text}`, tags: ["允安", "成长"] }])) };
+      const text = clip(between(user, "<<<视频逐句稿", "视频逐句稿>>>").replace(/^\[\d+\]\s*\[[\d:]+\]\s*/gm, "").replace(/\n/g, ""), 60);
+      const tagGroups = { broad: ["生活", "成长", "知识", "经验"], category: ["个人成长", "生活观察", "学习方法", "思维方式"], niche: ["日常反思", "行动练习", "经验分享", "自我认识"] };
+      const sentences = [...between(user, "<<<视频逐句稿", "视频逐句稿>>>").matchAll(/^\[(\d+)\]/gm)].map((match) => Number(match[1]));
+      return {
+        titles: [clip(title, 20), "换个角度看日常", "从一件小事开始"], recommended: 0, tagGroups,
+        chapters: sentences.map((sentence) => ({ sentence, title: sentence === 0 ? "开场" : `第 ${sentence + 1} 个要点` } )).slice(0, 8),
+        coverSentences: [sentences[0] ?? 0, sentences[Math.floor(sentences.length / 2)] ?? 0, sentences.at(-1) ?? 0],
+        platforms: Object.fromEntries(keys.map((key) => [key, { title: clip(title, 20), desc: `【假数据】你也遇到过这样的事吗？\n${text}\n欢迎分享你的看法。`, tags: tagGroups.broad } ])),
+      };
     }
     default:
       throw new Error(`fake 提供方不认识任务 ${task}`);

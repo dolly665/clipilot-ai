@@ -15,6 +15,8 @@ import { dataDir } from "./env";
 import { AWAITING_CLICK, MANUAL_FALLBACK } from "./publish/runner";
 import { sourceService, type Prefill, type RoughCutState } from "./sources";
 import { derivativePath, removeSourceFiles, resolveData, saveOriginal } from "./storage";
+import { polishText, videoCopy } from "./ai/tasks";
+import { createFakeProvider } from "./ai/providers/fake";
 
 /**
  * 演示数据：用户第一次打开清清时，每个页面都有像样的内容可看。
@@ -339,7 +341,17 @@ export async function seedDemo(db: PrismaClient, { root = dataDir(), now = new D
     await fs.writeFile(abs, data);
   }
 
+  const videoPackages = new Map<string, Awaited<ReturnType<typeof videoCopy>>>();
   async function addDer(sourceId: string, platform: PlatformKey | null, content: DerivativeContent, prompt: Prompt | null, filePath?: string) {
+    const pack = videoPackages.get(sourceId);
+    if (content.kind === "video_copy" && pack && platform) {
+      const copy = pack.data.platforms[platform as keyof typeof pack.data.platforms];
+      if (copy) {
+        content = { kind: "video_copy", ...copy, titles: pack.data.titles, recommended: pack.data.recommended, tagGroups: pack.data.tagGroups };
+        prompt = pack.prompt;
+      }
+    }
+    if (content.kind === "cover" && pack) content = { ...content, title: pack.data.titles[pack.data.recommended]! };
     return db.derivative.create({
       data: {
         sourceId,
@@ -466,6 +478,10 @@ export async function seedDemo(db: PrismaClient, { root = dataDir(), now = new D
     await db.source.update({ where: { id: o.id }, data: { filePath: file.rel, sizeBytes: file.size } });
     await writeFile(rc.rendered!.path, Buffer.from(SILENT_MP3, "base64"));
     const cleaned: Transcript = remapTranscript(t, keep);
+    const provider = createFakeProvider();
+    videoPackages.set(o.id, await videoCopy({ transcript: cleaned, title: o.title, topic: o.topic, orient: o.orient, platforms: o.platforms.filter((key) => ["bili", "sph", "dy", "xhs", "yt", "yts"].includes(key)) }, { provider }));
+    const manuscript = await polishText(text, { provider });
+    await addDer(o.id, null, { kind: "video_manuscript", text: manuscript.text, warnings: manuscript.warnings }, manuscript.prompt);
     return { cleaned, rc };
   }
 
@@ -604,7 +620,7 @@ export async function seedDemo(db: PrismaClient, { root = dataDir(), now = new D
     await setJob(id, "xmly", { scheduledAt: eveningOf(now, 0) }); // 保持「已批准」：还没接自动发布，等你手动发
   }
 
-  // 6. 竖屏视频，已批准：大部分已发布，一个等你点发布，一个排队
+  // 6. 竖屏视频，待审核：可编辑标题、分层标签和视频底稿
   {
     const id = "demo-video-morning";
     const title = "早上六点起床一个月，我的真实变化";
@@ -620,11 +636,6 @@ export async function seedDemo(db: PrismaClient, { root = dataDir(), now = new D
     await addDer(id, "sph", { kind: "video_copy", title: "早上六点起床一个月", desc: "一天的心情都不一样。", tags }, P.videoCopy);
     await addDer(id, "yts", { kind: "video_copy", title: "I Woke Up at 6AM for a Month #Shorts", desc: "早上六点起床一个月的真实变化。", tags: ["早起", "时予清"] }, P.videoCopy);
     await svc.syncJobs(id);
-    await svc.approve(id, eveningOf(now, -3));
-    await setJob(id, "dy", { status: "published", error: null });
-    await setJob(id, "xhs", { status: "published", error: null });
-    await setJob(id, "sph", { status: "awaiting_click", error: AWAITING_CLICK, scheduledAt: eveningOf(now, 0) });
-    await setJob(id, "yts", { status: "queued", scheduledAt: eveningOf(now, 1) });
   }
 
   // 7. 竖屏视频，生成中（正在烧字幕）

@@ -64,9 +64,13 @@
 
 | 任务 | 状态 | 说明 |
 |---|---|---|
-| 1. 视频文案包（旧版 Clipilot 功能） | 待办 | 每条视频出：**3～4 个候选标题**（标一个推荐，可单选，选中的同步到各平台标题）；**简介**（开头钩子 + 正文 + 结尾引导，按平台长度）；**分层标签** 12～15 个（大类 / 品类 / 细分三层，可多选）；**3 张候选封面帧**（从视频里挑，可换选，选中后在封面上叠标题，复用现有 `CoverMaker` / cover 路由）；**手机预览**（抖音/小红书竖屏样式，看标题、简介、标签实际效果）；**一键复制**（每个平台一份）。旧版靠视觉模型看帧挑封面；现在文字模型（DeepSeek）看不了图，就按逐句稿里的关键时刻时间点 + 画面清晰度挑候选帧，模型支持图片时再加视觉挑选。提示词新出 `prompts/video-copy/v2.md`，v1 保留不删。|
-| 2. 视频底稿提取 | 待办 | 视频识别完后，把逐句稿整理成可读的「视频底稿」：去口头禅、分段、修同音错字（复用 B 的 `src/domain/polish/` 和 `prompts/polish/glossary.md`，只调用不修改），在详情/审核里能看、能就地改、能下载 .md / .txt。原逐句稿和原视频不改，底稿是派生物，带源头 ID。|
-| 3. 简介加时间点内容概要 | 待办 | 横屏视频（B站、YouTube）的简介里加章节：`00:00 开场` 这样一行一个，3～8 个，第一个必须 00:00，时间用**粗剪后成片**的时间（不是原始素材时间），YouTube 要求每章至少 10 秒。参考播客节目说明 `prompts/shownotes/v2.md` 的章节做法；时间点必须来自逐句稿里真实存在的句子时间，不能让模型编。竖屏短视频不加。|
+| 1. 视频文案包（旧版 Clipilot 功能） | 完成（D，12-12） | `video-copy/v2`：3～4 个标题、推荐标记、保存后同步全部视频平台与封面；12～15 个分层标签可多选；逐句稿关键句附近按清晰度选 3 帧；复用 CoverMaker 叠字与发布封面；抖音/小红书手机预览、各平台一键复制。改标题会清除旧发布封面，需重新设定。v1 保留。|
+| 2. 视频底稿提取 | 完成（D，12-12） | 识别后调用现有 `polishText`（含 B 的清理与同音错字表），存为带源头 ID 的 `video_manuscript` 派生物；详情和审核的「成片与封面」区块可看、可改、可下载 .md/.txt；保存重算合规，已批准或进入发布流程时锁定，原稿与原视频不改。|
+| 3. 简介加时间点内容概要 | 完成（D，12-12） | 横屏 B站/YouTube 简介追加 3～8 章，第一章 00:00，后续时间从粗剪后逐句稿按句子编号取，包含尾章在内均至少 10 秒；模型遗漏时用真实句子补足，素材不足则不伪造章节。竖屏不加。|
+
+D 验证：Windows 下 `npm.cmd run typecheck`、`npm.cmd test`（30 文件 / 198 项）、`npm.cmd run lint` 通过；另跑生产构建及隔离数据目录的 fake demo。用户额外批准修改 `tests/helpers/test-db.ts`、`src/server/demo-seed.ts`、`tests/youtube.test.ts`：修复 Prisma 的 Windows 启动、补齐预置视频文案/底稿、将仅适用 POSIX 的权限断言按系统区分。测试用 FFmpeg 7.1.1；9.1 与现有粗剪参数不兼容，见跨会话请求。原有 package.json / package-lock.json 修改不纳入 D 提交。
+
+最终提交快照在仓库外复验：typecheck、全量 198 项测试、lint、`npm run build -- --webpack` 通过。共享工作区并行新增的 `data/prepare-sample-review.ts` 有 better-sqlite3 类型声明错误，D 未修改该文件；仓库外复验不含未跟踪的本机数据脚本。
 
 **能改的文件**：`prompts/video-copy/`、新建 `prompts/video-chapters/`（如需要）、`src/server/ai/tasks.ts` 和 `schemas.ts` 里视频文案相关的部分、`src/server/ai/providers/fake.ts`（给新任务加假数据）、新建 `src/domain/video-copy*.ts`、`src/domain/chapters*.ts`、`src/server/media/` 里挑帧相关、`src/server/sources.ts` 里视频成品生成相关的函数、`src/components/derivatives/` 里视频文案卡和新卡、`src/components/CoverMaker.tsx`、`src/app/library/[id]/`；新的成品种类要加 `prisma/schema.prisma` 注释和 `src/domain/derivatives.ts`。**不要改**：合规规则 `src/domain/compliance.ts`、`src/domain/polish/`、`src/server/publish/`、`src/app/review/`、`src/app/publish/`、`src/app/manuscripts/`（审核页要显示新卡，写到「跨会话请求」交给 B）。
 
@@ -78,6 +82,9 @@
 
 | 谁提的 | 给谁 | 内容 | 状态 |
 |---|---|---|---|
+| D | B | 新 `video_manuscript` 卡已通过共用 DerivativeSection 自动出现在审核的「成片与封面」，保存复用 updateDerivative 的视频分支。请合并后验收审核布局；无需改审核页即可看、改、下载。通用 applyDerivativeEdit 目前不处理该 kind，勿绕过 sourceService。 | 待验收 |
+| D | A | 本机验证发现 FFmpeg 9.1 已移除现有 ffmpeg.ts 使用的 `-filter_complex_script`，视频/音频粗剪会失败。D 用 7.1.1 验证全过；请在媒体共用层兼容新参数并明确体检支持版本。D 没改非挑帧媒体代码。 | 待办 |
+| D | A | 并行会话在 data/prepare-sample-review.ts 新增的本机脚本被 tsconfig 的全局 include 收入，复构建报 better-sqlite3 缺少类型声明。请处理本机数据脚本的类型检查范围；D 的暂存快照在仓库外已通过类型、测试、lint 与 webpack 构建。 | 待办 |
 | B | A | `polishText` 的分块从 2500 字改成 800 字左右（`splitForPolish(text, 800)`，或做成环境变量 `POLISH_CHUNK`）。实测 DeepSeek 块小了理得更细，「然后」少一半，见 MEMORY.md 2026-11-27 记录 | 完成：A 已接在 polishText 开头（只影响底稿，原文不变），分块默认 800 字，可用 POLISH_CHUNK_CHARS 调 |
 | B | A | 润色前先过一遍 `cleanTranscriptExport`（`src/domain/polish/clean.ts`）：上传的录音转写导出稿带 AI 摘要、免责声明、「说话人1 00:00:01」行，现在会被润色进底稿。建议在 `polishText` 或文本上传入口调用，`removed` 可以显示给用户看 | 完成：A 已接在 polishText 开头（只影响底稿，原文不变），分块默认 800 字，可用 POLISH_CHUNK_CHARS 调 |
 | B | A | 润色提示词 `prompts/polish` 参考 `templates/voice/README.md`（用户语气、同音错字表、分段方式），考虑出 v2 | 完成：A 出了 `prompts/polish/v2.md`，同音错字表放在 `prompts/polish/glossary.md` 可直接加行 |

@@ -1,5 +1,6 @@
 import { articleToMarkdown, type Article } from "./longform";
 import type { PlatformKey } from "./platforms";
+import type { VideoCopyOptions } from "./video-copy";
 
 /** 派生成品的种类和内容结构 */
 export type DerivativeContent =
@@ -14,7 +15,8 @@ export type DerivativeContent =
   /** 封面候选帧（相对 DATA_DIR 的路径）和封面标题；叠字在页面上做 */
   | { kind: "cover"; frames: string[]; title: string; orient: "h" | "v"; /** 你在页面上选好帧、叠好标题后存下的封面（自动发布时用） */ png?: string }
   /** 某个视频平台的标题、简介、标签 */
-  | { kind: "video_copy"; title: string; desc: string; tags: string[] };
+  | ({ kind: "video_copy"; title: string; desc: string; tags: string[] } & VideoCopyOptions)
+  | { kind: "video_manuscript"; text: string; warnings: string[] };
 
 export type DerivativeKind = DerivativeContent["kind"];
 
@@ -28,6 +30,7 @@ export const DERIVATIVE_LABEL: Record<DerivativeKind, string> = {
   subtitle: "字幕",
   cover: "封面",
   video_copy: "视频文案",
+  video_manuscript: "视频底稿",
 };
 
 /** 每个平台的发布任务挂在哪种成品上 */
@@ -57,6 +60,8 @@ export function isPerPlatform(kind: DerivativeKind): boolean {
 /** 用于合规扫描的全部文字 */
 export function derivativeText(c: DerivativeContent): string {
   switch (c.kind) {
+    case "video_manuscript":
+      return c.text;
     case "longform":
       return articleToMarkdown(c.article);
     case "zhihu_article":

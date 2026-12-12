@@ -61,7 +61,11 @@ describe("YouTube 授权", () => {
     await youtubeConnect("code", db.dir);
     expect(await youtubeStatus(db.dir)).toMatchObject({ connected: true, channelTitle: "时予清" });
     const cred = path.join(db.dir, "credentials", "youtube.json");
-    expect(fs.statSync(cred).mode & 0o077).toBe(0);
+    if (process.platform === "win32") {
+      expect(() => fs.accessSync(cred, fs.constants.R_OK | fs.constants.W_OK)).not.toThrow();
+    } else {
+      expect(fs.statSync(cred).mode & 0o077).toBe(0);
+    }
   });
 });
 

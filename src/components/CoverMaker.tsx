@@ -52,6 +52,12 @@ export function CoverMaker({ derivativeId, frames, title: initial, orient, name,
   const [title, setTitle] = useState(initial);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [saved, setSaved] = useState<"yes" | "no" | "saving" | string>(savedInitially ? "yes" : "no");
+  const [previousTitle, setPreviousTitle] = useState(initial);
+  if (previousTitle !== initial) {
+    setPreviousTitle(initial);
+    setTitle(initial);
+    setSaved("no");
+  }
 
   useEffect(() => {
     const img = new Image();

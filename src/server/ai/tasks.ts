@@ -7,6 +7,9 @@ import { cleanTranscriptExport } from "@/domain/polish/clean";
 import { providerFromEnv, runTask, runTextTask, type AiProvider, type TaskResult } from "./index";
 import { LongformPlanSchema, ShortPostsSchema, VideoCopySchema, ShownotesSchema, SpokenArticleSchema, TextKindSchema, UnderstandSchema, ZhihuSchema } from "./schemas";
 import { formatTime, type Transcript } from "@/domain/transcript";
+import { videoChapters } from "@/domain/chapters";
+import { isOverseasOnlyTopic } from "@/domain/compliance";
+import { limitVideoText, VIDEO_DESC_LIMIT } from "@/domain/video-copy";
 
 type Opts = { provider?: AiProvider };
 
@@ -188,6 +191,7 @@ export async function videoCopy(
   opts: Opts = {},
 ) {
   const NAMES: Record<string, string> = { bili: "B站", sph: "视频号", dy: "抖音", xhs: "小红书", yt: "YouTube", yts: "YouTube Shorts" };
+  input = { ...input, platforms: input.platforms.filter((key) => !isOverseasOnlyTopic(input.topic) || key === "yt" || key === "yts") };
   const r = await runTask(
     "video-copy",
     {
@@ -196,12 +200,25 @@ export async function videoCopy(
       orient: input.orient === "v" ? "竖屏" : "横屏",
       duration: formatTime(input.transcript.duration),
       platforms: input.platforms.map((k) => `- ${k}：${NAMES[k] ?? k}`).join("\n"),
-      text: input.transcript.sentences.map((s) => s.text).join("\n"),
+      text: input.transcript.sentences.map((sentence, index) => `[${index}] [${formatTime(sentence.start)}] ${sentence.text}`).join("\n"),
     },
     VideoCopySchema,
-    { ...opts, maxTokens: 4000 },
+    { ...opts, maxTokens: 6000 },
   );
   const missing = input.platforms.filter((k) => !(k in r.data.platforms));
   if (missing.length) throw new Error(`视频文案缺少平台：${missing.join("、")}`);
+  const recommended = r.data.recommended < r.data.titles.length ? r.data.recommended : 0;
+  r.data.recommended = recommended;
+  const chapters = input.orient === "h" ? videoChapters(input.transcript, r.data.chapters) : "";
+  for (const [key, copy] of Object.entries(r.data.platforms)) {
+    if (!input.platforms.includes(key)) {
+      delete r.data.platforms[key as keyof typeof r.data.platforms];
+      continue;
+    }
+    copy.title = r.data.titles[recommended]!;
+    copy.desc = limitVideoText(copy.desc, VIDEO_DESC_LIMIT[key] ?? 1000);
+    if (chapters && (key === "bili" || key === "yt")) copy.desc = `${limitVideoText(copy.desc, (VIDEO_DESC_LIMIT[key] ?? 1000) - chapters.length - 8)}\n\n时间轴\n${chapters}`;
+    copy.tags = [...new Set(copy.tags.map((tag) => tag.replace(/^#/, "").trim()).filter(Boolean))];
+  }
   return r;
 }

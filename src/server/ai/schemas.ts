@@ -58,6 +58,14 @@ export type Shownotes = z.infer<typeof ShownotesSchema>;
 
 const VideoCopyItem = z.object({ title: z.string().min(1), desc: z.string().default(""), tags: z.array(z.string()).default([]) });
 export const VideoCopySchema = z.object({
+  titles: z.array(z.string().trim().min(1).max(20)).min(3).max(4).refine((titles) => new Set(titles).size === titles.length, "候选标题不能重复"),
+  recommended: z.number().int().min(0).max(3),
+  tagGroups: z.object({ broad: z.array(z.string().trim().min(1)).min(4).max(5), category: z.array(z.string().trim().min(1)).min(4).max(5), niche: z.array(z.string().trim().min(1)).min(4).max(5) }).refine((groups) => {
+    const tags = Object.values(groups).flat();
+    return new Set(tags).size === tags.length && tags.every((tag) => !tag.startsWith("#"));
+  }, "分层标签不能重复或带 #"),
+  chapters: z.array(z.object({ sentence: z.number().int().min(0), title: z.string().min(1) })).max(8).default([]),
+  coverSentences: z.array(z.number().int().min(0)).max(3).default([]),
   platforms: z.object({ bili: VideoCopyItem, sph: VideoCopyItem, dy: VideoCopyItem, xhs: VideoCopyItem, yt: VideoCopyItem, yts: VideoCopyItem }).partial(),
 });
 export type VideoCopyItem = z.infer<typeof VideoCopyItem>;

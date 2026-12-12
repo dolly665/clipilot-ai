@@ -80,3 +80,9 @@
 
 - 2026-12-12 A：用户想让 Codex 参与开发。Codex 读 `AGENTS.md`（已加清清一节，抄了 CLAUDE.md 的规则和同步流程），代号 D，分支 `codex/` 开头；具体范围等用户指派后写进分工表和 TASKS。
 - 2026-12-12 A：用户定 Codex（D）的第一件活：把旧版 Clipilot 的视频文案功能在清清里正式做出来（用户马上要用），加视频底稿提取、横屏视频简介的时间点章节。分支 `codex/video-copy`，可改文件见 TASKS「D · Codex」。体检命令和备份留在 A。
+
+- 2026-12-12 D：视频文案包、视频底稿、横屏章节已接入现有视频生成与审核流程。提示词 video-copy/v2 保留 v1；候选标题保存后同步所有视频平台和封面，旧发布封面自动清除；分层标签可多选，抖音/小红书有手机预览。封面按模型选出的真实句子编号，在成片对应句子附近抽帧并按灰度边缘清晰度选出三张。
+- 2026-12-12 D：视频识别后调用既有 polishText 生成 video_manuscript 派生物（源头 ID 在 Derivative.sourceId），原视频、逐句稿不改；共用成品卡在详情/审核可编辑和下载 md/txt。新 kind 的保存校验在 sourceService.updateDerivative 的视频分支，未修改 B 的 domain/polish 或通用 derivative-edit。单平台文案重新生成保留当前选中的标题。
+- 2026-12-12 D：章节由模型选句子编号、程序取粗剪后 Transcript 时间，首章 00:00，最多八章，后续章与尾章均至少十秒；少于三章时从真实句子补足，仍不足则省略，不伪造时间。只给横屏 B站和 YouTube 追加。
+- 2026-12-12 D：用户在本会话额外批准 tests/helpers/test-db.ts、src/server/demo-seed.ts、tests/youtube.test.ts 的修改：Prisma 通过当前 Node 启动以适配 Windows，预置视频显示完整文案包与底稿，早起视频保持待审核方便试编辑，Windows 不再用 POSIX 权限位断言。typecheck、lint、30 文件 / 198 项测试通过，生产构建及隔离 fake demo 通过；测试使用 node_modules/.cache/qingqing-ffmpeg7 中的 FFmpeg 7.1.1，未安装全局工具或新增 npm 依赖。
+- 2026-12-12 D：仍需火山 ASR 密钥及真视频验收；未调用真实 AI/ASR、未发布内容。FFmpeg 9.1 移除了共用媒体代码的 filter_complex_script，已在 TASKS 请求 A 兼容；B 的审核页面不用改就能显示新卡，已留验收请求。开始工作时 package.json / package-lock.json 已有未提交修改，D 保留且不提交。

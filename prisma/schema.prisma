@@ -80,7 +80,7 @@ model Derivative {
   id              String   @id @default(cuid())
   sourceId        String
   source          Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
-  /// longform | zhihu_article | zhihu_idea | post | platform_copy | podcast_audio | roughcut_video | subtitle | cover
+  /// longform | zhihu_article | zhihu_idea | post | video_copy | video_manuscript | podcast | video | subtitle | cover
   kind            String
   /// 面向某个平台时填 PlatformKey
   platform        String?

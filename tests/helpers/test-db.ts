@@ -8,7 +8,7 @@ import { createPrisma } from "@/server/db";
 export function makeTestDb() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "qingqing-test-"));
   const url = `file:${path.join(dir, "test.db")}`;
-  execFileSync(path.resolve("node_modules/.bin/prisma"), ["db", "push"], {
+  execFileSync(process.execPath, [path.resolve("node_modules/prisma/build/index.js"), "db", "push"], {
     env: { ...process.env, DATABASE_URL: url },
     stdio: "ignore",
   });

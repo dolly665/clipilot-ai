@@ -7,14 +7,18 @@ import { CONTENT_TYPES, isTopic, REGIONS, type ContentType, type Orient, type Re
 import type { Prisma, PrismaClient, Source } from "@/generated/prisma/client";
 import { detectCuts, keepSegments, remapTranscript, totalLength, type Cut } from "@/domain/roughcut";
 import { transcriptText, type Transcript } from "@/domain/transcript";
+import { pickCoverFrames } from "./media/cover-frames";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { buildCues, toSrt } from "@/domain/subtitles";
 import type { RoughCutLevel } from "@/domain/types";
 import type { AiProvider } from "./ai";
 import type { Understand } from "./ai/schemas";
 import { layoutLongform, polishText, shortPosts, shownotes, spokenArticle, textKind, understand, videoCopy, zhihu } from "./ai/tasks";
 import { defaultAsr, type AsrProvider } from "./asr";
 import { dataDir } from "./env";
-import { extractSpeechAudio, probe, renderAudioCut } from "./media/ffmpeg";
-import { generateAudioVideoItems, generateVideoItems } from "./video";
+import { burnSubtitles, extractSpeechAudio, probe, renderAudioCut, renderVideoCut } from "./media/ffmpeg";
+import { generateAudioVideoItems, needsBurned, type VideoItem } from "./video";
 import { adoptOriginal, audioBackground, derivativePath, removeSourceFiles, resolveData, saveOriginal, workPath } from "./storage";
 
 export type SourceStatus = "processing" | "drafting" | "prefilled" | "generating" | "review" | "approved" | "failed";
@@ -322,8 +326,12 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
       const rc = readRoughCut(s)!;
       const r = await videoCopy({ transcript: cleanedTranscript(s, rc), title: d.title, topic: d.topic, orient: s.orient as Orient, platforms: [der.platform!] }, ai);
       const c = r.data.platforms[der.platform as keyof typeof r.data.platforms]!;
-      content = { kind: "video_copy", title: c.title, desc: c.desc, tags: c.tags };
+      content = { ...old, desc: c.desc, tags: c.tags, tagGroups: r.data.tagGroups };
       prompt = r.prompt;
+    } else if (old.kind === "video_manuscript") {
+      const result = await polishText(transcriptText(readTranscript(s)!), ai);
+      content = { kind: "video_manuscript", text: result.text, warnings: result.warnings };
+      prompt = result.prompt;
     } else if ((s.kind === "audio" || s.kind === "video") && old.kind !== "post") {
       ({ content, prompt } = await regenerateAudioItem(s, old));
     } else if (old.kind === "podcast") {
@@ -372,8 +380,34 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
     if (live > 0) throw new Error("这条内容已经在发布了，不能再改");
     if (s.status !== "review") throw new Error("只有待审核的内容可以修改");
 
-    const r = applyDerivativeEdit(der.content as unknown as DerivativeContent, input);
+    const old = der.content as unknown as DerivativeContent;
+    if (old.kind === "video_manuscript") {
+      const candidate = input as Partial<Extract<DerivativeContent, { kind: "video_manuscript" }>> | null;
+      if (candidate?.kind !== old.kind || typeof candidate.text !== "string" || !candidate.text.trim()) throw new Error("视频底稿不能为空");
+      const content: DerivativeContent = { ...old, text: candidate.text.trim() };
+      const updated = await db.derivative.update({ where: { id: derivativeId }, data: { content: json(content), hits: json(scanSensitive(derivativeText(content), await words())) } });
+      await syncJobs(s.id);
+      return updated;
+    }
+    const r = applyDerivativeEdit(old, input);
     if (!r.ok) throw new Error(r.error);
+    if (old.kind === "video_copy" && r.content.kind === "video_copy") {
+      r.content = { ...old, ...r.content };
+      if (old.title !== r.content.title) {
+        if ([...r.content.title].length > 20) throw new Error("同步到所有平台的标题不能超过 20 字");
+        const title = r.content.title;
+        const siblings = await db.derivative.findMany({ where: { sourceId: s.id, kind: { in: ["video_copy", "cover"] } } });
+        const vocabulary = await words();
+        await db.$transaction(siblings.map((sibling) => {
+          const previous = sibling.content as unknown as Extract<DerivativeContent, { kind: "video_copy" | "cover" }>;
+          const content = sibling.id === derivativeId ? r.content : { ...previous, title };
+          if (content.kind === "cover") delete content.png;
+          return db.derivative.update({ where: { id: sibling.id }, data: { content: json(content), hits: json(scanSensitive(derivativeText(content), vocabulary)) } });
+        }));
+        await syncJobs(s.id);
+        return db.derivative.findUniqueOrThrow({ where: { id: derivativeId } });
+      }
+    }
 
     const updated = await db.derivative.update({
       where: { id: derivativeId },
@@ -554,6 +588,11 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
         where: { id },
         data: { transcript: json(t), text: transcriptText(t), durationSec: t.duration || s.durationSec, roughCut: json(rc), roughCutLevel: level },
       });
+      if (s.kind === "video") {
+        const manuscript = await polishText(transcriptText(t), ai);
+        await db.derivative.deleteMany({ where: { sourceId: id, kind: "video_manuscript" } });
+        await saveDerivative(id, null, { kind: "video_manuscript", text: manuscript.text, warnings: manuscript.warnings }, manuscript.prompt, await words());
+      }
 
       await setStage(id, "render");
       await renderRoughCut(id);
@@ -661,7 +700,7 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
           version: rc.version,
           title: d.title,
           topic: d.topic,
-          platforms: d.platforms,
+          platforms: d.platforms.filter((key) => !isOverseasOnlyTopic(d.topic) || PLATFORMS[key].region === "os"),
           photo: await audioBackground(root),
           root,
           ai,
@@ -679,24 +718,50 @@ export function sourceService({ db, provider, asr, root = dataDir() }: Deps) {
     if (!rc?.rendered || rc.rendered.version !== rc.version || !s.durationSec) throw new Error("粗剪还没准备好");
     const d = readDraft(s);
     const orient = s.orient as Orient;
-    const items = await generateVideoItems({
-      sourceId: id,
-      original: resolveData(s.filePath, root),
-      segments: keepSegments(s.durationSec, rc.cuts, rc.restored),
-      cleaned: cleanedTranscript(s, rc),
-      version: rc.version,
-      orient,
-      title: d.title,
-      topic: d.topic,
-      platforms: d.platforms,
-      root,
-      ai,
-      onStage: (stage) => setStage(id, stage),
-    });
+    const transcript = cleanedTranscript(s, rc);
+    const targets = d.platforms.filter((key) => PLATFORMS[key].format === "video" && (!isOverseasOnlyTopic(d.topic) || PLATFORMS[key].region === "os"));
+    const items: VideoItem[] = [];
+    await setStage(id, "render_video");
+    const cleanRel = derivativePath(id, `video-v${rc.version}.mp4`);
+    await renderVideoCut(resolveData(s.filePath, root), keepSegments(s.durationSec, rc.cuts, rc.restored), resolveData(cleanRel, root));
+    items.push({ platform: null, content: { kind: "video", variant: "clean", orient, durationSec: transcript.duration }, filePath: cleanRel, prompt: null });
+    const cues = buildCues(transcript, orient);
+    const srtRel = derivativePath(id, `subtitles-v${rc.version}.srt`);
+    await fs.writeFile(resolveData(srtRel, root), toSrt(cues), "utf8");
+    items.push({ platform: null, content: { kind: "subtitle", cues: cues.length }, filePath: srtRel, prompt: null });
+    if (needsBurned(orient, targets) && cues.length) {
+      await setStage(id, "burn_subtitles");
+      const burnedRel = derivativePath(id, `video-v${rc.version}-subtitled.mp4`);
+      await burnSubtitles(resolveData(cleanRel, root), resolveData(srtRel, root), resolveData(burnedRel, root), orient);
+      items.push({ platform: null, content: { kind: "video", variant: "burned", orient, durationSec: transcript.duration }, filePath: burnedRel, prompt: null });
+    }
     const extras = await spokenExtras(s, rc, {
       podcast: d.platforms.some((k) => PLATFORMS[k].format === "podcast"),
       article: d.platforms.some((k) => PLATFORMS[k].format === "longform"),
     });
+    let coverSentences: number[] = [];
+    let coverTitle = d.title;
+    if (targets.length) {
+      await setStage(id, "copy");
+      const result = await videoCopy({ transcript, title: d.title, topic: d.topic, orient, platforms: targets }, ai);
+      for (const platform of targets) {
+        const copy = result.data.platforms[platform as keyof typeof result.data.platforms]!;
+        items.push({ platform, content: { kind: "video_copy", ...copy, titles: result.data.titles, recommended: result.data.recommended, tagGroups: result.data.tagGroups }, prompt: result.prompt });
+      }
+      coverSentences = result.data.coverSentences;
+      coverTitle = result.data.titles[result.data.recommended]!;
+    }
+    await setStage(id, "cover");
+    const frames = await pickCoverFrames(resolveData(cleanRel, root), transcript, coverSentences, resolveData(derivativePath(id, "cover"), root));
+    const frameRels = frames.map((file) => derivativePath(id, `cover/${path.basename(file)}`));
+    items.push({ platform: null, content: { kind: "cover", frames: frameRels, title: coverTitle, orient }, filePath: frameRels[0], prompt: null });
+    const existing = await db.derivative.findFirst({ where: { sourceId: id, kind: "video_manuscript" } });
+    if (existing?.content) {
+      items.push({ platform: null, content: existing.content as unknown as DerivativeContent, prompt: existing.templateKey ? { name: existing.templateKey, version: existing.templateVersion ?? 0 } : null });
+    } else {
+      const manuscript = await polishText(transcriptText(readTranscript(s)!), ai);
+      items.push({ platform: null, content: { kind: "video_manuscript", text: manuscript.text, warnings: manuscript.warnings }, prompt: manuscript.prompt });
+    }
     return replaceDerivatives(id, [...items, ...extras]);
   }
 

@@ -3,10 +3,13 @@ import { CoverCard, PodcastCard, SubtitleCard, VideoClipCard } from "./MediaCard
 import { inSection, type SectionKey } from "./sections";
 import { PostCard, VideoCopyCard, ZhihuIdeaCard } from "./TextCards";
 import type { DerivativeData, DerivativeProps } from "./types";
+import { VideoManuscriptCard } from "./VideoManuscriptCard";
 
 /** 按成品种类挑对应的卡片。不认识的种类不显示。 */
 export function DerivativeView(props: DerivativeProps) {
   switch (props.d.kind) {
+    case "video_manuscript":
+      return <VideoManuscriptCard {...props} />;
     case "video":
       return <VideoClipCard {...props} />;
     case "subtitle":

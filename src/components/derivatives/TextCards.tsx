@@ -7,6 +7,7 @@ import { derivativeCopyText, type DerivativeContent } from "@/domain/derivatives
 import { isPlatformKey, METHOD_LABEL, PLATFORMS } from "@/domain/platforms";
 import { CardFooter, CardShell, Field, PlatformName, tagsToText, textToTags, useDraft } from "./parts";
 import type { DerivativeProps } from "./types";
+import { VIDEO_DESC_LIMIT } from "@/domain/video-copy";
 
 type Of<K extends DerivativeContent["kind"]> = Extract<DerivativeContent, { kind: K }>;
 
@@ -22,12 +23,52 @@ export function VideoCopyCard({ d, words, onSave, onRegenerate }: DerivativeProp
       aside={p && <span className="xs muted">{METHOD_LABEL[p.method]}</span>}
       footer={<CardFooter d={d} draft={draft} copyText={derivativeCopyText(c)} onRegenerate={onRegenerate} />}
     >
-      <Field id={f("title")} label="标题" value={c.title} words={words} editable={draft.editable} count onChange={(v) => draft.set({ ...c, title: v })} />
+      {c.titles && (
+        <fieldset className="cfield" disabled={!draft.editable || draft.saving}>
+          <legend>候选标题 · 保存后同步到各平台及封面</legend>
+          {c.titles.map((title, index) => (
+            <label key={`${index}-${title}`} className="row tight">
+              <input type="radio" name={`title-${d.id}`} checked={c.title === title} onChange={() => draft.set({ ...c, title })} />
+              <span>{title}{index === c.recommended ? " · 推荐" : ""}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <Field id={f("title")} label="标题" value={c.title} words={words} editable={draft.editable} limit={20} count onChange={(v) => draft.set({ ...c, title: v })} />
       {(c.desc || draft.editable) && (
-        <Field id={f("desc")} label="简介" value={c.desc} words={words} editable={draft.editable} rows={6} onChange={(v) => draft.set({ ...c, desc: v })} />
+        <Field id={f("desc")} label="简介" value={c.desc} words={words} editable={draft.editable} limit={VIDEO_DESC_LIMIT[d.platform ?? ""]} rows={6} onChange={(v) => draft.set({ ...c, desc: v })} />
       )}
       {(c.tags.length > 0 || draft.editable) && (
         <Field id={f("tags")} label="标签" value={tagsToText(c.tags)} words={words} editable={draft.editable} onChange={(v) => draft.set({ ...c, tags: textToTags(v) })} />
+      )}
+      {c.tagGroups && (
+        <fieldset className="cfield" disabled={!draft.editable || draft.saving}>
+          <legend>分层标签 · 可多选</legend>
+          {([ ["broad", "大类"], ["category", "品类"], ["niche", "细分"] ] as const).map(([key, label]) => (
+            <div key={key} className="cfield">
+              <span className="xs muted">{label}</span>
+              <div className="hstack" style={{ flexWrap: "wrap" }}>
+                {c.tagGroups![key].map((tag) => (
+                  <label key={tag} className="opt">
+                    <input type="checkbox" checked={c.tags.includes(tag)} onChange={(event) => draft.set({ ...c, tags: event.target.checked ? [...new Set([...c.tags, tag])] : c.tags.filter((value) => value !== tag) })} />
+                    {tag}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </fieldset>
+      )}
+      {(d.platform === "dy" || d.platform === "xhs") && (
+        <details className="fold">
+          <summary>手机预览 · {d.platform === "dy" ? "抖音" : "小红书"}</summary>
+          <div style={{ maxWidth: 300, aspectRatio: "9 / 16", margin: "16px auto", padding: 20, borderRadius: 24, border: "1px solid var(--line)", background: "var(--surface)", display: "flex", flexDirection: "column", justifyContent: d.platform === "dy" ? "flex-end" : "flex-start", overflow: "auto" }}>
+            <span className="xs muted">{d.platform === "dy" ? "视频描述预览" : "视频笔记预览"}</span>
+            <b>{c.title}</b>
+            <p style={{ whiteSpace: "pre-wrap" }}>{c.desc}</p>
+            <p className="accent">{tagsToText(c.tags)}</p>
+          </div>
+        </details>
       )}
     </CardShell>
   );

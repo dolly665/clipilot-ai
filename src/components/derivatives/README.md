@@ -16,6 +16,7 @@
 | `cover` | `CoverCard` | 选帧、设为发布封面（`locked` 时不行） |
 | `podcast` | `PodcastCard` | 节目说明 |
 | `video_copy` | `VideoCopyCard` | 标题、简介、标签 |
+| `video_manuscript` | `VideoManuscriptCard` | 底稿正文；可复制、下载 .md / .txt |
 | `post` | `PostCard` | 标题、正文、标签（贴图类平台另出图卡） |
 | `zhihu_idea` | `ZhihuIdeaCard` | 想法正文 |
 | `longform` | `LongformCard` | 每一段文字（段落结构不变） |
@@ -63,6 +64,12 @@ async function save(derivativeId: string, content: DerivativeContent) {
 - `words`：敏感词库。传了之后，只读文字里会标出命中的词，改的时候也会实时标出。
 
 ### `updateDerivative` 做了什么
+
+视频文案支持 3～4 个候选标题、推荐标记、12～15 个分层标签和抖音/小红书手机预览。候选项只在保存后生效；改标题会同步该源头全部视频平台文案与封面标题，并清除旧发布封面，需要重新「设为发布封面」。只改单个平台的简介或标签不影响其他平台。单项重新生成保留当前已选标题。
+
+视频底稿在识别后从原逐句稿调用现有 `polishText` 生成，独立存为 `video_manuscript` 派生物，挂在「成片与封面」区块。详情与审核沿用 `DerivativeSection`，因此无需修改审核页就能展示。保存由 `sourceService.updateDerivative` 的视频分支校验，保留源头、提示词版本和警告，只替换正文，再重算合规与发布任务；通用 `applyDerivativeEdit` 不处理这个新 kind。
+
+横屏 B站/YouTube 简介的章节由模型选择句子编号，再从粗剪后 `Transcript` 取时间；章节不足三条或无法满足每章至少十秒时不伪造时间。竖屏不加时间轴。候选封面在关键句子附近各抽三帧，按灰度边缘清晰度选出三张候选，不需要视觉模型。
 
 ```ts
 updateDerivative(derivativeId: string, content: DerivativeContent): Promise<ActionResult>

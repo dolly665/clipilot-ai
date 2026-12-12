@@ -19,7 +19,7 @@ export const SECTION_META: Record<SectionKey, { label: string; icon: IconName }>
 
 /** 每个区块里放哪几种成品，顺序就是展示顺序 */
 const SECTION_KINDS: Record<SectionKey, DerivativeData["kind"][]> = {
-  video: ["video", "subtitle", "cover"],
+  video: ["video", "subtitle", "cover", "video_manuscript"],
   copy: ["video_copy"],
   podcast: ["podcast"],
   article: ["longform"],
