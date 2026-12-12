@@ -31,7 +31,7 @@
 | 原型 UI/UX 评审两轮 + 3 个风格版本 | 等用户 | `design/review/round1.md`、`round2-*.md`；`design/styles/qingqing-a/b/c.html`，等用户选 |
 | 设计系统 + 应用外壳（D 风格） | 完成 7642e55，已通知 B、C | `@theme` 变量、`globals.css`、`layout.tsx`、导航、`src/components/ui/`；做完通知 B、C 套用 |
 | A 负责的页面换新风格：总览、上传、内容库与详情、模板、平台与规则 | 完成 | 跟在设计系统之后；落实 round1 清单里这些页面的改进 |
-| 第 0 步：本机环境体检命令 | 已转给 D · Codex（12-12） | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
+| 第 0 步：本机环境体检命令 | 待办 | `scripts/doctor.ts`：`.env`、ffmpeg、字体、DATA_DIR、数据库、各平台授权，Windows 友好 |
 | 火山引擎语音识别真实验证 + 真视频端到端 | 等用户 | 要火山引擎密钥和一条真视频，在用户本机跑 |
 | 国内播客 RSS（小宇宙、喜马拉雅） | 等用户 | 要用户选阿里云 OSS 还是腾讯云 COS |
 
@@ -58,15 +58,21 @@
 | 浏览器半自动通用框架 `src/server/publish/browser/` | 待办 | B 的图文平台复用 |
 | 抖音连接器（浏览器半自动，停在发布前） | 待办 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
 
-## D · Codex（`codex/doctor-backup`）
+## D · Codex（`codex/video-copy`）
+
+用户 12-12 定：把旧版 Clipilot（`legacy/index.html`、`legacy/SKILL_CODE.md`、`legacy/README.md`）的视频文案功能在清清里正式做出来，用户马上要用；再加两样新东西：视频底稿提取、简介里的时间点内容概要。做在清清现有的视频线上（上传 → 语音识别 → 粗剪 → 成品 → 审核），不做成单独页面，界面照 D 风格（`design/styles/qingqing-d.html`、`src/components/ui/README.md`）。
 
 | 任务 | 状态 | 说明 |
 |---|---|---|
-| 本机体检命令 `npm run doctor` | 待办 | 新建 `scripts/doctor.ts`（tsx，Windows PowerShell 友好，不用 bash 命令）。逐项检查并用中文给出「通过 / 缺什么 / 怎么补」：Node ≥ 22；`.env` 是否存在、和 `.env.example` 比缺哪些键（只报键名，绝不打印值）；`AI_PROVIDER`/`ASR_PROVIDER` 是 fake 还是真服务，真服务时对应密钥是否填了；ffmpeg/ffprobe（含 `FFMPEG_PATH`）；字幕字体 `SUBTITLE_FONT`（默认 Microsoft YaHei，Windows 上查 `C:\Windows\Fonts`）；`DATA_DIR` 可写；数据库能连、表已建（没建提示 `npm run db:push`）；YouTube 是否已授权（读现有凭据逻辑，只报有没有）。全部通过退出码 0，有缺项退出码 1。纯检查逻辑放 `src/server/doctor.ts` 并写单元测试。|
-| 一键备份 `npm run backup` / 恢复 `npm run restore` | 待办 | 新建 `scripts/backup.ts`、`scripts/restore.ts`（逻辑放 `src/server/backup.ts` + 测试）。备份：把 SQLite 库（用 better-sqlite3 的 `backup()` 拿一致快照，别直接拷正在写的文件）和 `DATA_DIR` 里的素材、成品打包到 `backups/qingqing-YYYYMMDD-HHmm/`（目录形式即可，不加压缩依赖），写一个 manifest（文件数、大小、时间）。`.env` 不备份。恢复：列出可用备份，指定一个后先把当前数据另存一份再覆盖，需要 `--yes` 才执行。`backups/` 加进 `.gitignore`。|
-| README 加两条命令的说明 | 待办 | 只在 README「本机运行」后加一小节，不动其他段落。|
+| 1. 视频文案包（旧版 Clipilot 功能） | 待办 | 每条视频出：**3～4 个候选标题**（标一个推荐，可单选，选中的同步到各平台标题）；**简介**（开头钩子 + 正文 + 结尾引导，按平台长度）；**分层标签** 12～15 个（大类 / 品类 / 细分三层，可多选）；**3 张候选封面帧**（从视频里挑，可换选，选中后在封面上叠标题，复用现有 `CoverMaker` / cover 路由）；**手机预览**（抖音/小红书竖屏样式，看标题、简介、标签实际效果）；**一键复制**（每个平台一份）。旧版靠视觉模型看帧挑封面；现在文字模型（DeepSeek）看不了图，就按逐句稿里的关键时刻时间点 + 画面清晰度挑候选帧，模型支持图片时再加视觉挑选。提示词新出 `prompts/video-copy/v2.md`，v1 保留不删。|
+| 2. 视频底稿提取 | 待办 | 视频识别完后，把逐句稿整理成可读的「视频底稿」：去口头禅、分段、修同音错字（复用 B 的 `src/domain/polish/` 和 `prompts/polish/glossary.md`，只调用不修改），在详情/审核里能看、能就地改、能下载 .md / .txt。原逐句稿和原视频不改，底稿是派生物，带源头 ID。|
+| 3. 简介加时间点内容概要 | 待办 | 横屏视频（B站、YouTube）的简介里加章节：`00:00 开场` 这样一行一个，3～8 个，第一个必须 00:00，时间用**粗剪后成片**的时间（不是原始素材时间），YouTube 要求每章至少 10 秒。参考播客节目说明 `prompts/shownotes/v2.md` 的章节做法；时间点必须来自逐句稿里真实存在的句子时间，不能让模型编。竖屏短视频不加。|
 
-只改上面写到的文件，外加 `package.json` 的 scripts 和 `.gitignore`。不改 `src/app/`、`src/server/publish/`、`src/server/ai/`、`prisma/schema.prisma`。
+**能改的文件**：`prompts/video-copy/`、新建 `prompts/video-chapters/`（如需要）、`src/server/ai/tasks.ts` 和 `schemas.ts` 里视频文案相关的部分、`src/server/ai/providers/fake.ts`（给新任务加假数据）、新建 `src/domain/video-copy*.ts`、`src/domain/chapters*.ts`、`src/server/media/` 里挑帧相关、`src/server/sources.ts` 里视频成品生成相关的函数、`src/components/derivatives/` 里视频文案卡和新卡、`src/components/CoverMaker.tsx`、`src/app/library/[id]/`；新的成品种类要加 `prisma/schema.prisma` 注释和 `src/domain/derivatives.ts`。**不要改**：合规规则 `src/domain/compliance.ts`、`src/domain/polish/`、`src/server/publish/`、`src/app/review/`、`src/app/publish/`、`src/app/manuscripts/`（审核页要显示新卡，写到「跨会话请求」交给 B）。
+
+**规则**：国内平台的标题、简介、标签照样过合规检查；修行、玄学内容不进国内平台文案；生成的东西都要用户在审核里批准后才发。演示数据（`npm run demo`，fake 提供方）也要能看到新功能。
+
+**注意**：真视频要能用，需要火山引擎语音识别密钥（`.env` 的 `VOLC_ASR_*`），用户还没给；没有密钥时用 fake 识别把流程跑通，并在交接里写明。
 
 ## 跨会话请求
 
