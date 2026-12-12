@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { deckKey } from "@/domain/card-deck";
 
 export type Deck = { cover: { title: string; subtitle: string }; cards: { title: string; body: string }[] };
 
@@ -81,9 +82,15 @@ function drawCard(canvas: HTMLCanvasElement, theme: (typeof THEMES)[keyof typeof
 }
 
 /** 3:4 图卡：在浏览器里画，用页面已加载的中文字体，可单张或全部下载 PNG */
-export function CardDeck({ deck, platform, name, signature }: { deck: Deck; platform: "xhsn" | "gzhp"; name: string; signature: string }) {
+/**
+ * saveTo：成品 ID。给了就在画好后把图卡存进清清（小红书图文自动填表时上传这组图）。
+ * 只在内容待审核、且文字已保存（没有未保存的修改）时给，存的图才和要发的文字一致。
+ */
+export function CardDeck({ deck, platform, name, signature, saveTo }: { deck: Deck; platform: "xhsn" | "gzhp"; name: string; signature: string; saveTo?: string }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
   const [ready, setReady] = useState(false);
+  const [drawn, setDrawn] = useState(0);
+  const [stored, setStored] = useState<"" | "saving" | "ok" | string>("");
   const pages = [{ ...deck.cover, isCover: true }, ...deck.cards.map((c) => ({ ...c, isCover: false }))];
 
   useEffect(() => {
@@ -103,10 +110,31 @@ export function CardDeck({ deck, platform, name, signature }: { deck: Deck; plat
           if (c) drawCard(c, THEMES[platform], i + 1, pages.length, p, p.isCover, signature);
         });
         setReady(true);
+        setDrawn((n) => n + 1);
       });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(deck), platform, signature]);
+
+  // 画好（或重画）后自动存一份，不用你点
+  useEffect(() => {
+    if (!saveTo || !drawn) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      setStored("saving");
+      const blobs = await Promise.all(refs.current.slice(0, pages.length).map((c) => new Promise<Blob | null>((r) => (c ? c.toBlob(r, "image/png") : r(null)))));
+      if (cancelled) return;
+      if (blobs.some((b) => !b)) return setStored("没能生成图片");
+      const form = new FormData();
+      form.set("deck", deckKey(deck));
+      blobs.forEach((b, i) => form.append("card", b!, `${String(i + 1).padStart(2, "0")}.png`));
+      const res = await fetch(`/api/derivatives/${saveTo}/cards`, { method: "POST", body: form }).catch(() => null);
+      const j = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+      if (!cancelled) setStored(res?.ok ? "ok" : j?.error ?? "存图卡失败");
+    }, 600);
+    return () => { cancelled = true; clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [saveTo, drawn]);
 
   const download = (i: number) =>
     new Promise<void>((resolve) => {
@@ -130,7 +158,15 @@ export function CardDeck({ deck, platform, name, signature }: { deck: Deck; plat
         ))}
       </div>
       <div className="hstack">
-        <span className="xs muted spacer">{pages.length} 张 · 1080×1440 · 点单张下载</span>
+        <span className="xs muted spacer">
+          {pages.length} 张 · 1080×1440 · 点单张下载
+          {saveTo && stored && (
+            <span className={stored === "ok" || stored === "saving" ? "" : "err"} aria-live="polite">
+              {" · "}
+              {stored === "ok" ? "已存进清清，发布时用这组图" : stored === "saving" ? "正在存图卡…" : stored}
+            </span>
+          )}
+        </span>
         <button type="button" className="btn sm" disabled={!ready} onClick={async () => { for (let i = 0; i < pages.length; i++) await download(i); }}>
           全部下载
         </button>

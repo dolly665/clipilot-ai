@@ -46,7 +46,7 @@
 | 接手文字线和发布流程（用户确认，原 C） | 完成 | 范围见 MEMORY.md 分工表 |
 | 用 DeepSeek 跑一遍「底稿 → 长文 / 知乎 / 短帖 / 图卡」 | 完成（12-09） | `scripts/ai-smoke.ts` + richang 底稿：预填正确判为「修行·只发海外」；长文、知乎、公众号贴图、小红书、微博、YouTube 社区帖都出得来、口吻对。修了一处：整段就是金句时不再重复放金句（`assembleArticle`） |
 | 发布执行器 + 发布中心页面（第二阶段） | 完成 | `src/server/publish/runner.ts`（approved → queued → uploading → published / failed，抢占防重发，失败提示手动发）、`src/instrumentation.ts` 每分钟扫一次（`PUBLISH_LOOP=off` 关闭）、`/publish` 页：立即发布、重试、我已手动发布 |
-| 各平台连接器 | 由 A 做 | A 写 `src/server/publish/<平台>.ts` 并在 `registry.ts` 加一行；接口见 `src/server/publish/types.ts` |
+| 图文平台连接器（浏览器半自动：知乎、小红书图文、微博、YouTube 社区帖） | 完成（12-12），等真平台核对 | `src/server/publish/posts.ts`，复用 C 的 `browser/` 框架，填好停在发布前、绝不点；`registry.ts` 已加行。小红书图卡：审核页画好自动存到 `DATA_DIR/derivatives/<源>/cards/xhsn/`（`/api/derivatives/[id]/cards`，带图卡文字指纹，文字改了要重存才发）。YouTube 社区帖要配 `YOUTUBE_POSTS_URL`（频道「帖子」页），没配就留手动。选择器按页面结构写的候选，没在真平台登录试过，用户本机第一次跑时核对。测试 `tests/post-connectors.test.ts`（假页面 + 无头 Chromium） |
 | 成文（口述 → 感悟短文，用户 12-07 给的「规则藤蔓」样本） | 第一版 | `prompts/essay/v1.md` + `essayText`（tasks.ts）+ `scripts/essay-run.ts`；比润色改得多，篇幅约四到五成。还没接进界面，等用户认可效果再定入口（可能替代 spoken-article，需和 A 商量） |
 | 公众号草稿箱 | 等用户 | 连接器归 A；B 等用户的「接口权限」截图后配合（执行器已就绪）。接口要固定 IP，只能在用户本机跑；没有权限就继续用「复制富文本」 |
 
@@ -89,3 +89,5 @@
 | A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | C 已确认 |
 | B | A | 套 D 风格时缺的样式（D 原型里有、`qingqing.css` 没有）：`.grp-h`、`.row .acts`、`details.fold`/`.sumpad`、`.job`（发布中心的三栏行）、`.g-review`、`.qitem`、`.toc`、`.wsec`。B 现在用 `.card-h` 和内联样式先顶着，加好后 B 换回类名。另：审核页要做到 D 的「一条一屏」（成品纵向排开、就地改），需要把内容库详情页里各成品的展示拆成组件（`src/components/`），B 才能在审核页复用，不重复写 | 完成：样式在 qingqing.css「14b」节；成品组件在 src/components/derivatives/（见 README）。就地改还缺 updateDerivative 接口，A 下一轮加 |
 | C | A | `.env.example` 加浏览器半自动的四个变量（说明见 `src/server/publish/browser/config.ts`）：`BROWSER_PUBLISH=on`、`BROWSER_CHANNEL=chrome`、`BROWSER_EXECUTABLE_PATH=`、`BROWSER_PROFILE_DIR=`；本机体检可以加一项「能打开 Chrome/Edge」 | 待 A |
+| B | A | 审核页存小红书图卡：`TextCards.tsx` 的 PostCard 里给 `<CardDeck>` 加一个属性 `saveTo={pk === "xhsn" && draft.editable && !draft.dirty ? d.id : undefined}`。有了它，图卡画好就自动存进清清，小红书图文自动填表才有图（B 本地试过：5 张都存上，显示「已存进清清，发布时用这组图」）。只在文字已保存时给，保证图和文字一致 | 待 A |
+| B | A | `.env.example` 加 `YOUTUBE_POSTS_URL=`（你频道「帖子」页的网址，如 `https://www.youtube.com/@频道/posts`；不填则 YouTube 社区帖留手动发） | 待 A |
