@@ -1,4 +1,5 @@
 import type { PublishConnector } from "./types";
+import { postConnectors } from "./posts";
 import { youtubeConnectors } from "./youtube";
 
 /**
@@ -7,4 +8,5 @@ import { youtubeConnectors } from "./youtube";
  */
 export const CONNECTORS: PublishConnector[] = [
   ...youtubeConnectors, // A：YouTube、YouTube Shorts（src/server/publish/youtube.ts）
+  ...postConnectors, // B：知乎、小红书图文、微博、YouTube 社区帖，浏览器半自动（src/server/publish/posts.ts）
 ];
