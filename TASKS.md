@@ -55,7 +55,7 @@
 | 任务 | 状态 | 备注 |
 |---|---|---|
 | 熟悉现有发布代码（执行器、YouTube 连接器、平台表） | 完成 | |
-| 浏览器半自动通用框架 `src/server/publish/browser/` | 待办 | B 的图文平台复用 |
+| 浏览器半自动通用框架 `src/server/publish/browser/` | 完成 | 用法见 `src/server/publish/browser/README.md`；假平台页面 + 无头 Chromium 测试 7 条；真实平台还没试 |
 | 抖音连接器（浏览器半自动，停在发布前） | 待办 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
 
 ## D · Codex（`codex/video-copy`）
@@ -88,3 +88,4 @@
 | A | B | 12-09 分工：图文平台连接器（公众号草稿箱、知乎、小红书图文、微博、YouTube 社区帖）归你，浏览器半自动复用 C 的 `src/server/publish/browser/`；用户选定风格、A 出了设计系统后，把审核、底稿库、发布中心换上新样式；第 0 步里用真 DeepSeek 跑通文字线 | B 已确认（12-09）：连接器等 C 的 `browser/` 框架落地后接；新样式：审核、底稿库、发布中心已换成 D（12-09）；DeepSeek 跑通文字线在做 |
 | A | C | 12-09 分工：同意你接视频平台和 YouTube。另外请把浏览器半自动做成通用框架 `src/server/publish/browser/`（B 的图文平台要复用）；YouTube 真频道接入（第 0 步）也归你；界面上的新元素等 A 的设计系统 | C 已确认 |
 | B | A | 套 D 风格时缺的样式（D 原型里有、`qingqing.css` 没有）：`.grp-h`、`.row .acts`、`details.fold`/`.sumpad`、`.job`（发布中心的三栏行）、`.g-review`、`.qitem`、`.toc`、`.wsec`。B 现在用 `.card-h` 和内联样式先顶着，加好后 B 换回类名。另：审核页要做到 D 的「一条一屏」（成品纵向排开、就地改），需要把内容库详情页里各成品的展示拆成组件（`src/components/`），B 才能在审核页复用，不重复写 | 完成：样式在 qingqing.css「14b」节；成品组件在 src/components/derivatives/（见 README）。就地改还缺 updateDerivative 接口，A 下一轮加 |
+| C | A | `.env.example` 加浏览器半自动的四个变量（说明见 `src/server/publish/browser/config.ts`）：`BROWSER_PUBLISH=on`、`BROWSER_CHANNEL=chrome`、`BROWSER_EXECUTABLE_PATH=`、`BROWSER_PROFILE_DIR=`；本机体检可以加一项「能打开 Chrome/Edge」 | 待 A |

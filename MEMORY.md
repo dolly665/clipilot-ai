@@ -80,3 +80,4 @@
 
 - 2026-12-12 A：用户想让 Codex 参与开发。Codex 读 `AGENTS.md`（已加清清一节，抄了 CLAUDE.md 的规则和同步流程），代号 D，分支 `codex/` 开头；具体范围等用户指派后写进分工表和 TASKS。
 - 2026-12-12 A：用户定 Codex（D）的第一件活：把旧版 Clipilot 的视频文案功能在清清里正式做出来（用户马上要用），加视频底稿提取、横屏视频简介的时间点章节。分支 `codex/video-copy`，可改文件见 TASKS「D · Codex」。体检命令和备份留在 A。
+- 2026-12-12 C：浏览器半自动通用框架完成（`src/server/publish/browser/`，说明见同目录 README.md）。要点：用 `playwright-core`（不下载浏览器，用本机 Chrome / Edge）；清清专用资料目录 `DATA_DIR/browser/profile`，各平台登录一次一直保持（不用你平时的 Chrome 资料，因为 Chrome 开着时会被锁）；一次只填一条；只标出发布按钮绝不点；填表前 `assertCanFill` 再查一次任务状态和国内合规（修行/玄学主题、要填的文字命中敏感词）；必填项失败 → 任务失败、页面留着可手动接着填，可选项失败 → 提醒。B 写图文平台时用 `browserConnector(flow, load)`，`load` 返回的 `texts` 必须包含所有会填进平台的文字。
