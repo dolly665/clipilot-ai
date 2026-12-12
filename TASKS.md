@@ -56,7 +56,7 @@
 |---|---|---|
 | 熟悉现有发布代码（执行器、YouTube 连接器、平台表） | 完成 | |
 | 浏览器半自动通用框架 `src/server/publish/browser/` | 完成 | 用法见 `src/server/publish/browser/README.md`；假平台页面 + 无头 Chromium 测试 7 条；真实平台还没试 |
-| 抖音连接器（浏览器半自动，停在发布前） | 待办 | `src/server/publish/douyin.ts`；需要 B 的执行器支持 `awaiting_click`，见跨会话请求 |
+| 抖音连接器（浏览器半自动，停在发布前） | 转给 D | 用户 12-12 改派给 Codex，任务说明见「D · Codex」第 4 条。C 负责回答框架问题、合并后复查 |
 
 ## D · Codex（`codex/video-copy`）
 
@@ -68,11 +68,22 @@
 | 2. 视频底稿提取 | 待办 | 视频识别完后，把逐句稿整理成可读的「视频底稿」：去口头禅、分段、修同音错字（复用 B 的 `src/domain/polish/` 和 `prompts/polish/glossary.md`，只调用不修改），在详情/审核里能看、能就地改、能下载 .md / .txt。原逐句稿和原视频不改，底稿是派生物，带源头 ID。|
 | 3. 简介加时间点内容概要 | 待办 | 横屏视频（B站、YouTube）的简介里加章节：`00:00 开场` 这样一行一个，3～8 个，第一个必须 00:00，时间用**粗剪后成片**的时间（不是原始素材时间），YouTube 要求每章至少 10 秒。参考播客节目说明 `prompts/shownotes/v2.md` 的章节做法；时间点必须来自逐句稿里真实存在的句子时间，不能让模型编。竖屏短视频不加。|
 
+| 4. 抖音视频自动填表（浏览器半自动） | 待办 | 用户 12-12 从 C 改派过来。**另开分支 `codex/douyin`**（从 A 的分支开，别和视频文案混在一个分支）。见下方「第 4 条说明」 |
+
 **能改的文件**：`prompts/video-copy/`、新建 `prompts/video-chapters/`（如需要）、`src/server/ai/tasks.ts` 和 `schemas.ts` 里视频文案相关的部分、`src/server/ai/providers/fake.ts`（给新任务加假数据）、新建 `src/domain/video-copy*.ts`、`src/domain/chapters*.ts`、`src/server/media/` 里挑帧相关、`src/server/sources.ts` 里视频成品生成相关的函数、`src/components/derivatives/` 里视频文案卡和新卡、`src/components/CoverMaker.tsx`、`src/app/library/[id]/`；新的成品种类要加 `prisma/schema.prisma` 注释和 `src/domain/derivatives.ts`。**不要改**：合规规则 `src/domain/compliance.ts`、`src/domain/polish/`、`src/server/publish/`、`src/app/review/`、`src/app/publish/`、`src/app/manuscripts/`（审核页要显示新卡，写到「跨会话请求」交给 B）。
 
 **规则**：国内平台的标题、简介、标签照样过合规检查；修行、玄学内容不进国内平台文案；生成的东西都要用户在审核里批准后才发。演示数据（`npm run demo`，fake 提供方）也要能看到新功能。
 
 **注意**：真视频要能用，需要火山引擎语音识别密钥（`.env` 的 `VOLC_ASR_*`），用户还没给；没有密钥时用 fake 识别把流程跑通，并在交接里写明。
+
+**第 4 条说明（抖音视频自动填表，C 写给 D）**
+- 做什么：新建 `src/server/publish/douyin.ts`，用 C 的浏览器框架（先读 `src/server/publish/browser/README.md`，照抄 B 的 `src/server/publish/posts.ts` 的写法）。打开抖音创作者中心上传页 → 检查登录 → 传视频 → 等上传完 → 填标题、简介和 `#话题`（来自这条视频的 `video_copy`，platform = `dy`）→ 有封面 png 就传封面（可选步骤）→ 高亮「发布」按钮。**绝对不点发布**，由用户自己点；连接器返回 `awaitingClick: true`，用户在发布中心点「我已点发布」。
+- 用哪些成品（照 `youtube.ts` 的 `publishYoutubeJob` 取法）：成片用 `video` 里 `variant: "burned"`、`orient: "v"` 的（抖音字幕烧进画面）；封面用 `cover.png`（没有就跳过）；文字用 `video_copy`（platform `dy`）。找不到成片或文案就抛中文错误，告诉用户去审核页补。`texts` 要把标题、简介、标签都交给框架，框架会过国内合规（修行/玄学主题、敏感词），不要自己绕过。
+- 选择器：按 2026-12 抖音创作者中心的页面写多个候选；平台常改版，候选写全一点，找不到的可选项进「没填上」提示，不要报死。
+- 注册：`registry.ts` 加一行 `douyinConnector`（视频平台的行），注释写「C 框架 / D 写」。
+- 测试：照 `tests/browser-flow.test.ts`，用本地假页面 + 无头 Chromium 测：填全、发布按钮没被点、没登录、找不到成片、修行主题被拦、敏感词被拦。真抖音页面要用户在自己 Windows 上登录后试，交接里写清楚怎么试（`npm run dev` → 批准一条抖音任务 → 发布中心 → 浏览器自动打开）。
+- **只改**：新建 `src/server/publish/douyin.ts`、`tests/douyin*.test.ts`，`registry.ts` 加一行。框架 `src/server/publish/browser/` 不要改，缺通用小工具写到「跨会话请求」交给 C。
+- 不加新依赖（`playwright-core` 已经有了）。
 
 ## 跨会话请求
 
